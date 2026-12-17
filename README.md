@@ -6,7 +6,7 @@ This is [alaning0/notebook-navigator](https://github.com/alaning0/notebook-navig
 
 **Plugin ID:** `notebook-navigator` — same as upstream, so this fork can replace a Community Plugin install.
 
-## Changes on `calendar-agenda`
+## Calendar changes
 
 This branch adds a stacked **Agenda** view beneath the right-sidebar month grid and year chips.
 
@@ -14,7 +14,7 @@ This branch adds a stacked **Agenda** view beneath the right-sidebar month grid 
 
 ### Features
 
-- **Month grid + year chips** — unchanged from upstream
+- **Year calendar** — starts expanded. Use the chevron beside the year to hide or show the month grid while keeping year navigation available.
 - **Agenda list** — displays daily-note events for the visible month, grouped by day, showing titles and times (or "All day")
 - **Event parsing** — reads list items under a `## Events` heading with Dataview-style inline fields:
   - `[startTime::]` — event start time
@@ -28,13 +28,13 @@ This branch adds a stacked **Agenda** view beneath the right-sidebar month grid 
 
 ```bash
 # Clone and build
-git clone -b calendar-agenda https://github.com/alaning0/notebook-navigator.git
+git clone -b year-calendar-toggle https://github.com/alaning0/notebook-navigator.git
 cd notebook-navigator
 npm ci --legacy-peer-deps --ignore-scripts
 npm run build
 
 # Copy to your vault
-cp main.js manifest.json styles.css <your-vault>/.obsidian/plugins/notebook-navigator/
+cp main.js manifest.json languages.json styles.css <your-vault>/.obsidian/plugins/notebook-navigator/
 ```
 
 **Disable auto-update** for this plugin in Obsidian settings so Community Plugin updates don't overwrite it.

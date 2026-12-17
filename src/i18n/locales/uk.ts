@@ -21,6 +21,11 @@
  * Organized by feature/component for easy maintenance
  */
 export const STRINGS_UK = {
+    language: {
+        downloading: 'Завантаження мов…',
+        continueInEnglish: 'Продовжити англійською',
+        downloadFailed: 'Не вдалося завантажити мови. Notebook Navigator використовує англійську.'
+    },
     // Common UI elements
     common: {
         cancel: 'Скасувати', // Button text for canceling dialogs and operations (English: Cancel)
@@ -30,7 +35,6 @@ export const STRINGS_UK = {
         restoreDefault: 'Відновити значення за замовчуванням', // Button text for restoring values to defaults (English: Restore default)
         submit: 'Надіслати', // Button text for submitting forms and dialogs (English: Submit)
         save: 'Зберегти', // Button text for saving settings and dialogs (English: Save)
-        configure: 'Налаштувати', // Generic button label used when opening a configuration dialog (English: Configure)
         lightMode: 'Світлий режим', // Label for light theme mode (English: Light mode)
         darkMode: 'Темний режим', // Label for dark theme mode (English: Dark mode)
         noSelection: 'Нічого не вибрано', // Placeholder text when no folder or tag is selected (English: No selection)
@@ -59,6 +63,14 @@ export const STRINGS_UK = {
             'Перетягуйте для зміни порядку. Порядок зберігається у вигляді числових значень індексу у властивості «{property}».',
         manualSortNonMarkdownHint: 'Файли, відмінні від Markdown, показуються внизу, і їхній порядок не можна змінити.',
         unsortedSection: 'Без сортування',
+        // MarkdownPoint presentation rows: the cover slide count and the presentation.mdpoint detail labels
+        presentation: {
+            slideCount: 'Слайдів: {count}',
+            slideCountOne: '1 слайд',
+            theme: 'Тема',
+            slides: 'Слайди',
+            size: 'Розмір'
+        },
         propertyGroupNoValue: 'Немає',
         manualSortDone: 'Готово',
         manualSortMultipleWriteFailure: 'Не вдалося обробити файлів ({count}); перший: {path}: {message}'
@@ -81,12 +93,14 @@ export const STRINGS_UK = {
         reorderRootFoldersTitle: 'Змінити порядок навігації',
         reorderRootFoldersHint: 'Використовуйте стрілки або перетягування',
         vaultRootLabel: 'Сховище',
-        resetRootToAlpha: 'Скинути до алфавітного порядку',
-        resetRootToFrequency: 'Скинути до порядку за частотою',
+        resetAllFolders: 'Скинути всі теки',
+        resetAllTags: 'Скинути всі мітки',
+        resetAllProperties: 'Скинути всі властивості',
         pinShortcuts: 'Закріпити ярлики',
         pinShortcutsAndRecentFiles: 'Закріпити ярлики та останні файли',
         unpinShortcuts: 'Відкріпити ярлики',
         unpinShortcutsAndRecentFiles: 'Відкріпити ярлики та останні файли',
+        resizePinnedShortcuts: 'Змінити розмір закріплених ярликів',
         profileMenuAria: 'Змінити профіль сховища'
     },
 
@@ -117,8 +131,17 @@ export const STRINGS_UK = {
     },
 
     dailyNotes: {
-        templateReadFailed: 'Не вдалося прочитати шаблон щоденної нотатки.',
         createFailed: 'Неможливо створити щоденну нотатку.'
+    },
+
+    templates: {
+        invalidTokens: 'Шаблон «{name}» містить неприпустимі токени: {tokens}',
+        invalidFileNameTokens: 'Формат назви файлу команди «{name}» містить неприпустимі токени: {tokens}',
+        readFailed: 'Не вдалося прочитати шаблон «{name}». Нотатку створено без нього.',
+        folderNotSet: 'Укажіть теку шаблонів у розділі Операції з файлами та шаблони > Шаблони, перш ніж створювати нотатки з шаблонів.',
+        templateNotFound: 'Шаблон «{name}» не знайдено.',
+        folderNotFound: 'Теку «{name}» не знайдено.',
+        templaterMissing: 'Плагін Templater не встановлено. Змініть рушій шаблонів у розділі Операції з файлами та шаблони > Шаблони.'
     },
 
     shortcuts: {
@@ -137,7 +160,15 @@ export const STRINGS_UK = {
         remove: 'Вилучити з ярликів',
         removeAll: 'Видалити всі ярлики',
         removeAllConfirm: 'Видалити всі ярлики?',
-        folderNotesPinned: 'Закріплено нотаток тек: {count}'
+        folderNotesPinned: 'Закріплено нотаток тек: {count}',
+        addPeriodicNote: 'Додати періодичну нотатку',
+        periodicNotes: {
+            day: 'Щоденна нотатка',
+            week: 'Щотижнева нотатка',
+            month: 'Щомісячна нотатка',
+            quarter: 'Щоквартальна нотатка',
+            year: 'Щорічна нотатка'
+        }
     },
 
     // Pane header
@@ -235,10 +266,12 @@ export const STRINGS_UK = {
                     items: [
                         '`.key` Включити нотатки з ключем властивості, що починається з `key`.',
                         '`.key=value` Включити нотатки, у яких значення властивості містить `value`.',
+                        '`.key=null` Включити нотатки, у яких властивість `key` є, але не має значення. `.key="null"` шукає текст `null`.',
                         '`."Reading Status"` Включити нотатки з ключем властивості, що містить пробіли.',
                         '`."Reading Status"="In Progress"` Ключі та значення з пробілами повинні бути в подвійних лапках.',
                         '`-.key` Виключити нотатки з ключем властивості, що починається з `key`.',
                         '`-.key=value` Виключити нотатки, у яких значення властивості містить `value`.',
+                        '`-.key=null` Виключити нотатки, у яких властивість `key` є, але не має значення.',
                         'Cmd/Ctrl+Клік на властивість для додавання з AND. Cmd/Ctrl+Shift+Клік для додавання з OR.'
                     ]
                 },
@@ -368,6 +401,9 @@ export const STRINGS_UK = {
             duplicateFolder: 'Дублювати теку',
             searchInFolder: 'Шукати в теці',
             createFolderNote: 'Створити нотатку теки',
+            setFolderTemplate: 'Задати шаблон теки...',
+            changeFolderTemplate: 'Змінити шаблон теки...',
+            removeFolderTemplate: 'Прибрати шаблон теки',
             detachFolderNote: "Від'єднати нотатку теки",
             deleteFolderNote: 'Видалити нотатку теки',
             changeIcon: 'Змінити іконку',
@@ -402,6 +438,7 @@ export const STRINGS_UK = {
         },
         copy: {
             title: 'Копіювати',
+            name: 'назва',
             noteLink: 'посилання на нотатку',
             fileLink: 'посилання на файл',
             noteLinkAsFootnote: 'посилання на нотатку як виноску',
@@ -519,8 +556,59 @@ export const STRINGS_UK = {
             moveSourcesToTrash: 'Перемістити вихідні нотатки до кошика після об’єднання',
             mergeButton: 'Об’єднати'
         },
-        navRainbowSection: {
-            title: (section: string) => `Кольори веселки: ${section}`
+        navRainbowThemes: {
+            title: 'Райдужні теми',
+            builtInHeading: 'Вбудовані теми',
+            customHeading: 'Користувацькі теми',
+            noCustomThemes: 'Дублюйте вбудовану тему або створіть нову.',
+            newTheme: 'Нова тема',
+            defaultName: 'Користувацька тема',
+            copyName: (name: string) => `${name} (копія)`,
+            duplicate: 'Дублювати',
+            edit: 'Редагувати',
+            deleteTitle: 'Видалити райдужну тему',
+            deleteMessage: (name: string) => `Видалити «${name}»? Розділи з цією темою отримають значення «Немає».`,
+            builtInNames: {
+                rainbow: 'Веселка',
+                'color-cycle': 'Колірний цикл',
+                pastel: 'Пастель',
+                fire: 'Вогонь',
+                ice: 'Лід',
+                ocean: 'Океан',
+                forest: 'Ліс',
+                sunset: 'Захід сонця',
+                '70s': '70-ті',
+                '80s': '80-ті'
+            }
+        },
+        navRainbowThemeEditor: {
+            newTitle: 'Нова райдужна тема',
+            editTitle: 'Редагувати райдужну тему',
+            name: 'Назва',
+            transitionStyle: {
+                name: 'Стиль переходу',
+                desc: 'Інтерполяція між кольорами.',
+                options: {
+                    hue: 'Тон',
+                    rgb: 'RGB'
+                }
+            },
+            consistentBrightness: {
+                name: 'Рівномірна яскравість між відтінками',
+                desc: 'Інтерполює яскравість між кольорами під час переходів відтінків.'
+            },
+            separateDarkColors: {
+                name: 'Окремі кольори для світлого і темного режимів',
+                desc: 'Використовувати різні кольори для світлого і темного режимів.'
+            },
+            colors: 'Кольори',
+            addColor: 'Додати колір',
+            removeColor: 'Вилучити колір',
+            reverseColors: 'Обернути порядок кольорів',
+            colorStop: (index: number) => `Колір ${index}`,
+            position: 'Позиція',
+            preview: 'Попередній перегляд',
+            previewItem: (index: number) => `Тека ${index}`
         },
         iconPicker: {
             searchPlaceholder: 'Пошук іконок...',
@@ -719,7 +807,28 @@ export const STRINGS_UK = {
                 dismiss: 'для закриття'
             }
         },
-        calendarTemplate: {
+        templateCommand: {
+            titleAdd: 'Додати команду',
+            titleEdit: 'Змінити команду',
+            name: 'Назва команди',
+            namePlaceholder: 'Нова нотатка зустрічі',
+            template: 'Шаблон',
+            templateDesc: "Необов'язково. Без шаблону застосовується шаблон теки цільової теки, якщо його задано.",
+            templatePlaceholder: 'Шаблони/Зустріч.md',
+            fileNameFormat: 'Формат назви файлу',
+            fileNameFormatDesc:
+                'Токени на кшталт {{date:YYYYMMDD}} і {{prompt:Назва}} замінюються під час запуску команди. Кожен запит просить значення, і та сама мітка в шаблоні отримує те саме значення. {{number}} на одиницю більший за найбільший номер, який використовують нотатки в теці з тим самим шаблоном назви, а {{number:00}} доповнює його нулями. Шаблон також може використовувати {{number}}, а {{title}} вставляє сформовану назву файлу.',
+            fileNameFormatPlaceholder: '{{date:YYYYMMDD}} {{prompt:Назва}}',
+            location: 'Розташування',
+            folder: 'Тека',
+            folderPlaceholder: 'Зустрічі',
+            icon: 'Значок',
+            placement: 'Кнопка',
+            placementNone: 'Немає',
+            placementRibbon: 'Стрічка',
+            placementTabBar: 'Панель вкладок'
+        },
+        templateFile: {
             placeholder: 'Пошук шаблонів...',
             instructions: {
                 navigate: 'для навігації',
@@ -842,6 +951,7 @@ export const STRINGS_UK = {
             folderNoteConversionSuccess: 'Файл конвертовано в нотатку теки в «{name}»',
             folderMoved: 'Переміщено теку «{name}»',
             deepLinkCopied: 'URL Obsidian скопійовано в буфер обміну',
+            nameCopied: 'Назву скопійовано в буфер обміну',
             pathCopied: 'Шлях скопійовано в буфер обміну',
             relativePathCopied: 'Відносний шлях скопійовано в буфер обміну',
             linkCopied: 'Посилання скопійовано в буфер обміну',
@@ -885,6 +995,7 @@ export const STRINGS_UK = {
             cannotMoveIntoSelf: 'Неможливо перемістити теку в себе або підтеку.',
             itemAlreadyExists: 'Елемент з назвою «{name}» вже існує в цьому місці.',
             failedToMove: 'Не вдалося перемістити: {error}',
+            failedToCopy: 'Не вдалося скопіювати «{name}»: {error}',
             failedToAddTag: 'Не вдалося додати мітку «{tag}»',
             failedToSetProperty: 'Не вдалося оновити властивість: {error}',
             failedToClearTags: 'Не вдалося очистити мітки',
@@ -897,7 +1008,9 @@ export const STRINGS_UK = {
             filesAlreadyHaveProperty: 'Файли вже мають цю властивість: {count}',
             noTagsToClear: 'Немає міток для очищення',
             fileImported: 'Імпортовано 1 файл',
-            filesImported: 'Імпортовано файлів: {count}'
+            filesImported: 'Імпортовано файлів: {count}',
+            fileCopied: 'Скопійовано 1 файл',
+            filesCopied: 'Скопійовано файлів: {count}'
         }
     },
 
@@ -920,6 +1033,9 @@ export const STRINGS_UK = {
         openMonthlyNote: 'Відкрити щомісячну нотатку',
         openQuarterlyNote: 'Відкрити квартальну нотатку',
         openYearlyNote: 'Відкрити щорічну нотатку',
+        openNextPeriodicNote: 'Відкрити наступну періодичну нотатку',
+        openPreviousPeriodicNote: 'Відкрити попередню періодичну нотатку',
+        openParentPeriodicNote: 'Відкрити батьківську періодичну нотатку',
         revealFile: 'Показати файл', // Command palette: Reveals and selects the currently active file in the navigator (English: Reveal file)
         search: 'Пошук', // Command palette: Toggle search in the file list (English: Search)
         searchVaultRoot: 'Пошук у всьому сховищі', // Command palette: Selects the vault root folder and focuses search with subfolders included (English: Search whole vault)
@@ -1020,8 +1136,6 @@ export const STRINGS_UK = {
             exportFailed: 'Не вдалося експортувати звіт метаданих'
         },
         index: {
-            label: 'Загальне',
-            description: 'Примітки до випуску, підтримка, профіль сховища, типи файлів і ключі властивостей.',
             groups: {
                 about: 'Про плагін'
             }
@@ -1039,11 +1153,13 @@ export const STRINGS_UK = {
             },
             appearanceAndBehavior: {
                 label: 'Вигляд і поведінка',
-                description: 'Поведінка, навігація з клавіатури, кнопки миші, вигляд і форматування.',
+                description: 'Поведінка, навігація з клавіатури, кнопки миші, подвійна панель, вигляд і форматування.',
                 groups: {
                     startup: 'Запуск',
                     keyboardNavigation: 'Навігація з клавіатури',
+                    multiSelection: 'Множинний вибір',
                     mouseButtons: 'Кнопки миші',
+                    dualPane: 'Подвійна панель',
                     desktopAppearance: "Вигляд на комп'ютері",
                     mobileAppearance: 'Мобільний вигляд',
                     appearance: 'Вигляд',
@@ -1102,10 +1218,12 @@ export const STRINGS_UK = {
                 }
             },
             fileOperations: {
-                label: 'Операції з файлами',
-                description: 'Шаблони, підтвердження видалення, вкладення та поведінка при конфлікті переміщення файлів.',
+                label: 'Операції з файлами та шаблони',
+                description:
+                    'Шаблони, команди створення нотаток, підтвердження видалення, вкладення та поведінка під час конфліктів переміщення файлів.',
                 groups: {
-                    templates: 'Шаблони'
+                    templates: 'Шаблони',
+                    templateCommands: 'Команди створення нотаток'
                 }
             },
             frontmatterFields: {
@@ -1148,7 +1266,8 @@ export const STRINGS_UK = {
                 description: 'Діагностика, очищення метаданих, імпорт/експорт і скидання.',
                 groups: {
                     maintenance: 'Обслуговування',
-                    resetSettings: 'Скидання налаштувань'
+                    resetSettings: 'Скидання налаштувань',
+                    thirdPartyLicenses: 'Ліцензії сторонніх компонентів'
                 }
             }
         },
@@ -1166,6 +1285,10 @@ export const STRINGS_UK = {
                     listPane: 'Показувати в панелі списку',
                     hidden: 'Не показувати'
                 }
+            },
+            colorListPaneTitle: {
+                name: 'Розфарбовувати заголовок панелі списку',
+                desc: 'Застосовує колір вибраної папки, мітки або властивості до заголовка панелі списку.'
             },
             defaultSortOrder: {
                 name: 'Порядок сортування за замовчуванням',
@@ -1289,7 +1412,7 @@ export const STRINGS_UK = {
             },
             defaultGrouping: {
                 name: 'Групування за замовчуванням',
-                desc: '«Не групувати» залишає відсортований список без поділу на групи. **Заголовки** позначають відсортований список, не змінюючи його порядок: «Користувацьке» показує заголовки, визначені у frontmatter, а «Дата» вставляє заголовки дат. **Групи** переупорядковують список: групи тек і властивостей упорядковуються окремо, а нотатки в кожній групі відповідають порядку сортування.',
+                desc: '«Не групувати» залишає відсортований список без поділу на групи. **Заголовки** позначають відсортований список, не змінюючи його порядок: «Користувацьке» показує заголовки, визначені у frontmatter, а «Дата» вставляє заголовки дат. **Групи** переупорядковують список: групи тек, типів файлів і властивостей упорядковуються окремо, а нотатки в кожній групі відповідають порядку сортування.',
                 families: {
                     headers: 'Заголовки',
                     groups: 'Групи'
@@ -1298,7 +1421,8 @@ export const STRINGS_UK = {
                     none: 'Не групувати',
                     custom: 'Користувацьке',
                     date: 'Дата',
-                    folder: 'Тека'
+                    folder: 'Тека',
+                    'file-type': 'Тип файлу'
                 }
             },
             alwaysShowAllTagAndPropertyPills: {
@@ -1498,6 +1622,10 @@ export const STRINGS_UK = {
                 name: 'Відкривати нові нотатки в новій вкладці',
                 desc: 'Якщо увімкнено, команда «Створити нову нотатку» відкриває нотатки в новій вкладці. Якщо вимкнено, нотатки замінюють поточну вкладку.'
             },
+            inlineRename: {
+                name: 'Перейменування на місці',
+                desc: 'Якщо вимкнено, перейменування файлів, тек, міток або ключів властивостей відкриває діалог.'
+            },
             autoRevealActiveNote: {
                 name: 'Автоматично показувати активну нотатку',
                 desc: 'Автоматично показувати нотатки при відкритті з Швидкого перемикача, посилань або пошуку.'
@@ -1522,10 +1650,6 @@ export const STRINGS_UK = {
             autoSelectFirstNote: {
                 name: 'Автоматично вибирати першу нотатку',
                 desc: 'Автоматично відкривати першу нотатку при перемиканні тек, міток або властивостей.'
-            },
-            disableShortcutAutoScroll: {
-                name: 'Вимкнути автопрокручування для ярликів',
-                desc: 'Не прокручувати панель навігації при натисканні на елементи в ярликах.'
             },
             expandOnSelection: {
                 name: 'Розгортати при виборі',
@@ -1613,8 +1737,6 @@ export const STRINGS_UK = {
             calendarLocale: {
                 name: 'Мова',
                 desc: 'Керує форматуванням дат у календарі, нумерацією тижнів та першим днем тижня.',
-                weekPathMismatchWarning:
-                    'Видимий календар і шляхи щотижневих нотаток використовують різні початки тижня або різну нумерацію тижнів.',
                 options: {
                     systemDefault: 'За замовчуванням'
                 }
@@ -1715,11 +1837,11 @@ export const STRINGS_UK = {
                 name: 'Розташування теки шаблонів',
                 desc: 'Вибір файлу шаблону показує нотатки з цієї теки.',
                 placeholder: 'Шаблони',
-                usage: 'Використовується нотатками календаря та нотатками тек. Налаштуйте шаблони в Календар > Інтеграція з календарем і Теки та нотатки тек > Файли нотаток тек.'
+                usage: 'Шаблони з теки шаблонів використовуються нотатками календаря, нотатками тек, шаблонами тек і командою Нова нотатка з шаблону. Шаблони календаря налаштовуються в Календар > Інтеграція з календарем, шаблони нотаток тек — у Теки та нотатки тек > Файли нотаток тек.'
             },
             calendarDailyNotePattern: {
                 name: 'Щоденні нотатки',
-                desc: 'Формат шляху з використанням формату дати Moment. Беріть назви підтек у квадратні дужки, напр. [Work]/YYYY. Натисніть на іконку шаблону, щоб задати шаблон. Вкажіть розташування теки шаблонів у Операції з файлами > Шаблони.',
+                desc: 'Формат шляху з використанням формату дати Moment. Беріть назви підтек у квадратні дужки, напр. [Work]/YYYY. Натисніть на іконку шаблону, щоб задати шаблон. Вкажіть розташування теки шаблонів у Операції з файлами та шаблони > Шаблони.',
                 placeholder: 'YYYY/YYYYMMDD',
                 parsingError: 'Шаблон має форматуватися і знову розбиратися як повна дата (рік, місяць, день).'
             },
@@ -1727,23 +1849,64 @@ export const STRINGS_UK = {
                 momentDescPrefix: 'Формат шляху з використанням ',
                 momentLinkText: 'формату дати Moment',
                 momentDescSuffix:
-                    '. Беріть назви підтек у квадратні дужки, напр. [Work]/YYYY. Натисніть на іконку шаблону, щоб задати шаблон. Вкажіть розташування теки шаблонів у Операції з файлами > Шаблони.',
-                templateTokenNoticeLabel: 'Важливо!',
-                templateTokenNotice:
-                    'Підтримка шаблонів потребує плагіна Templater. Вбудовані формати, такі як {{date}} і {{title}}, працюють лише коли для параметра {source} вибрано значення {option}.',
-                example: 'Поточний синтаксис: {path}'
+                    '. Беріть назви підтек у квадратні дужки, напр. [Work]/YYYY. Натисніть на іконку шаблону, щоб задати шаблон. Вкажіть розташування теки шаблонів у Операції з файлами та шаблони > Шаблони.',
+                example: 'Поточний синтаксис: {path}',
+                weekYearWarning:
+                    '"gggg" і "GGGG" — це роки тижнів, тому дати біля Нового року можуть отримати неправильний рік. Використовуйте "YYYY".'
             },
-            templaterSupport: {
-                installed: '✅ Плагін Templater встановлено з повною підтримкою шаблонів.',
-                missing: '⚠️ Установіть плагін Templater для підтримки шаблонів.'
+            templateEngine: {
+                name: 'Рушій шаблонів',
+                desc: 'Рушій, що обробляє файли шаблонів під час створення нотаток у Notebook Navigator. Автоматично використовує Templater для шаблонів, що містять <%, якщо плагін Templater встановлено. Усі інші шаблони використовують вбудований рушій.',
+                options: {
+                    automatic: 'Автоматично',
+                    builtin: 'Notebook Navigator',
+                    templater: 'Templater'
+                },
+                templaterInstalled: 'Плагін Templater: встановлено',
+                templaterNotInstalled: 'Плагін Templater: не встановлено',
+                templaterAutomatic:
+                    'Шаблони, що містять команди Templater (<%), обробляються Templater. Усі інші шаблони обробляються вбудованим рушієм.',
+                templaterUsage: 'Усі шаблони обробляються Templater. Вбудовані токени у файлах шаблонів не замінюються.',
+                templaterMissingWarning:
+                    'Нотатки не можна створити з шаблонів. У розділі {location} змініть {setting} на {automatic} або {builtin} чи встановіть і ввімкніть плагін Templater.',
+                tokens: 'Вбудовані токени: {{title}}, {{folder}}, {{path}}, {{date}}, {{date:FORMAT}}, {{date+1d}}, {{time}}, {{today}}, {{now}}, {{yesterday}}, {{tomorrow}}, {{monday}} — {{sunday}}, {{cursor}}. Напишіть {{!date}}, щоб залишити {{date}} як текст.',
+                usage: 'Токени шаблону, як-от {{title}} і {{date}}, замінюються під час створення нотатки. Налаштуйте рушій шаблонів у розділі Операції з файлами та шаблони > Шаблони.'
+            },
+            showFolderTemplateIcons: {
+                name: 'Показувати значки шаблонів тек',
+                desc: 'Позначає значком у панелі навігації теки, що мають власний шаблон.'
+            },
+            templateCommands: {
+                name: 'Команди',
+                desc: 'Кожна команда створює нотатку зі згенерованою назвою файлу з власного шаблону або шаблону теки. Запускайте її з палітри команд або призначте на гарячу клавішу чи кнопку.',
+                empty: 'Команди не додано.',
+                add: 'Додати команду',
+                edit: 'Змінити',
+                unnamed: 'Команда без назви',
+                locationCurrent: 'Поточна тека',
+                locationFolder: 'Указана тека'
+            },
+            folderTemplates: {
+                name: 'Шаблони тек',
+                desc: 'Нові нотатки використовують шаблон своєї теки або найближчої батьківської теки. Шаблони задаються в контекстному меню теки. Шаблони календаря, щоденних нотаток і нотаток тек мають пріоритет.',
+                empty: 'Шаблони тек не задано.',
+                scopeSubfolders: 'Тека та підтеки',
+                scopeFolder: 'Лише ця тека'
             },
             calendarWeeklyNotePattern: {
                 name: 'Щотижневі нотатки',
-                parsingError: 'Шаблон має форматуватися і знову розбиратися як повний тиждень (рік тижня, номер тижня).',
-                weekPathMismatchWarning:
-                    'Шляхи щотижневих нотаток використовують мову періодичних нотаток. Використовуйте відповідні мови або використовуйте "GGGG" з "WW" для тижнів, що починаються з понеділка.',
+                parsingError:
+                    'Шаблон має форматуватися і знову розбиратися як повний тиждень (рік і номер тижня або "YYYY", місяць і день).',
+                dailyNotePathError:
+                    'Шаблон створює ті самі шляхи, що й шаблон щоденних нотаток. Використовуйте інший шаблон для щотижневих нотаток.',
+                isoWeeksWarning:
+                    'Щотижневі нотатки використовують тижні ISO ("W" або "G"), тому календар починає тижні з понеділка і показує номери тижнів ISO. Використовуйте "gggg" з "ww" для тижнів за мовою.',
+                calendarYearWarning:
+                    'Щотижневі нотатки беруть рік із "YYYY", тому тиждень 1, що починається в грудні, отримує попередній рік. Використовуйте "GGGG" з "WW" або "gggg" з "ww".',
                 mixedWeekTokensWarning:
-                    'Цей шаблон змішує токени тижня, що починається з понеділка ("W" або "G"), з токенами тижня на основі мови ("w" або "g"). Використовуйте один набір послідовно: "GGGG" з "WW" для тижнів, що починаються з понеділка, або "gggg" з "ww", якщо щотижневі нотатки мають відповідати обраній мові.'
+                    'Щотижневі нотатки змішують токени тижнів ISO ("W" або "G") з токенами тижнів за мовою ("w" або "g"). Використовуйте "GGGG" з "WW" для тижнів ISO або "gggg" з "ww" для тижнів за мовою.',
+                weekPathMismatchWarning:
+                    'Мова календаря і мова періодичних нотаток по-різному починають або нумерують тижні, тому шляхи щотижневих нотаток не збігаються з тижнями в календарі. Встановіть однакову мову для обох або використовуйте "GGGG" з "WW" для тижнів ISO.'
             },
             calendarMonthlyNotePattern: {
                 name: 'Щомісячні нотатки',
@@ -1815,7 +1978,10 @@ export const STRINGS_UK = {
                     downloadButtonText: 'Завантажити',
                     copyNotice: 'Налаштування скопійовано до буфера обміну.',
                     downloadNotice: 'Налаштування експортовано.',
-                    downloadError: 'Не вдалося завантажити налаштування: {message}'
+                    downloadError: 'Не вдалося завантажити налаштування: {message}',
+                    saveButtonText: 'Зберегти у сховище',
+                    saveNotice: 'Налаштування збережено в {path}.',
+                    saveError: 'Не вдалося зберегти налаштування: {message}'
                 }
             },
             resetAllSettings: {
@@ -1835,6 +2001,10 @@ export const STRINGS_UK = {
                     cmdCtrl: 'Натискання Cmd/Ctrl',
                     optionAlt: 'Натискання Option/Alt'
                 }
+            },
+            openFilesOnMultiSelect: {
+                name: 'Відкривати файли під час множинного вибору',
+                desc: 'Якщо вимкнено, вибір кількох файлів не відкриває їх.'
             },
             enterToOpenFiles: {
                 name: 'Натисніть Enter для відкриття файлів',
@@ -1905,7 +2075,7 @@ export const STRINGS_UK = {
             },
             vaultProfiles: {
                 name: 'Профіль сховища',
-                desc: 'Профілі зберігають видимість типів файлів, приховані файли, приховані теки, приховані мітки, правила властивостей для прихованих нотаток, ярлики та банер навігації. Перемикайте профілі із заголовка панелі навігації.',
+                desc: 'Профілі зберігають видимість типів файлів, приховані файли, приховані теки, приховані мітки, правила властивостей для прихованих нотаток, ярлики та банер навігації. Перемикайте профілі тут або через перемикач профілю сховища на панелі навігації.',
                 defaultName: 'За замовчуванням',
                 addButton: 'Додати профіль',
                 editProfilesButton: 'Редагувати профілі',
@@ -1925,9 +2095,9 @@ export const STRINGS_UK = {
                     duplicateName: 'Назва профілю вже існує'
                 }
             },
-            vaultTitlePlacement: {
-                name: 'Розташування назви сховища',
-                desc: 'Виберіть, де відображається назва сховища.',
+            vaultProfileSwitcher: {
+                name: 'Перемикач профілю сховища',
+                desc: 'Виберіть, де відображається перемикач профілю сховища.',
                 options: {
                     header: 'Показати в заголовку',
                     navigation: 'Показати на панелі навігації'
@@ -1957,7 +2127,7 @@ export const STRINGS_UK = {
             },
             showFileTags: {
                 name: 'Показувати мітки файлів',
-                desc: 'Відображати клікабельні мітки в елементах файлів.'
+                desc: 'Відображати мітки в елементах файлів.'
             },
             showFullTagPaths: {
                 name: 'Показувати повні шляхи міток',
@@ -1974,6 +2144,10 @@ export const STRINGS_UK = {
             showFileTagsInCompactMode: {
                 name: 'Показувати мітки файлів у компактному режимі',
                 desc: 'Відображати мітки, коли дата, попередній перегляд та зображення приховані.'
+            },
+            selectTagsOnClick: {
+                name: 'Вибирати мітки натисканням',
+                desc: 'Натискання на позначку мітки вибирає мітку в панелі навігації.'
             },
             showFileProperties: {
                 name: 'Показувати властивості файлів',
@@ -2051,13 +2225,17 @@ export const STRINGS_UK = {
                 name: 'Показувати властивості в окремих рядках',
                 desc: 'Показувати кожну властивість у власному рядку.'
             },
-            linkPropertyPillsToNotes: {
-                name: "Пов'язати позначки властивостей із нотатками",
-                desc: "Натисніть на позначку властивості, щоб відкрити пов'язану нотатку."
+            selectPropertiesOnClick: {
+                name: 'Вибирати властивості натисканням',
+                desc: 'Натискання на позначку властивості вибирає властивість у панелі навігації.'
             },
-            linkPropertyPillsToUrls: {
-                name: "Пов'язати позначки властивостей із URL-адресами",
-                desc: "Натисніть на позначку властивості, щоб відкрити пов'язану URL-адресу."
+            openLinkedNotesOnClick: {
+                name: "Відкривати пов'язані нотатки натисканням",
+                desc: "Натискання на позначку властивості з посиланням на нотатку відкриває пов'язану нотатку."
+            },
+            openUrlsOnClick: {
+                name: 'Відкривати URL натисканням',
+                desc: 'Натискання на позначку властивості з URL відкриває цей URL.'
             },
             dateFormat: {
                 name: 'Формат дати',
@@ -2232,78 +2410,45 @@ export const STRINGS_UK = {
                     backgroundColor: 'Колір фону'
                 }
             },
-            navRainbowFirstColor: {
-                name: 'Перший колір',
-                desc: 'Перший колір у градієнті веселки.'
+            navRainbowIntensity: {
+                name: 'Інтенсивність кольору (профіль сховища)',
+                desc: 'Для кольору фону задає непрозорість кольорів веселки. Для кольору тексту задає, скільки кольору веселки домішується до кольору тексту.'
             },
-            navRainbowLastColor: {
-                name: 'Останній колір',
-                desc: 'Останній колір у градієнті веселки.'
+            navRainbowShortcuts: {
+                name: 'Ярлики',
+                desc: 'Розфарбовує ярлики в кольори вибраної райдужної теми.'
             },
-            navRainbowTransitionStyle: {
-                name: 'Стиль переходу',
-                desc: 'Інтерполяція між першим і останнім кольором.',
-                options: {
-                    hue: 'Тон',
-                    rgb: 'RGB'
-                }
+            navRainbowRecentItems: {
+                name: 'Останні елементи',
+                desc: 'Розфарбовує останні елементи в кольори вибраної райдужної теми.'
             },
-            navRainbowApplyToShortcuts: {
-                name: 'Застосувати до ярликів',
-                desc: 'Застосувати кольори веселки до ярликів.'
+            navRainbowFolders: {
+                name: 'Теки',
+                desc: 'Розфарбовує теки в кольори вибраної райдужної теми.'
             },
-            navRainbowApplyToRecentItems: {
-                name: 'Застосувати до нещодавніх елементів',
-                desc: 'Застосувати кольори веселки до нещодавніх елементів.'
+            navRainbowFolderScope: 'Область тек',
+            navRainbowTags: {
+                name: 'Мітки',
+                desc: 'Розфарбовує мітки в кольори вибраної райдужної теми.'
             },
-            navRainbowApplyToFolders: {
-                name: 'Застосувати до тек',
-                desc: 'Застосувати кольори веселки до тек.'
+            navRainbowTagScope: 'Область міток',
+            navRainbowProperties: {
+                name: 'Властивості',
+                desc: 'Розфарбовує властивості в кольори вибраної райдужної теми.'
             },
-            navRainbowFolderScope: {
-                name: 'Область тек',
-                desc: 'Вибрати рівні тек для початку призначення кольорів.',
-                options: {
-                    root: 'Кореневий рівень',
-                    child: 'Дочірній рівень',
-                    all: 'Кожний рівень'
-                }
+            navRainbowPropertyScope: 'Область властивостей',
+            navRainbowScopeOptions: {
+                root: 'Кореневий рівень',
+                child: 'Дочірній рівень',
+                all: 'Кожний рівень'
             },
-            navRainbowApplyToTags: {
-                name: 'Застосувати до міток',
-                desc: 'Застосувати кольори веселки до міток.'
-            },
-            navRainbowTagScope: {
-                name: 'Область міток',
-                desc: 'Вибрати рівні міток для початку призначення кольорів.',
-                options: {
-                    root: 'Кореневий рівень',
-                    child: 'Дочірній рівень',
-                    all: 'Кожний рівень'
-                }
-            },
-            navRainbowApplyToProperties: {
-                name: 'Застосувати до властивостей',
-                desc: 'Застосувати кольори веселки до властивостей.'
-            },
-            navRainbowConsistentBrightness: {
-                name: 'Рівномірна яскравість між відтінками', // (English: Consistent brightness across hues)
-                desc: 'Інтерполює яскравість між початковим і кінцевим кольорами під час переходів відтінків.' // (English: Interpolates brightness between the start and end colors during hue transitions.)
-            },
-            navRainbowSeparateThemeColors: {
-                name: 'Окремі кольори для світлого і темного режимів', // (English: Separate light and dark mode colors)
-                desc: 'Використовувати різні кольори веселки для світлого і темного режимів.' // (English: Use different rainbow colors for light mode and dark mode.)
+            navRainbowNoTheme: 'Немає',
+            navRainbowThemes: {
+                name: 'Райдужні теми',
+                desc: 'Створювати, редагувати та видаляти користувацькі райдужні теми.',
+                buttonText: 'Керувати темами'
             },
             navRainbowCopyLightToDark: 'Копіювати колір світлого режиму в темний режим', // (English: Copy light mode color to dark mode)
-            navRainbowPropertyScope: {
-                name: 'Область властивостей',
-                desc: 'Вибрати рівні властивостей для початку призначення кольорів.',
-                options: {
-                    root: 'Кореневий рівень',
-                    child: 'Дочірній рівень',
-                    all: 'Кожний рівень'
-                }
-            },
             collapseItems: {
                 name: 'Згортати елементи',
                 desc: 'Виберіть, на що впливає кнопка розгортання/згортання всього.',
@@ -2355,6 +2500,14 @@ export const STRINGS_UK = {
             showTags: {
                 name: 'Показувати мітки',
                 desc: 'Відображати розділ міток в навігаторі.'
+            },
+            tagSource: {
+                name: 'Джерело міток',
+                desc: 'З варіантом «лише frontmatter» мітки в тексті нотатки приховані й не змінюються під час перейменування, вилучення чи видалення міток.',
+                options: {
+                    all: 'Frontmatter і текст нотатки',
+                    frontmatter: 'Лише frontmatter'
+                }
             },
             showTagIcons: {
                 name: 'Показувати іконки міток',
@@ -2441,7 +2594,7 @@ export const STRINGS_UK = {
             },
             folderNoteType: {
                 name: 'Тип нотатки теки за замовчуванням',
-                desc: 'Тип нотатки теки, створеної з контекстного меню.',
+                desc: 'Тип нотатки теки, створеної з контекстного меню. Цей тип обирається, якщо в теці є нотатки теки кількох типів.',
                 options: {
                     ask: 'Запитувати при створенні',
                     markdown: 'Markdown',
@@ -2455,7 +2608,7 @@ export const STRINGS_UK = {
             },
             folderNoteTemplate: {
                 name: 'Шаблон нотатки теки',
-                desc: 'Файл шаблону, який використовується під час створення нотаток тек. Шаблони Markdown можуть використовувати Templater. Шаблони Canvas і Base копіюються як вміст файлу. Вкажіть розташування теки шаблонів у Операції з файлами > Шаблони.',
+                desc: 'Файл шаблону, який використовується під час створення нотаток тек. Шаблони Markdown можуть використовувати Templater. Шаблони Canvas і Base копіюються як вміст файлу. Вкажіть розташування теки шаблонів у Операції з файлами та шаблони > Шаблони.',
                 formatWarning: 'Формат шаблону має відповідати вибраному типу нотатки теки: .md, .canvas або .base.'
             },
             folderNamesOpenFolderNotes: {
@@ -2568,6 +2721,11 @@ export const STRINGS_UK = {
                 desc: 'Список полів frontmatter через кому. Використовується перше непорожнє значення. Якщо їх немає, використовується назва файлу.',
                 placeholder: 'title, name'
             },
+            frontmatterNameFormat: {
+                name: 'Формат назви нотатки',
+                desc: 'Назва, що показується для нотаток із назвою у frontmatter. {{name}} — назва з frontmatter, {{filename}} — назва файлу, {{date}} або {{date:FORMAT}} — дата щоденної нотатки. Якщо формат містить {{date}}, нотатки, які не є щоденними, показують лише назву з frontmatter.',
+                placeholder: '{{name}}'
+            },
             frontmatterCreatedField: {
                 name: 'Поле часової позначки створення',
                 desc: 'Назва поля frontmatter для часової позначки створення. Залиште порожнім для використання лише дати файлової системи.',
@@ -2591,10 +2749,14 @@ export const STRINGS_UK = {
                 buttonText: '❤️ Спонсорувати',
                 coffeeButton: '☕️ Купити мені каву'
             },
-            otherPlugins: {
-                name: 'Подивіться мої інші плагіни',
-                betterPaste: 'Очищає вставлений текст, посилання та зображення',
-                pixelPerfectImage: 'Точна зміна розміру зображень та інше'
+            markdownPointBanner: {
+                atTop: {
+                    name: 'Показувати банер MarkdownPoint угорі налаштувань',
+                    desc: 'Вимкніть, щоб показувати банер під налаштуваннями.'
+                },
+                notes: '{app} для ваших нотаток.',
+                slides: '{app} для ваших слайдів.',
+                platforms: 'Безплатно для Linux, Mac і Windows.'
             },
             checkForNewVersionOnStart: {
                 name: 'Перевіряти нову версію при запуску',

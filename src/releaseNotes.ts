@@ -25,13 +25,15 @@
  * 1. On plugin load, it compares the current version with the last shown version
  * 2. If version increased, it shows all release notes between versions
  * 3. Same or downgraded versions never auto-display
- * 4. Individual releases can be marked with showOnUpdate: false to skip auto-display
+ * 4. Individual releases can be marked with showOnUpdate: false so they do not open the dialog themselves;
+ *    the dialog still opens when another release since the last shown version opts in
  * 5. Users can always manually access release notes via plugin settings
  *
  * The lastShownVersion is stored in synced settings and device-local storage. The greater value is
  * used so synced devices normally share one display while stale settings cannot repeat it locally.
  */
 
+import { compareVersions } from './utils/versionUtils';
 export { compareVersions } from './utils/versionUtils';
 
 /**
@@ -76,16 +78,12 @@ export interface YoutubePlayButtonOptions {
 export interface ReleaseNote {
     version: string;
     date: string;
-    /** If false, skip automatic modal display for this version during startup */
+    /** If false, this release does not open the dialog on update; another release since the last shown version still can */
     showOnUpdate?: boolean;
-    /** File name inside images/version-banners, extension included, such as '3.3.4.gif'. */
+    /** File name inside images/version-banners, extension included, such as '3.3.4.gif' or '3.6.0.mp4'. An .mp4 plays as a muted, looping video; any other file shows as an image. */
     banner?: string;
-    /** When true, the banner opens the full image in a new tab */
-    bannerClickable?: boolean;
-    /** Optional autoplay video source. true uses version as video id, string uses explicit URL or video id */
-    videoUrl?: boolean | string;
-    /** When true, the video can be opened in a new tab */
-    videoClickable?: boolean;
+    /** Makes the whole banner a link: true opens the banner file itself in the browser, a URL such as 'https://markdownpoint.com/' opens that page */
+    bannerLink?: true | string;
     /** Optional YouTube video URL shown above the release notes for this version */
     youtubeUrl?: string;
     /** Optional play button placement; thumbnails otherwise use a centered button at its default size */
@@ -105,6 +103,190 @@ export interface ReleaseNote {
  * 2. Categorize features into: new, improved, changed, or fixed arrays
  */
 const RELEASE_NOTES: ReleaseNote[] = [
+    {
+        version: '3.6.2',
+        date: '2026-12-13',
+        showOnUpdate: true,
+        banner: '3.6.2.mp4',
+        info: '**Thank you all for a fantastic 2026**!\n\nNotebook Navigator has been the #1 most popular plugin on [Obsidian Community Plugins](https://community.obsidian.md/plugins) since June, and this is very much thanks to your engagement and support.\n\nIf you have a few minutes to spare, please give [MarkdownPoint](https://markdownpoint.com/) a go and let me know what you think. I use it every day and it has really changed the way I do all my presentations.\n\nI wish you all a fantastic holiday season and look forward to seeing you in 2027!',
+        new: [
+            'The new ==File type== option under `Group by` groups files by extension and lists notes first.',
+            'New setting ==Open files when multi-selecting==. Turn it off to select several files without opening them.',
+            'New setting ==Inline rename==. Turn it off to show a dialog when renaming files, folders, tags and property keys.',
+            'Selecting a note in Omnisearch results now opens it at the first match in the note text and highlights the match.'
+        ],
+        fixed: [
+            'Notebook Navigator now reads MarkdownPoint presentations with a small reader of its own [#1623](https://github.com/johansan/notebook-navigator/issues/1623).',
+            "The floating toolbar buttons on iPhone now look more like Obsidian's native buttons, with a thinner outline and less shadow [#1622](https://github.com/johansan/notebook-navigator/issues/1622).",
+            'Line breaks in Omnisearch result previews now appear as spaces instead of HTML tags [#221](https://github.com/johansan/notebook-navigator/issues/221).',
+            'Auto-select first note now selects the first file shown in grouped lists and skips collapsed groups.',
+            'Auto-select first note now selects the first match when you switch folders, tags or properties during a filter search.',
+            "The Polish translation now uses Obsidian's own Polish terms [#1620](https://github.com/johansan/notebook-navigator/issues/1620)."
+        ]
+    },
+    {
+        version: '3.6.1',
+        date: '2026-12-07',
+        showOnUpdate: true,
+        banner: '3.6.1.mp4',
+        bannerLink: 'https://markdownpoint.com/',
+        info: "A big thanks to everyone who bought me a coffee! This is what I spent it on!\n\nI give two or three presentations every week at work, and I never really liked **Keynote** or **PowerPoint**. They feel old and clumsy. I tried **Canva**, but it locks your slides in, and I tried **Slidev**, but found it cluttered and limited. I tried **Claude Artifacts**, but then my presentations live on Anthropic's servers, not on my computer. So I made my own application: [MarkdownPoint](https://markdownpoint.com).\n\nIt's out now, and it's free for real, for both personal and commercial use. It's like a mix of **Keynote**, **PowerPoint**, **After Effects**, **Motion**, **Cinema 4D**, **Blender**, **Figma**, **Illustrator** and **Canva**, bringing the strongest presentation features of each app into one. It ships as a desktop app for Mac and Windows with no tracking, no in-app purchases and no subscriptions. Just free.\n\nSince I love Obsidian [I also launched an Obsidian plugin](https://community.obsidian.md/plugins/markdownpoint) for it, so you can focus on the presentation content in Obsidian while doing the layout in MarkdownPoint.\n\nGive it a try at [markdownpoint.com](https://markdownpoint.com) and let me know if you love using it as much as I do!",
+        new: [
+            'Support for MarkdownPoint presentations. In the list pane, `slides.md` shows as a cover slide with the presentation name in its theme colors, and `presentation.mdpoint` shows the theme, number of slides and slide size.',
+            '==Add periodic note== in the Shortcuts header menu adds a shortcut that opens the current daily, weekly, monthly, quarterly or yearly note, and creates the note when it does not exist yet [#1610](https://github.com/johansan/notebook-navigator/issues/1610).',
+            'New settings ==Select tags on click== and ==Select properties on click== in File display: when disabled, clicking a tag or property pill no longer selects the tag or property in the navigation pane [#1599](https://github.com/johansan/notebook-navigator/issues/1599).',
+            'Added `Copy` > `name` to the file context menu in the list pane to easily copy the display name.',
+            "Notebook Navigator now shows a small banner at the top of settings to announce MarkdownPoint. If you don't want it, just toggle the new setting Advanced > ==Show MarkdownPoint banner at the top of settings== that moves it below settings. You can even hide it completely with a [CSS snippet](https://github.com/johansan/notebook-navigator/wiki/Custom-CSS#hide-the-markdownpoint-banner-in-settings)."
+        ],
+        improved: [
+            'When a subfolder path is too long for its group header, the header now cuts off the beginning of the path instead of the end, so the folder the notes are in stays visible [#1608](https://github.com/johansan/notebook-navigator/issues/1608).'
+        ],
+        fixed: [
+            'In single pane mode with ==Expand on selection== enabled, the first click now opens the file list for a folder whose subfolders are all hidden by ==Hide folders (vault profile)== [#1607](https://github.com/johansan/notebook-navigator/issues/1607).',
+            'When rules on folder notes hide all subfolders, the parent folder now shows no chevron and no longer expands on selection or when you drag over it.',
+            'Templater templates now run without a delay from Notebook Navigator when Templater has user scripts configured [#1617](https://github.com/johansan/notebook-navigator/issues/1617).'
+        ]
+    },
+    {
+        version: '3.5.3',
+        date: '2026-11-26',
+        showOnUpdate: false,
+        fixed: [
+            "Obsidian's community plugin scanner no longer reports the on-demand loading of views, command handlers and emoji data as issues."
+        ]
+    },
+    {
+        version: '3.5.2',
+        date: '2026-11-23',
+        showOnUpdate: true,
+        banner: '3.5.2.jpg',
+        new: [
+            'New rainbow themes, such as Pastel, Fire, Ice and 80s, and a gradient editor for custom themes in ==Rainbow themes==.',
+            'New setting ==Color intensity== sets the opacity of rainbow background colors, or how much rainbow color is mixed into the text color.',
+            'New setting Tags > ==Tag source== to only use tags in frontmatter and ignore tags in the note body.'
+        ],
+        improved: [
+            'Big improvement to shortcuts! Clicking a note, folder, tag or property shortcut **now selects it without scrolling!** 🎉',
+            '==Weekly notes== patterns can now name notes by the first day of the week instead of week number, such as `YYYY-MM-DD [Weekly Note]`.',
+            'Several **iPad dual pane UI improvements** to headers, icons, separator lines, and more.'
+        ],
+        changed: [
+            'Recent files no longer include notes placed in shortcuts.',
+            'Removed the setting ==Disable auto-scroll for shortcuts==, since shortcuts no longer scroll the navigation pane.',
+            'Replaced the rainbow ==Apply to== toggles and their color settings with a theme for each section, converted customized colors to custom themes, and moved ==Consistent brightness across hues== and ==Separate light and dark mode colors== into the theme editor.'
+        ],
+        fixed: [
+            'Dragging a note from somewhere else in Obsidian, such as a card in a Bases cards view, onto a Canvas now adds the note instead of a text card with an `obsidian://` link [#1579](https://github.com/johansan/notebook-navigator/issues/1579).',
+            'Commands such as `Add tag to selected files` now work on the first try when Obsidian starts with the sidebar collapsed, and the tag and property commands now apply to the open note while the sidebar is collapsed.'
+        ]
+    },
+    {
+        version: '3.5.1',
+        date: '2026-11-10',
+        showOnUpdate: true,
+        new: [
+            'New setting Frontmatter > ==Note name format== adds the file name or the daily note date to the frontmatter name, such as `{{date:D MMM}} {{name}}` showing a daily note titled `Ski trip` as `10 Jan Ski trip`.',
+            'New search filter `.key=null` lists notes where the property `key` exists without a value, like `[key:null]` in Obsidian search, and `-.key=null` hides them.',
+            'Dragging notes onto a folder with Option held on macOS, or Ctrl on Windows and Linux now creates a copy instead of moving them.'
+        ],
+        fixed: [
+            'Folder groups in the list pane now follow the folder order in the navigation pane, including manual folder order.',
+            "Dragging a folder from the navigation pane into Lean Terminal now pastes the folder's absolute path [#1561](https://github.com/johansan/notebook-navigator/issues/1561).",
+            'When a folder has same-named folder notes of several types, such as `Example.md` and `Example.base`, the one matching ==Default folder note type== is now used [#1564](https://github.com/johansan/notebook-navigator/issues/1564).',
+            'Deleting a subfolder or nested tag now keeps its parent folder or tag in ==Hide folders==, ==Exclude folders from descendants==, ==Hide tags== and ==Hide notes with tags== [#1576](https://github.com/johansan/notebook-navigator/issues/1576).',
+            '`Rename shortcut` on a note shortcut now starts from the shortcut name instead of the file name.'
+        ]
+    },
+    {
+        version: '3.5.0',
+        date: '2026-10-27',
+        showOnUpdate: true,
+        banner: '3.5.0.jpg',
+        info: 'On October 2, 2025, issue [#328](https://github.com/johansan/notebook-navigator/issues/328) "Allow Manual Sort in Subfolders" was posted on the Notebook Navigator GitHub repo. And now it is finally here! Sorry it took so long, but this was a complex one and I wanted to get it right. Thank you for using Notebook Navigator and see you in the Discord!',
+        new: [
+            'Folders, tags and properties can now be reordered at every level by dragging in `Reorder navigation`, where right-clicking an item offers `Manual sort`, `A to Z`, `Z to A` and `Default`.',
+            'Tags and properties can now be grouped by `Folder` in the sort menu, which lists each note under its parent folder.',
+            'New commands `Open next periodic note` and `Open previous periodic note` open the note for the next or previous day, week, month, quarter or year from the active periodic note, and create the note when it is missing.',
+            'New command `Open parent periodic note` opens the weekly note of the active daily note, the monthly note of a weekly note, and so on up to the yearly note.'
+        ],
+        improved: [
+            'Increased the maximum of ==Item height== in the navigation pane and ==Compact item height== in the list pane from 28 to 40 pixels.',
+            'Added a sync toggle to ==Default list mode==, so you can use compact mode on your phone to show more notes at a time and keep standard mode on your desktop.'
+        ],
+        changed: [
+            'Changed property sorting to match Obsidian Bases: links with an alias sort by the alias, and notes missing a checkbox property sort together with unchecked notes.',
+            'Raised the minimum Obsidian version to 1.13.'
+        ],
+        fixed: [
+            'Searching the Vault tab of the icon picker now lists the closest matches first, so SVG icons with short file names no longer drop out of the 50 shown results [#1526](https://github.com/johansan/notebook-navigator/issues/1526).',
+            'The icon picker now shows how many icons matched when a search on the Vault, Lucide, or Emoji tab has more than 50 results.',
+            'Tag, date, folder, and file suggestions now list the closest matches first.',
+            'Feature images larger than 60 megapixels are now skipped on mobile instead of reloading Obsidian while thumbnails are generated [#1527](https://github.com/johansan/notebook-navigator/issues/1527).',
+            'Icons that other plugins add to Obsidian, such as Custom Icons, are now saved to frontmatter when picked, shown when set in frontmatter, and kept in ==File name icon map==, ==File type icon map==, and ==Interface icons== [#1531](https://github.com/johansan/notebook-navigator/issues/1531).',
+            'Icons from another plugin now show in Notebook Navigator menus and in the calendar tab header.',
+            'Exporting settings on Android and iOS now saves the JSON file to the vault root with `Save to vault`, where `Download` saved no file [#1537](https://github.com/johansan/notebook-navigator/issues/1537).',
+            'Calendar settings now show a warning under ==Locale== and ==Weekly notes== when the weekly notes pattern makes the calendar start weeks on Monday regardless of locale, or gives weekly notes paths that do not match the calendar [#1540](https://github.com/johansan/notebook-navigator/issues/1540).',
+            'Daily, monthly, quarterly and yearly note patterns now show a warning when they take the year from a week year such as `gggg` or `GGGG`, which gives dates near New Year the wrong year.',
+            'Settings you change on one computer are now kept when you start Obsidian on another computer with ==Zoom level== not synced.',
+            'Sorting notes by a property now orders negative and decimal numbers by value, with `-222` before `-202` and `1.25` before `1.5` [#1552](https://github.com/johansan/notebook-navigator/issues/1552).'
+        ]
+    },
+    {
+        version: '3.4.3',
+        date: '2026-09-24',
+        showOnUpdate: true,
+        banner: '3.4.3.jpg',
+        info: 'We just reached 1 million downloads! What a milestone! Thank you for using Notebook Navigator and for all your support and feedback!',
+        new: [
+            'New `{{number}}` token for the file name format of ==Create note commands==: `Note {{number:00}}` names notes `Note 01`, `Note 02` and so on, continuing from the highest number already used by notes with the same name pattern in the folder, and templates can insert the same number with `{{number}}`.'
+        ],
+        improved: [
+            'Moved all translations except English out of the plugin into a language pack that is downloaded once per plugin version and cached on the device, **reducing the plugin file size from 4.9 MB to 2.6 MB**, keeping it well below the 5 MB file size limit of Obsidian Sync Standard, and improving startup times.'
+        ],
+        changed: [
+            'Changed ==Color list pane title== to apply the color to the title text even when ==Apply color to icons only== is enabled.'
+        ],
+        fixed: [
+            'Switching between a Base folder note and another folder note in the right sidebar added a new pane each time and has been fixed [#1498](https://github.com/johansan/notebook-navigator/issues/1498).',
+            '`{{cursor}}` in a template did not move the cursor in new notes and has been fixed [#1501](https://github.com/johansan/notebook-navigator/issues/1501).',
+            'Templater `<% tp.file.cursor() %>` was left as text in notes created by ==Create note commands==, folder notes, and calendar notes and has been fixed [#1510](https://github.com/johansan/notebook-navigator/issues/1510).',
+            'Middle-clicking shortcuts, recent notes, folder notes, and calendar notes on Linux pasted the primary selection into the note and has been fixed [#1505](https://github.com/johansan/notebook-navigator/issues/1505).',
+            'Tag and property rainbow colors shifted on each selection with ==Filter tags by selection== or ==Filter properties by selection== enabled and did not match the list pane pills, which has been fixed.',
+            '`Add to shortcuts` from the command palette added a previously selected folder or tag instead of the open note and has been fixed [#1511](https://github.com/johansan/notebook-navigator/issues/1511).',
+            'Preview text left out links and formatted text containing a hashtag, such as `Issue #860`, and removed hashtags that Obsidian does not treat as tags, which has been fixed [#1514](https://github.com/johansan/notebook-navigator/issues/1514).'
+        ]
+    },
+    {
+        version: '3.4.1',
+        date: '2026-09-14',
+        showOnUpdate: true,
+        banner: '3.4.1.jpg',
+        info: 'Many users told me they do not want to install [Templater](https://community.obsidian.md/plugins/templater-obsidian), [QuickAdd](https://community.obsidian.md/plugins/quickadd) or [Commander](https://community.obsidian.md/plugins/cmdr) but would still want the functionality from those plugins. Notebook Navigator 3.4 adds important parts of those plugins to its core: a customizable built-in template engine (Templater), new create note commands (QuickAdd) and the option to place commands to the ribbon or tab bar buttons (Commander). Thank you for using Notebook Navigator!',
+        new: [
+            'A new customizable built-in template engine for calendar notes, folder notes and `New note from template` that replaces tokens such as `{{title}}`, `{{date}}`, `{{date+1d}}`, `{{yesterday}}`, `{{monday}}`, `{{time}}`, `{{now}}` and `{{cursor}}` without needing the Templater plugin (see the [Templates section in the README](https://github.com/johansan/notebook-navigator#106-templates) for the full list).',
+            'New setting in `File operations & templates`: ==Template engine== with `Automatic` (will use Templater for files containing `<%`, otherwise the built-in engine), `Notebook Navigator` and `Templater`.',
+            '==Create note commands==: under `File operations & templates` you can now add commands that create a note with a generated file name such as `{{date:YYYYMMDD}} {{prompt:Title}}` from a template or the folder template, in the current or a specific folder, ready to run from the command palette, a hotkey, or a button with its own icon on the ribbon or the tab bar.',
+            '==Folder templates==: right-click a folder, including the vault root, and choose `Set folder template...` so every new note in that folder or its subfolders starts from the template, with the closest folder winning. Lots of flexiblitity, such as apply to all subfolders or current folder only, and option to show or hide an icon in navigation pane for folders with templates assigned.',
+            'New setting in `List pane`: ==Color list pane title== applies the color of the selected folder, tag or property to the list pane title.'
+        ],
+        changed: [
+            'Renamed the `Vault title placement` setting to `Vault profile switcher` and changed so it is now hidden if only one vault profile exists [#1494](https://github.com/johansan/notebook-navigator/issues/1494).'
+        ],
+        fixed: [
+            'When the calendar in the right sidebar was slightly taller than its pane on Windows or Linux, hovering days or the month header made the calendar shake as the scrollbar appeared and disappeared. The calendar sidebar now never scrolls and keeps a stable size [#1492](https://github.com/johansan/notebook-navigator/issues/1492).',
+            'When moving selected files, files that remain in the current list, such as notes moved between folders while a tag is selected, now stay selected, and only files that leave the list are deselected [#1488](https://github.com/johansan/notebook-navigator/issues/1488).'
+        ]
+    },
+    {
+        version: '3.3.7',
+        date: '2026-09-07',
+        showOnUpdate: false,
+        fixed: [
+            'Obsidian 1.14 added support for colored highlights by placing circles inside the highlight (🔴🟠🟡🟢🔵🟣). These are now removed from the preview text in list pane.',
+            'Middle-clicking a file on Linux now opens it in a new tab without pasting the primary selection into the note.',
+            'When grouping notes by a property with `Group by`, a link value such as `[[Project Note]]` now shows as `Project Note` in the group header, matching how it appears in the property pills [#1478](https://github.com/johansan/notebook-navigator/issues/1478).'
+        ]
+    },
     {
         version: '3.3.6',
         date: '2026-09-01',
@@ -208,8 +390,8 @@ const RELEASE_NOTES: ReleaseNote[] = [
         version: '3.3.0',
         date: '2026-07-29',
         showOnUpdate: true,
-        videoUrl: true,
-        videoClickable: true,
+        banner: '3.3.0.mp4',
+        bannerLink: true,
         info: 'Finally **dual pane support for iPads**! And much better **search results with Omnisearch**! You can now also quickly **collapse or expand all list pane groups** with a new command or toolbar button, and much more!\n\nThank you for using Notebook Navigator!',
         new: [
             'New on tablets: ==Dual pane layout==! Obsidian 1.13 introduced resizable sidebars - so Notebook Navigator now brings the full desktop experience to your iPad. Dual pane layout, desktop toolbars, multi-select, and keyboard navigation: everything available on desktop now works on tablets. Find the settings under Settings > Appearance & behavior.',
@@ -350,8 +532,8 @@ const RELEASE_NOTES: ReleaseNote[] = [
         version: '3.1.4',
         date: '2026-06-15',
         showOnUpdate: true,
-        videoUrl: true,
-        videoClickable: true,
+        banner: '3.1.4.mp4',
+        bannerLink: true,
         new: [
             'When resizing the sidebar, Notebook Navigator can now automatically switch between dual pane, vertical split, and single pane. Configure this with ==When sidebar is too narrow== in Settings > Appearance & behavior > Desktop appearance.',
             'New setting ==One expanded branch== in Settings > Navigation pane. Enable to automatically collapse other branches in the same tree when expanding a folder, tag, or property.'
@@ -383,7 +565,7 @@ const RELEASE_NOTES: ReleaseNote[] = [
         date: '2026-06-07',
         showOnUpdate: true,
         banner: '3.1.0.jpg',
-        bannerClickable: true,
+        bannerLink: true,
         info: 'This version adds two fantastic new features: ==Open folder notes in right sidebar== and ==Right sidebar: Show closest folder note==. When these settings are enabled, selecting a folder will now automatically open its folder note or the closest ancestor folder note in the right sidebar! Super useful for scratch pads related to different areas of your vault.\n\nThis release also includes dozens of ==list pane and navigation pane performance improvements==. Notebook Navigator now does less work when scrolling and moving through notes, folders, tags and properties. Give it a try and let me know if you notice any difference!',
         new: [
             '**Commands.** New command ==Collapse / expand selected item== to toggle the selected navigation item.',
@@ -514,6 +696,18 @@ export function getReleaseNotesBetweenVersions(fromVersion: string, toVersion: s
  */
 export function getLatestReleaseNotes(count: number = 5): ReleaseNote[] {
     return RELEASE_NOTES.slice(0, count);
+}
+
+/**
+ * Determines whether updating from `fromVersion` to `toVersion` opens the dialog automatically:
+ * true when any release newer than `fromVersion`, up to and including `toVersion`, has `showOnUpdate`
+ * enabled, so a release that opts out does not hide an earlier release the user has not seen.
+ */
+export function isUpdateAutoDisplayEnabled(fromVersion: string, toVersion: string): boolean {
+    return RELEASE_NOTES.some(
+        note =>
+            compareVersions(note.version, fromVersion) > 0 && compareVersions(note.version, toVersion) <= 0 && note.showOnUpdate !== false
+    );
 }
 
 /**

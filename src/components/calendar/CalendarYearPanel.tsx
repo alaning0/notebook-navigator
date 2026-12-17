@@ -56,6 +56,8 @@ export const CalendarYearPanel = React.memo(function CalendarYearPanel({
     onYearPeriodContextMenu,
     onSelectYearMonth
 }: CalendarYearPanelProps) {
+    const [expanded, setExpanded] = React.useState(true);
+
     if (!showYearCalendar) {
         return null;
     }
@@ -97,9 +99,18 @@ export const CalendarYearPanel = React.memo(function CalendarYearPanel({
                 >
                     <ServiceIcon iconId="lucide-chevron-right" aria-hidden={true} />
                 </button>
+                <button
+                    type="button"
+                    className="nn-navigation-calendar-nav-button nn-navigation-calendar-year-toggle"
+                    aria-label={expanded ? 'Collapse year calendar' : 'Expand year calendar'}
+                    aria-expanded={expanded}
+                    onClick={() => setExpanded(open => !open)}
+                >
+                    <ServiceIcon iconId={expanded ? 'lucide-chevron-down' : 'lucide-chevron-right'} aria-hidden={true} />
+                </button>
             </div>
 
-            <div className="nn-navigation-calendar-year-grid">
+            <div className="nn-navigation-calendar-year-grid" hidden={!expanded}>
                 {yearMonthEntries.map(entry => {
                     const isSelectedMonth = displayedYearValue === activeYearValue && entry.monthIndex === activeMonthIndex;
                     const isCurrentMonth = entry.key === currentMonthKey;

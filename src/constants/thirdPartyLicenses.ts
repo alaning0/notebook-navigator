@@ -1,0 +1,67 @@
+/*
+ * Notebook Navigator - Plugin for Obsidian
+ * Copyright (c) 2025-2026 Johan Sanneblad
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/**
+ * License notices for the packages esbuild bundles into main.js, shown at the bottom of Advanced settings.
+ * Their licenses require the copyright and permission notices to ship with every copy, and Obsidian installs
+ * only main.js, manifest.json and styles.css, so the notices live in the plugin itself. When a bundled package
+ * is added or removed, transitive ones included, update this list. The license text stays in English because
+ * it is the licensors' legal text.
+ */
+interface MitNotice {
+    /** Exact npm package names the copyright lines cover */
+    packages: string[];
+    copyright: string[];
+}
+
+const MIT_NOTICES: MitNotice[] = [
+    {
+        packages: ['react', 'react-dom', 'scheduler'],
+        copyright: ['Copyright (c) Facebook, Inc. and its affiliates.']
+    },
+    {
+        packages: ['@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities', '@dnd-kit/accessibility'],
+        copyright: ['Copyright (c) 2021, Claudéric Demers']
+    },
+    {
+        packages: ['@tanstack/react-virtual', '@tanstack/virtual-core'],
+        copyright: ['Copyright (c) 2021-present Tanner Linsley']
+    },
+    {
+        packages: ['emojilib'],
+        copyright: ['Copyright (c) 2014 Mu-An Chiou']
+    },
+    {
+        packages: ['emoji-regex-xs'],
+        copyright: ['Copyright (c) 2025 Steven Levithan']
+    }
+];
+
+// The MIT permission text every package above ships, identical across them apart from line wrapping
+const MIT_LICENSE = [
+    'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:',
+    'The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.',
+    'THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.'
+].join('\n\n');
+
+export const THIRD_PARTY_PACKAGES: readonly string[] = MIT_NOTICES.flatMap(notice => notice.packages);
+
+export const THIRD_PARTY_LICENSES_TEXT = [
+    ...MIT_NOTICES.map(notice => [notice.packages.join(', '), ...notice.copyright].join('\n')),
+    `The packages above are licensed under the MIT License:\n\n${MIT_LICENSE}`
+].join('\n\n');

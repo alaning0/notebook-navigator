@@ -21,6 +21,11 @@
  * Organized by feature/component for easy maintenance
  */
 export const STRINGS_TR = {
+    language: {
+        downloading: 'Diller indiriliyor…',
+        continueInEnglish: 'İngilizce devam et',
+        downloadFailed: 'Diller indirilemedi. Notebook Navigator İngilizce kullanıyor.'
+    },
     // Common UI elements
     common: {
         cancel: 'İptal', // Button text for canceling dialogs and operations (English: Cancel)
@@ -30,7 +35,6 @@ export const STRINGS_TR = {
         restoreDefault: 'Varsayılana geri yükle', // Button text for restoring values to defaults (English: Restore default)
         submit: 'Gönder', // Button text for submitting forms and dialogs (English: Submit)
         save: 'Kaydet', // Button text for saving settings and dialogs (English: Save)
-        configure: 'Yapılandır', // Generic button label used when opening a configuration dialog (English: Configure)
         lightMode: 'Açık mod', // Label for light theme mode (English: Light mode)
         darkMode: 'Koyu mod', // Label for dark theme mode (English: Dark mode)
         noSelection: 'Seçim yok', // Placeholder text when no folder or tag is selected (English: No selection)
@@ -58,6 +62,14 @@ export const STRINGS_TR = {
         manualSortHint: 'Yeniden sıralamak için sürükleyin. Sıra, "{property}" özelliğinde sayısal indeks değerleri olarak kaydedilir.',
         manualSortNonMarkdownHint: 'Markdown olmayan dosyalar altta gösterilir ve yeniden sıralanamaz.',
         unsortedSection: 'Sıralanmamış',
+        // MarkdownPoint presentation rows: the cover slide count and the presentation.mdpoint detail labels
+        presentation: {
+            slideCount: '{count} slayt',
+            slideCountOne: '1 slayt',
+            theme: 'Tema',
+            slides: 'Slaytlar',
+            size: 'Boyut'
+        },
         propertyGroupNoValue: 'Yok',
         manualSortDone: 'Tamam',
         manualSortMultipleWriteFailure: '{count} dosya başarısız oldu; ilki: {path}: {message}'
@@ -80,12 +92,14 @@ export const STRINGS_TR = {
         reorderRootFoldersTitle: 'Gezinmeyi yeniden sırala',
         reorderRootFoldersHint: 'Yeniden sıralamak için okları veya sürüklemeyi kullanın',
         vaultRootLabel: 'Kasa',
-        resetRootToAlpha: 'Alfabetik sıraya sıfırla',
-        resetRootToFrequency: 'Sıklık sırasına sıfırla',
+        resetAllFolders: 'Tüm klasörleri sıfırla',
+        resetAllTags: 'Tüm etiketleri sıfırla',
+        resetAllProperties: 'Tüm özellikleri sıfırla',
         pinShortcuts: 'Kısayolları sabitle',
         pinShortcutsAndRecentFiles: 'Kısayolları ve son dosyaları sabitle',
         unpinShortcuts: 'Kısayolları sabitlemeden çıkar',
         unpinShortcutsAndRecentFiles: 'Kısayolları ve son dosyaları sabitlemeden çıkar',
+        resizePinnedShortcuts: 'Sabitlenmiş kısayolları yeniden boyutlandır',
         profileMenuAria: 'Kasa profilini değiştir'
     },
 
@@ -116,8 +130,17 @@ export const STRINGS_TR = {
     },
 
     dailyNotes: {
-        templateReadFailed: 'Günlük not şablonu okunamadı.',
         createFailed: 'Günlük not oluşturulamadı.'
+    },
+
+    templates: {
+        invalidTokens: '"{name}" şablonu geçersiz belirteçler içeriyor: {tokens}',
+        invalidFileNameTokens: '"{name}" komutunun dosya adı biçimi geçersiz belirteçler içeriyor: {tokens}',
+        readFailed: '"{name}" şablonu okunamadı. Not şablon olmadan oluşturuldu.',
+        folderNotSet: 'Şablondan not oluşturmadan önce Dosya işlemleri ve şablonlar > Şablonlar bölümünde şablon klasörünü ayarlayın.',
+        templateNotFound: '"{name}" şablonu bulunamadı.',
+        folderNotFound: '"{name}" klasörü bulunamadı.',
+        templaterMissing: 'Templater eklentisi yüklü değil. Şablon motorunu Dosya işlemleri ve şablonlar > Şablonlar bölümünden değiştirin.'
     },
 
     shortcuts: {
@@ -136,7 +159,15 @@ export const STRINGS_TR = {
         remove: 'Kısayollardan kaldır',
         removeAll: 'Tüm kısayolları kaldır',
         removeAllConfirm: 'Tüm kısayollar kaldırılsın mı?',
-        folderNotesPinned: '{count} klasör notu sabitlendi'
+        folderNotesPinned: '{count} klasör notu sabitlendi',
+        addPeriodicNote: 'Periyodik not ekle',
+        periodicNotes: {
+            day: 'Günlük not',
+            week: 'Haftalık not',
+            month: 'Aylık not',
+            quarter: 'Çeyreklik not',
+            year: 'Yıllık not'
+        }
     },
 
     // Pane header
@@ -234,10 +265,12 @@ export const STRINGS_TR = {
                     items: [
                         '`.key` `key` ile başlayan bir özellik anahtarına sahip notları dahil et.',
                         '`.key=value` Özellik değeri `value` içeren notları dahil et.',
+                        '`.key=null` `key` özelliği bulunan ancak değeri olmayan notları dahil et. `.key="null"` `null` metnini arar.',
                         '`."Reading Status"` Boşluk içeren özellik anahtarına sahip notları dahil et.',
                         '`."Reading Status"="In Progress"` Boşluk içeren anahtarlar ve değerler çift tırnak içine alınmalıdır.',
                         '`-.key` `key` ile başlayan bir özellik anahtarına sahip notları hariç tut.',
                         '`-.key=value` Özellik değeri `value` içeren notları hariç tut.',
+                        '`-.key=null` `key` özelliği bulunan ancak değeri olmayan notları hariç tut.',
                         'Cmd/Ctrl+Tıklayarak özelliği AND ile ekleyin. Cmd/Ctrl+Shift+Tıklayarak OR ile ekleyin.'
                     ]
                 },
@@ -367,6 +400,9 @@ export const STRINGS_TR = {
             duplicateFolder: 'Klasörü çoğalt',
             searchInFolder: 'Klasörde ara',
             createFolderNote: 'Klasör notu oluştur',
+            setFolderTemplate: 'Klasör şablonu ayarla...',
+            changeFolderTemplate: 'Klasör şablonunu değiştir...',
+            removeFolderTemplate: 'Klasör şablonunu kaldır',
             detachFolderNote: 'Klasör notunu ayır',
             deleteFolderNote: 'Klasör notunu sil',
             changeIcon: 'Simgeyi değiştir',
@@ -401,6 +437,7 @@ export const STRINGS_TR = {
         },
         copy: {
             title: 'Kopyala',
+            name: 'ad',
             noteLink: 'not bağlantısı',
             fileLink: 'dosya bağlantısı',
             noteLinkAsFootnote: 'dipnot olarak not bağlantısı',
@@ -517,8 +554,59 @@ export const STRINGS_TR = {
             moveSourcesToTrash: 'Birleştirdikten sonra kaynak notları çöp kutusuna taşı',
             mergeButton: 'Birleştir'
         },
-        navRainbowSection: {
-            title: (section: string) => `Gökkuşağı renkleri: ${section}`
+        navRainbowThemes: {
+            title: 'Gökkuşağı temaları',
+            builtInHeading: 'Yerleşik temalar',
+            customHeading: 'Özel temalar',
+            noCustomThemes: 'Yerleşik bir temayı çoğaltın veya yeni bir tema oluşturun.',
+            newTheme: 'Yeni tema',
+            defaultName: 'Özel tema',
+            copyName: (name: string) => `${name} kopyası`,
+            duplicate: 'Çoğalt',
+            edit: 'Düzenle',
+            deleteTitle: 'Gökkuşağı temasını sil',
+            deleteMessage: (name: string) => `"${name}" silinsin mi? Bu temayı kullanan bölümler "Yok" olarak ayarlanır.`,
+            builtInNames: {
+                rainbow: 'Gökkuşağı',
+                'color-cycle': 'Renk döngüsü',
+                pastel: 'Pastel',
+                fire: 'Ateş',
+                ice: 'Buz',
+                ocean: 'Okyanus',
+                forest: 'Orman',
+                sunset: 'Gün batımı',
+                '70s': "70'ler",
+                '80s': "80'ler"
+            }
+        },
+        navRainbowThemeEditor: {
+            newTitle: 'Yeni gökkuşağı teması',
+            editTitle: 'Gökkuşağı temasını düzenle',
+            name: 'Ad',
+            transitionStyle: {
+                name: 'Geçiş stili',
+                desc: 'Renkler arasında kullanılan enterpolasyon.',
+                options: {
+                    hue: 'Ton',
+                    rgb: 'RGB'
+                }
+            },
+            consistentBrightness: {
+                name: 'Tonlar arasında tutarlı parlaklık',
+                desc: 'Ton geçişleri sırasında renkler arasındaki parlaklığa enterpolasyon uygular.'
+            },
+            separateDarkColors: {
+                name: 'Açık ve koyu mod için ayrı renkler',
+                desc: 'Açık mod ve koyu mod için farklı renkler kullanın.'
+            },
+            colors: 'Renkler',
+            addColor: 'Renk ekle',
+            removeColor: 'Rengi kaldır',
+            reverseColors: 'Renk sırasını ters çevir',
+            colorStop: (index: number) => `Renk ${index}`,
+            position: 'Konum',
+            preview: 'Önizleme',
+            previewItem: (index: number) => `Klasör ${index}`
         },
         iconPicker: {
             searchPlaceholder: 'Simge ara...',
@@ -719,7 +807,28 @@ export const STRINGS_TR = {
                 dismiss: 'kapatmak için'
             }
         },
-        calendarTemplate: {
+        templateCommand: {
+            titleAdd: 'Komut ekle',
+            titleEdit: 'Komutu düzenle',
+            name: 'Komut adı',
+            namePlaceholder: 'Yeni toplantı notu',
+            template: 'Şablon',
+            templateDesc: 'İsteğe bağlı. Şablon yoksa, ayarlanmışsa hedef klasörün klasör şablonu uygulanır.',
+            templatePlaceholder: 'Şablonlar/Toplantı.md',
+            fileNameFormat: 'Dosya adı biçimi',
+            fileNameFormatDesc:
+                '{{date:YYYYMMDD}} ve {{prompt:Başlık}} gibi belirteçler komut çalıştığında değiştirilir. Her istem bir değer sorar ve şablondaki aynı etiket aynı değeri alır. {{number}}, klasörde aynı ad desenini kullanan notların en yüksek numarasından bir fazlasıdır ve {{number:00}} başına sıfır ekler. Şablon da {{number}} kullanabilir ve {{title}} oluşturulan dosya adını ekler.',
+            fileNameFormatPlaceholder: '{{date:YYYYMMDD}} {{prompt:Başlık}}',
+            location: 'Konum',
+            folder: 'Klasör',
+            folderPlaceholder: 'Toplantılar',
+            icon: 'Simge',
+            placement: 'Düğme',
+            placementNone: 'Yok',
+            placementRibbon: 'Şerit',
+            placementTabBar: 'Sekme çubuğu'
+        },
+        templateFile: {
             placeholder: 'Şablon ara...',
             instructions: {
                 navigate: 'gezinmek için',
@@ -842,6 +951,7 @@ export const STRINGS_TR = {
             folderNoteConversionSuccess: 'Dosya "{name}" içinde klasör notuna dönüştürüldü',
             folderMoved: '"{name}" klasörü taşındı',
             deepLinkCopied: 'Obsidian URL panoya kopyalandı',
+            nameCopied: 'Ad panoya kopyalandı',
             pathCopied: 'Yol panoya kopyalandı',
             relativePathCopied: 'Göreli yol panoya kopyalandı',
             linkCopied: 'Bağlantı panoya kopyalandı',
@@ -885,6 +995,7 @@ export const STRINGS_TR = {
             cannotMoveIntoSelf: 'Klasör kendisine veya alt klasörüne taşınamaz.',
             itemAlreadyExists: 'Bu konumda "{name}" adlı bir öğe zaten var.',
             failedToMove: 'Taşınamadı: {error}',
+            failedToCopy: '"{name}" kopyalanamadı: {error}',
             failedToAddTag: '"{tag}" etiketi eklenemedi',
             failedToSetProperty: 'Özellik güncellenemedi: {error}',
             failedToClearTags: 'Etiketler temizlenemedi',
@@ -897,7 +1008,9 @@ export const STRINGS_TR = {
             filesAlreadyHaveProperty: '{count} dosya zaten bu özelliğe sahip',
             noTagsToClear: 'Temizlenecek etiket yok',
             fileImported: '1 dosya içe aktarıldı',
-            filesImported: '{count} dosya içe aktarıldı'
+            filesImported: '{count} dosya içe aktarıldı',
+            fileCopied: '1 dosya kopyalandı',
+            filesCopied: '{count} dosya kopyalandı'
         }
     },
 
@@ -920,6 +1033,9 @@ export const STRINGS_TR = {
         openMonthlyNote: 'Aylık notu aç',
         openQuarterlyNote: 'Çeyreklik notu aç',
         openYearlyNote: 'Yıllık notu aç',
+        openNextPeriodicNote: 'Sonraki periyodik notu aç',
+        openPreviousPeriodicNote: 'Önceki periyodik notu aç',
+        openParentPeriodicNote: 'Üst periyodik notu aç',
         revealFile: 'Dosyayı göster', // Command palette: Reveals and selects the currently active file in the navigator (English: Reveal file)
         search: 'Ara', // Command palette: Toggle search in the file list (English: Search)
         searchVaultRoot: 'Tüm kasada ara', // Command palette: Selects the vault root folder and focuses search with subfolders included (English: Search whole vault)
@@ -1020,8 +1136,6 @@ export const STRINGS_TR = {
             exportFailed: 'Meta veri raporu dışa aktarılamadı'
         },
         index: {
-            label: 'Genel',
-            description: 'Sürüm notları, destek, kasa profili, dosya türleri ve özellik anahtarları.',
             groups: {
                 about: 'Hakkında'
             }
@@ -1039,11 +1153,13 @@ export const STRINGS_TR = {
             },
             appearanceAndBehavior: {
                 label: 'Görünüm ve davranış',
-                description: 'Davranış, klavye ile gezinme, fare düğmeleri, görünüm ve biçimlendirme.',
+                description: 'Davranış, klavye ile gezinme, fare düğmeleri, çift bölme, görünüm ve biçimlendirme.',
                 groups: {
                     startup: 'Başlangıç',
                     keyboardNavigation: 'Klavye ile gezinme',
+                    multiSelection: 'Çoklu seçim',
                     mouseButtons: 'Fare düğmeleri',
+                    dualPane: 'Çift bölme',
                     desktopAppearance: 'Masaüstü görünümü',
                     mobileAppearance: 'Mobil görünüm',
                     appearance: 'Görünüm',
@@ -1102,10 +1218,11 @@ export const STRINGS_TR = {
                 }
             },
             fileOperations: {
-                label: 'Dosya işlemleri',
-                description: 'Şablonlar, silme onayları, ekler ve dosya taşıma çakışma davranışı.',
+                label: 'Dosya işlemleri ve şablonlar',
+                description: 'Şablonlar, not oluşturma komutları, silme onayları, ekler ve dosya taşıma çakışmalarındaki davranış.',
                 groups: {
-                    templates: 'Şablonlar'
+                    templates: 'Şablonlar',
+                    templateCommands: 'Not oluşturma komutları'
                 }
             },
             frontmatterFields: {
@@ -1148,7 +1265,8 @@ export const STRINGS_TR = {
                 description: 'Tanılama, meta veri temizliği, içe/dışa aktarma ve sıfırlama.',
                 groups: {
                     maintenance: 'Bakım',
-                    resetSettings: 'Ayarları sıfırla'
+                    resetSettings: 'Ayarları sıfırla',
+                    thirdPartyLicenses: 'Üçüncü taraf lisansları'
                 }
             }
         },
@@ -1166,6 +1284,10 @@ export const STRINGS_TR = {
                     listPane: 'Liste bölmesinde göster',
                     hidden: 'Gösterme'
                 }
+            },
+            colorListPaneTitle: {
+                name: 'Liste bölmesi başlığını renklendir',
+                desc: 'Seçili klasörün, etiketin veya özelliğin rengini liste bölmesi başlığına uygular.'
             },
             defaultSortOrder: {
                 name: 'Varsayılan sıralama düzeni',
@@ -1289,7 +1411,7 @@ export const STRINGS_TR = {
             },
             defaultGrouping: {
                 name: 'Varsayılan gruplama',
-                desc: "Gruplama yok seçeneği sıralanmış listeyi gruplara ayırmadan düz tutar. **Başlıklar**, sıralanmış listeyi sırasını değiştirmeden işaretler: Özel, frontmatter'da tanımlanan başlıkları gösterir; Tarih, tarih başlıkları ekler. **Gruplar** listeyi yeniden sıralar: klasör ve özellik grupları kendi başlarına sıralanır ve her gruptaki notlar sıralama düzenini izler.",
+                desc: "Gruplama yok seçeneği sıralanmış listeyi gruplara ayırmadan düz tutar. **Başlıklar**, sıralanmış listeyi sırasını değiştirmeden işaretler: Özel, frontmatter'da tanımlanan başlıkları gösterir; Tarih, tarih başlıkları ekler. **Gruplar** listeyi yeniden sıralar: klasör, dosya türü ve özellik grupları kendi başlarına sıralanır ve her gruptaki notlar sıralama düzenini izler.",
                 families: {
                     headers: 'Başlıklar',
                     groups: 'Gruplar'
@@ -1298,7 +1420,8 @@ export const STRINGS_TR = {
                     none: 'Gruplama yok',
                     custom: 'Özel',
                     date: 'Tarih',
-                    folder: 'Klasör'
+                    folder: 'Klasör',
+                    'file-type': 'Dosya türü'
                 }
             },
             alwaysShowAllTagAndPropertyPills: {
@@ -1498,6 +1621,10 @@ export const STRINGS_TR = {
                 name: 'Yeni notları yeni sekmede aç',
                 desc: 'Etkinleştirildiğinde, Yeni not oluştur komutu notları yeni bir sekmede açar. Devre dışı bırakıldığında, notlar mevcut sekmenin yerini alır.'
             },
+            inlineRename: {
+                name: 'Satır içi yeniden adlandırma',
+                desc: 'Devre dışı bırakıldığında, dosya, klasör, etiket veya özellik anahtarlarını yeniden adlandırmak bir iletişim kutusu açar.'
+            },
             autoRevealActiveNote: {
                 name: 'Aktif notu otomatik göster',
                 desc: 'Hızlı Geçiş, bağlantılar veya aramadan açıldığında notları otomatik olarak göster.'
@@ -1522,10 +1649,6 @@ export const STRINGS_TR = {
             autoSelectFirstNote: {
                 name: 'İlk notu otomatik seç',
                 desc: 'Klasör, etiket veya özellik değiştirirken ilk notu otomatik olarak aç.'
-            },
-            disableShortcutAutoScroll: {
-                name: 'Kısayollar için otomatik kaydırmayı devre dışı bırak',
-                desc: 'Kısayollardaki öğelere tıklarken gezinme bölmesini kaydırma.'
             },
             expandOnSelection: {
                 name: 'Seçimde genişlet',
@@ -1613,8 +1736,6 @@ export const STRINGS_TR = {
             calendarLocale: {
                 name: 'Yerel ayar',
                 desc: 'Takvim tarih biçimlendirmesini, hafta numaralandırmasını ve haftanın ilk gününü kontrol eder.',
-                weekPathMismatchWarning:
-                    'Görünen takvim ve haftalık not yolları farklı hafta başlangıçları veya hafta numaralandırması kullanıyor.',
                 options: {
                     systemDefault: 'Varsayılan'
                 }
@@ -1715,11 +1836,11 @@ export const STRINGS_TR = {
                 name: 'Şablon klasörü konumu',
                 desc: 'Şablon dosya seçici bu klasördeki notları gösterir.',
                 placeholder: 'Şablonlar',
-                usage: 'Takvim notları ve klasör notları tarafından kullanılır. Şablonları Takvim > Takvim entegrasyonu ve Klasörler ve klasör notları > Klasör notu dosyaları bölümünde yapılandırın.'
+                usage: 'Şablon klasöründeki şablonlar takvim notları, klasör notları, klasör şablonları ve Şablondan yeni not tarafından kullanılır. Takvim şablonlarını Takvim > Takvim entegrasyonu, klasör notu şablonlarını Klasörler ve klasör notları > Klasör notu dosyaları bölümünde yapılandırın.'
             },
             calendarDailyNotePattern: {
                 name: 'Günlük notlar',
-                desc: 'Moment tarih biçimini kullanarak yolu biçimlendir. Alt klasör adlarını köşeli parantez içine alın, örn. [Work]/YYYY. Şablon ayarlamak için şablon simgesine tıklayın. Şablon klasörü konumunu Dosya işlemleri > Şablonlar bölümünden ayarlayın.',
+                desc: 'Moment tarih biçimini kullanarak yolu biçimlendir. Alt klasör adlarını köşeli parantez içine alın, örn. [Work]/YYYY. Şablon ayarlamak için şablon simgesine tıklayın. Şablon klasörü konumunu Dosya işlemleri ve şablonlar > Şablonlar bölümünden ayarlayın.',
                 placeholder: 'YYYY/YYYYMMDD',
                 parsingError: 'Desen, tam bir tarih (yıl, ay, gün) olarak biçimlendirilmeli ve tekrar ayrıştırılabilmelidir.'
             },
@@ -1727,23 +1848,63 @@ export const STRINGS_TR = {
                 momentDescPrefix: '',
                 momentLinkText: 'Moment tarih biçimi',
                 momentDescSuffix:
-                    ' kullanarak yolu biçimlendir. Alt klasör adlarını köşeli parantez içine alın, örn. [Work]/YYYY. Şablon ayarlamak için şablon simgesine tıklayın. Şablon klasörü konumunu Dosya işlemleri > Şablonlar bölümünden ayarlayın.',
-                templateTokenNoticeLabel: 'Önemli!',
-                templateTokenNotice:
-                    'Şablon desteği Templater eklentisini gerektirir. {{date}} ve {{title}} gibi yerleşik biçimler yalnızca {source} ayarı {option} olarak seçildiğinde kullanılabilir.',
-                example: 'Geçerli sözdizimi: {path}'
+                    ' kullanarak yolu biçimlendir. Alt klasör adlarını köşeli parantez içine alın, örn. [Work]/YYYY. Şablon ayarlamak için şablon simgesine tıklayın. Şablon klasörü konumunu Dosya işlemleri ve şablonlar > Şablonlar bölümünden ayarlayın.',
+                example: 'Geçerli sözdizimi: {path}',
+                weekYearWarning:
+                    '"gggg" ve "GGGG" hafta yıllarıdır, bu yüzden yılbaşı civarındaki tarihler yanlış yılı alabilir. "YYYY" kullanın.'
             },
-            templaterSupport: {
-                installed: '✅ Templater eklentisi tam şablon desteğiyle yüklü.',
-                missing: '⚠️ Şablon desteği için Templater eklentisini yükleyin.'
+            templateEngine: {
+                name: 'Şablon motoru',
+                desc: 'Notebook Navigator not oluştururken şablon dosyalarını işleyen motor. Otomatik, Templater eklentisi yüklüyse <% içeren şablonlar için Templater kullanır. Diğer tüm şablonlar yerleşik motoru kullanır.',
+                options: {
+                    automatic: 'Otomatik',
+                    builtin: 'Notebook Navigator',
+                    templater: 'Templater'
+                },
+                templaterInstalled: 'Templater eklentisi: yüklü',
+                templaterNotInstalled: 'Templater eklentisi: yüklü değil',
+                templaterAutomatic:
+                    'Templater komutları (<%) içeren şablonlar Templater tarafından işlenir. Diğer tüm şablonlar yerleşik motor tarafından işlenir.',
+                templaterUsage: 'Tüm şablonlar Templater tarafından işlenir. Şablon dosyalarındaki yerleşik belirteçler değiştirilmez.',
+                templaterMissingWarning:
+                    'Şablonlardan not oluşturulamıyor. {location} bölümünde {setting} ayarını {automatic} veya {builtin} olarak değiştirin ya da Templater eklentisini yükleyip etkinleştirin.',
+                tokens: 'Yerleşik belirteçler: {{title}}, {{folder}}, {{path}}, {{date}}, {{date:FORMAT}}, {{date+1d}}, {{time}}, {{today}}, {{now}}, {{yesterday}}, {{tomorrow}}, {{monday}} - {{sunday}}, {{cursor}}. {{date}} metnini olduğu gibi bırakmak için {{!date}} yazın.',
+                usage: '{{title}} ve {{date}} gibi şablon belirteçleri not oluşturulurken değiştirilir. Şablon motorunu Dosya işlemleri ve şablonlar > Şablonlar bölümünden yapılandırın.'
+            },
+            showFolderTemplateIcons: {
+                name: 'Klasör şablonu simgelerini göster',
+                desc: 'Kendi klasör şablonu olan klasörleri gezinti bölmesinde bir simgeyle işaretler.'
+            },
+            templateCommands: {
+                name: 'Komutlar',
+                desc: 'Her komut, kendi şablonundan veya klasör şablonundan oluşturulan bir dosya adıyla not oluşturur. Komut paletinden çalıştırın veya bir kısayola ya da düğmeye bağlayın.',
+                empty: 'Komut eklenmedi.',
+                add: 'Komut ekle',
+                edit: 'Düzenle',
+                unnamed: 'Adsız komut',
+                locationCurrent: 'Geçerli klasör',
+                locationFolder: 'Belirli klasör'
+            },
+            folderTemplates: {
+                name: 'Klasör şablonları',
+                desc: 'Yeni notlar kendi klasörünün veya en yakın üst klasörün şablonunu kullanır. Şablonları klasörün bağlam menüsünden ayarlayın. Takvim, günlük not ve klasör notu şablonları önceliklidir.',
+                empty: 'Klasör şablonu ayarlanmadı.',
+                scopeSubfolders: 'Klasör ve alt klasörler',
+                scopeFolder: 'Yalnızca bu klasör'
             },
             calendarWeeklyNotePattern: {
                 name: 'Haftalık notlar',
-                parsingError: 'Desen, tam bir hafta (hafta yılı, hafta numarası) olarak biçimlendirilmeli ve tekrar ayrıştırılabilmelidir.',
-                weekPathMismatchWarning:
-                    'Haftalık not yolları periyodik not yerel ayarını kullanır. Eşleşen yerel ayarlar kullanın veya Pazartesi tabanlı haftalar için "GGGG" ile "WW" kullanın.',
+                parsingError:
+                    'Desen, tam bir hafta (yıl ve hafta numarası ya da "YYYY", ay ve gün) olarak biçimlendirilmeli ve tekrar ayrıştırılabilmelidir.',
+                dailyNotePathError: 'Desen, günlük not deseniyle aynı yolları oluşturuyor. Haftalık notlar için farklı bir desen kullanın.',
+                isoWeeksWarning:
+                    'Haftalık notlar ISO haftalarını ("W" veya "G") kullanır, bu yüzden takvim haftaları Pazartesi başlatır ve ISO hafta numaralarını gösterir. Yerel ayarı izleyen haftalar için "gggg" ile "ww" kullanın.',
+                calendarYearWarning:
+                    'Haftalık notlar yılı "YYYY" değerinden alır, bu yüzden Aralık ayında başlayan 1. hafta önceki yılı alır. "GGGG" ile "WW" veya "gggg" ile "ww" kullanın.',
                 mixedWeekTokensWarning:
-                    'Bu desen Pazartesi tabanlı hafta belirteçleri ("W" veya "G") ile yerel ayar tabanlı hafta belirteçlerini ("w" veya "g") karıştırıyor. Tutarlı olarak tek bir set kullanın: Pazartesi tabanlı haftalar için "GGGG" ile "WW" veya haftalık notların seçilen yerel ayarı izlemesi gerekiyorsa "gggg" ile "ww" kullanın.'
+                    'Haftalık notlar ISO hafta belirteçlerini ("W" veya "G") yerel ayar hafta belirteçleriyle ("w" veya "g") karıştırır. ISO haftaları için "GGGG" ile "WW", yerel ayarı izleyen haftalar için "gggg" ile "ww" kullanın.',
+                weekPathMismatchWarning:
+                    'Takvim yerel ayarı ile periyodik not yerel ayarı haftaları farklı başlatır veya numaralandırır, bu yüzden haftalık not yolları takvimdeki haftalarla eşleşmez. İkisini de aynı yerel ayara getirin veya ISO haftaları için "GGGG" ile "WW" kullanın.'
             },
             calendarMonthlyNotePattern: {
                 name: 'Aylık notlar',
@@ -1815,7 +1976,10 @@ export const STRINGS_TR = {
                     downloadButtonText: 'İndir',
                     copyNotice: 'Ayarlar panoya kopyalandı.',
                     downloadNotice: 'Ayarlar dışa aktarıldı.',
-                    downloadError: 'Ayarlar indirilemedi: {message}'
+                    downloadError: 'Ayarlar indirilemedi: {message}',
+                    saveButtonText: 'Kasaya kaydet',
+                    saveNotice: 'Ayarlar {path} konumuna kaydedildi.',
+                    saveError: 'Ayarlar kaydedilemedi: {message}'
                 }
             },
             resetAllSettings: {
@@ -1835,6 +1999,10 @@ export const STRINGS_TR = {
                     cmdCtrl: 'Cmd/Ctrl tıkla',
                     optionAlt: 'Option/Alt tıkla'
                 }
+            },
+            openFilesOnMultiSelect: {
+                name: 'Çoklu seçimde dosyaları aç',
+                desc: 'Devre dışı bırakıldığında, birden fazla dosya seçmek dosyaları açmaz.'
             },
             enterToOpenFiles: {
                 name: "Dosyaları açmak için Enter'a basın",
@@ -1905,7 +2073,7 @@ export const STRINGS_TR = {
             },
             vaultProfiles: {
                 name: 'Kasa profili',
-                desc: 'Profiller dosya türü görünürlüğünü, gizli dosyaları, gizli klasörleri, gizli etiketleri, gizli notlar için özellik kurallarını, kısayolları ve gezinme afişini saklar. Gezinme bölmesi başlığından profilleri değiştir.',
+                desc: 'Profiller dosya türü görünürlüğünü, gizli dosyaları, gizli klasörleri, gizli etiketleri, gizli notlar için özellik kurallarını, kısayolları ve gezinme afişini saklar. Profilleri buradan veya gezinme bölmesindeki kasa profili değiştiriciden değiştir.',
                 defaultName: 'Varsayılan',
                 addButton: 'Profil ekle',
                 editProfilesButton: 'Profilleri düzenle',
@@ -1925,9 +2093,9 @@ export const STRINGS_TR = {
                     duplicateName: 'Profil adı zaten var'
                 }
             },
-            vaultTitlePlacement: {
-                name: 'Kasa başlığı konumu',
-                desc: 'Kasa başlığının gösterileceği yeri seçin.',
+            vaultProfileSwitcher: {
+                name: 'Kasa profili değiştirici',
+                desc: 'Kasa profili değiştiricinin gösterileceği yeri seçin.',
                 options: {
                     header: 'Başlıkta göster',
                     navigation: 'Gezinme bölmesinde göster'
@@ -1957,7 +2125,7 @@ export const STRINGS_TR = {
             },
             showFileTags: {
                 name: 'Dosya etiketlerini göster',
-                desc: 'Dosya öğelerinde tıklanabilir etiketleri görüntüle.'
+                desc: 'Dosya öğelerinde etiketleri görüntüle.'
             },
             showFullTagPaths: {
                 name: 'Tam etiket yollarını göster',
@@ -1974,6 +2142,10 @@ export const STRINGS_TR = {
             showFileTagsInCompactMode: {
                 name: 'Kompakt modda dosya etiketlerini göster',
                 desc: 'Tarih, önizleme ve görsel gizlendiğinde etiketleri görüntüle.'
+            },
+            selectTagsOnClick: {
+                name: 'Tıklayınca etiketleri seç',
+                desc: 'Bir etiket rozetine tıklamak etiketi gezinme bölmesinde seçer.'
             },
             showFileProperties: {
                 name: 'Dosya özelliklerini göster',
@@ -2051,13 +2223,17 @@ export const STRINGS_TR = {
                 name: 'Özellikleri ayrı satırlarda göster',
                 desc: 'Her özelliği kendi satırında göster.'
             },
-            linkPropertyPillsToNotes: {
-                name: 'Özellik rozetlerini notlara bağla',
-                desc: 'Bağlantılı notu açmak için bir özellik rozetine tıklayın.'
+            selectPropertiesOnClick: {
+                name: 'Tıklayınca özellikleri seç',
+                desc: 'Bir özellik rozetine tıklamak özelliği gezinme bölmesinde seçer.'
             },
-            linkPropertyPillsToUrls: {
-                name: "Özellik rozetlerini URL'lere bağla",
-                desc: "Bağlantılı URL'yi açmak için bir özellik rozetine tıklayın."
+            openLinkedNotesOnClick: {
+                name: 'Tıklayınca bağlantılı notları aç',
+                desc: 'Not bağlantısı içeren bir özellik rozetine tıklamak bağlantılı notu açar.'
+            },
+            openUrlsOnClick: {
+                name: "Tıklayınca URL'leri aç",
+                desc: "URL içeren bir özellik rozetine tıklamak URL'yi açar."
             },
             dateFormat: {
                 name: 'Tarih formatı',
@@ -2232,78 +2408,45 @@ export const STRINGS_TR = {
                     backgroundColor: 'Arka plan rengi'
                 }
             },
-            navRainbowFirstColor: {
-                name: 'İlk renk',
-                desc: 'Gökkuşağı gradyanındaki ilk renk.'
+            navRainbowIntensity: {
+                name: 'Renk yoğunluğu (kasa profili)',
+                desc: 'Arka plan renginde gökkuşağı renklerinin opaklığını ayarlar. Metin renginde metin rengine ne kadar gökkuşağı rengi karıştırılacağını ayarlar.'
             },
-            navRainbowLastColor: {
-                name: 'Son renk',
-                desc: 'Gökkuşağı gradyanındaki son renk.'
+            navRainbowShortcuts: {
+                name: 'Kısayollar',
+                desc: 'Kısayolları seçili gökkuşağı temasıyla renklendirir.'
             },
-            navRainbowTransitionStyle: {
-                name: 'Geçiş stili',
-                desc: 'İlk ve son renkler arasında kullanılan enterpolasyon.',
-                options: {
-                    hue: 'Ton',
-                    rgb: 'RGB'
-                }
+            navRainbowRecentItems: {
+                name: 'Son öğeler',
+                desc: 'Son öğeleri seçili gökkuşağı temasıyla renklendirir.'
             },
-            navRainbowApplyToShortcuts: {
-                name: 'Kısayollara uygula',
-                desc: 'Gökkuşağı renklerini kısayollara uygula.'
+            navRainbowFolders: {
+                name: 'Klasörler',
+                desc: 'Klasörleri seçili gökkuşağı temasıyla renklendirir.'
             },
-            navRainbowApplyToRecentItems: {
-                name: 'Son öğelere uygula',
-                desc: 'Gökkuşağı renklerini son öğelere uygula.'
+            navRainbowFolderScope: 'Klasör kapsamı',
+            navRainbowTags: {
+                name: 'Etiketler',
+                desc: 'Etiketleri seçili gökkuşağı temasıyla renklendirir.'
             },
-            navRainbowApplyToFolders: {
-                name: 'Klasörlere uygula',
-                desc: 'Gökkuşağı renklerini klasörlere uygula.'
+            navRainbowTagScope: 'Etiket kapsamı',
+            navRainbowProperties: {
+                name: 'Özellikler',
+                desc: 'Özellikleri seçili gökkuşağı temasıyla renklendirir.'
             },
-            navRainbowFolderScope: {
-                name: 'Klasör kapsamı',
-                desc: 'Renk atamalarını hangi klasör düzeylerinin başlatacağını seçin.',
-                options: {
-                    root: 'Kök düzey',
-                    child: 'Alt düzey',
-                    all: 'Her düzey'
-                }
+            navRainbowPropertyScope: 'Özellik kapsamı',
+            navRainbowScopeOptions: {
+                root: 'Kök düzey',
+                child: 'Alt düzey',
+                all: 'Her düzey'
             },
-            navRainbowApplyToTags: {
-                name: 'Etiketlere uygula',
-                desc: 'Gökkuşağı renklerini etiketlere uygula.'
-            },
-            navRainbowTagScope: {
-                name: 'Etiket kapsamı',
-                desc: 'Renk atamalarını hangi etiket düzeylerinin başlatacağını seçin.',
-                options: {
-                    root: 'Kök düzey',
-                    child: 'Alt düzey',
-                    all: 'Her düzey'
-                }
-            },
-            navRainbowApplyToProperties: {
-                name: 'Özelliklere uygula',
-                desc: 'Gökkuşağı renklerini özelliklere uygula.'
-            },
-            navRainbowConsistentBrightness: {
-                name: 'Tonlar arasında tutarlı parlaklık', // (English: Consistent brightness across hues)
-                desc: 'Ton geçişleri sırasında başlangıç ve bitiş renkleri arasındaki parlaklığa enterpolasyon uygular.' // (English: Interpolates brightness between the start and end colors during hue transitions.)
-            },
-            navRainbowSeparateThemeColors: {
-                name: 'Açık ve koyu mod için ayrı renkler', // (English: Separate light and dark mode colors)
-                desc: 'Açık mod ve koyu mod için farklı gökkuşağı renkleri kullanın.' // (English: Use different rainbow colors for light mode and dark mode.)
+            navRainbowNoTheme: 'Yok',
+            navRainbowThemes: {
+                name: 'Gökkuşağı temaları',
+                desc: 'Özel gökkuşağı temaları oluşturun, düzenleyin ve silin.',
+                buttonText: 'Temaları yönet'
             },
             navRainbowCopyLightToDark: 'Açık mod rengini koyu moda kopyala', // (English: Copy light mode color to dark mode)
-            navRainbowPropertyScope: {
-                name: 'Özellik kapsamı',
-                desc: 'Renk atamalarını hangi özellik düzeylerinin başlatacağını seçin.',
-                options: {
-                    root: 'Kök düzey',
-                    child: 'Alt düzey',
-                    all: 'Her düzey'
-                }
-            },
             collapseItems: {
                 name: 'Öğeleri daralt',
                 desc: 'Tümünü genişlet/daralt düğmesinin neyi etkilediğini seçin.',
@@ -2355,6 +2498,14 @@ export const STRINGS_TR = {
             showTags: {
                 name: 'Etiketleri göster',
                 desc: 'Gezginde etiketler bölümünü görüntüle.'
+            },
+            tagSource: {
+                name: 'Etiket kaynağı',
+                desc: 'Yalnızca frontmatter seçildiğinde not gövdesindeki etiketler gizlenir ve etiketler yeniden adlandırılırken, kaldırılırken veya silinirken değişmez.',
+                options: {
+                    all: 'Frontmatter ve not gövdesi',
+                    frontmatter: 'Yalnızca frontmatter'
+                }
             },
             showTagIcons: {
                 name: 'Etiket simgelerini göster',
@@ -2441,7 +2592,7 @@ export const STRINGS_TR = {
             },
             folderNoteType: {
                 name: 'Varsayılan klasör notu türü',
-                desc: 'Bağlam menüsünden oluşturulan klasör notu türü.',
+                desc: 'Bağlam menüsünden oluşturulan klasör notu türü; bir klasörde birden fazla türde klasör notu olduğunda bu tür tercih edilir.',
                 options: {
                     ask: 'Oluştururken sor',
                     markdown: 'Markdown',
@@ -2455,7 +2606,7 @@ export const STRINGS_TR = {
             },
             folderNoteTemplate: {
                 name: 'Klasör notu şablonu',
-                desc: 'Klasör notları oluşturulurken kullanılan şablon dosyası. Markdown şablonları Templater kullanabilir. Canvas ve Base şablonları dosya içeriği olarak kopyalanır. Şablon klasörü konumunu Dosya işlemleri > Şablonlar bölümünden ayarlayın.',
+                desc: 'Klasör notları oluşturulurken kullanılan şablon dosyası. Markdown şablonları Templater kullanabilir. Canvas ve Base şablonları dosya içeriği olarak kopyalanır. Şablon klasörü konumunu Dosya işlemleri ve şablonlar > Şablonlar bölümünden ayarlayın.',
                 formatWarning: 'Şablon biçimi seçilen klasör notu türüyle eşleşmelidir: .md, .canvas veya .base.'
             },
             folderNamesOpenFolderNotes: {
@@ -2568,6 +2719,11 @@ export const STRINGS_TR = {
                 desc: 'Virgülle ayrılmış frontmatter alanları listesi. İlk boş olmayan değer kullanılır. Dosya adına geri döner.',
                 placeholder: 'title, name'
             },
+            frontmatterNameFormat: {
+                name: 'Not adı biçimi',
+                desc: 'Frontmatter adı olan notlar için gösterilen ad. {{name}} frontmatter adı, {{filename}} dosya adı, {{date}} veya {{date:FORMAT}} günlük notun tarihidir. Biçim {{date}} içerdiğinde, günlük not olmayan notlar yalnızca frontmatter adını gösterir.',
+                placeholder: '{{name}}'
+            },
             frontmatterCreatedField: {
                 name: 'Oluşturma zaman damgası alanı',
                 desc: 'Oluşturma zaman damgası için frontmatter alan adı. Yalnızca dosya sistemi tarihini kullanmak için boş bırakın.',
@@ -2591,10 +2747,14 @@ export const STRINGS_TR = {
                 buttonText: '❤️ Sponsor ol',
                 coffeeButton: '☕️ Bana bir kahve ısmarla'
             },
-            otherPlugins: {
-                name: 'Diğer eklentilerime göz at',
-                betterPaste: 'Yapıştırılan metni, bağlantıları ve görselleri temizler',
-                pixelPerfectImage: 'Tam isabetli görsel boyutlandırma ve daha fazlası'
+            markdownPointBanner: {
+                atTop: {
+                    name: 'MarkdownPoint afişini ayarların en üstünde göster',
+                    desc: 'Afişi ayarların altında göstermek için kapatın.'
+                },
+                notes: 'Notların için {app}.',
+                slides: 'Slaytların için {app}.',
+                platforms: 'Linux, Mac ve Windows için ücretsiz.'
             },
             checkForNewVersionOnStart: {
                 name: 'Başlangıçta yeni sürüm kontrolü',

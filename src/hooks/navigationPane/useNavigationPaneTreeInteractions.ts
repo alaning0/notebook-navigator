@@ -38,6 +38,7 @@ import {
 } from '../../types';
 import type { PropertyTreeNode, TagTreeNode } from '../../types/storage';
 import type { InclusionOperator } from '../../utils/filterSearch';
+import { hasSubfolders } from '../../utils/fileFilters';
 import { getFolderNote, openFolderNoteFile, revealFolderNoteInNavigator, type FolderNoteOpenContext } from '../../utils/folderNotes';
 import { runAsyncAction } from '../../utils/async';
 import { resolveFolderNoteClickOpenContext, resolveFolderNoteDefaultOpenContext } from '../../utils/keyboardOpenContext';
@@ -70,6 +71,9 @@ interface UseNavigationPaneTreeInteractionsProps {
     app: App;
     commandQueue: CommandQueueService | null;
     settings: NotebookNavigatorSettings;
+    /** Whether a folder is hidden, by Hide folders patterns or by a rule on its folder note. */
+    isExcludedFolderPath: (folderPath: string) => boolean;
+    showHiddenItems: boolean;
     uiState: UIStateLike;
     expansionState: ExpansionStateLike;
     expansionDispatch: Dispatch<ExpansionAction>;
@@ -110,6 +114,8 @@ export function useNavigationPaneTreeInteractions({
     app,
     commandQueue,
     settings,
+    isExcludedFolderPath,
+    showHiddenItems,
     uiState,
     expansionState,
     expansionDispatch,
@@ -174,7 +180,10 @@ export function useNavigationPaneTreeInteractions({
                 clearActiveShortcut();
             }
 
-            const hasChildFolders = folder.children.some(child => child instanceof TFolder);
+            // Uses the chevron's rule: hidden subfolders don't count unless Show hidden items is on. Counting them
+            // would spend the click on an expansion with nothing visible under it, and single pane would stay on
+            // the navigation pane.
+            const hasChildFolders = hasSubfolders(folder, isExcludedFolderPath, showHiddenItems);
             const isExpanded = isFolderEffectivelyExpanded(folder.path, expansionState.expandedFolders, settings.showRootFolder);
             const isSelectedFolder =
                 selectionState.selectionType === ItemType.FOLDER && selectionState.selectedFolder?.path === folder.path;
@@ -209,10 +218,12 @@ export function useNavigationPaneTreeInteractions({
             clearActiveShortcut,
             expansionState.expandedFolders,
             handleFolderToggle,
+            isExcludedFolderPath,
             selectionDispatch,
             selectionState.selectedFolder,
             selectionState.selectionType,
             settings,
+            showHiddenItems,
             uiDispatch,
             uiState.singlePane
         ]
@@ -235,8 +246,9 @@ export function useNavigationPaneTreeInteractions({
                 selectionState.selectionType === ItemType.FOLDER && selectionState.selectedFolder?.path === folder.path;
             selectionDispatch({ type: 'SET_SELECTED_FOLDER', folder, autoSelectedFile: null });
 
-            // Folder-note name clicks stop before the row click handler, so automatic expansion must run in this branch.
-            const hasChildFolders = folder.children.some(child => child instanceof TFolder);
+            // Folder-note name clicks stop before the row click handler, so automatic expansion must run in this branch,
+            // with the same subfolder rule as the row click.
+            const hasChildFolders = hasSubfolders(folder, isExcludedFolderPath, showHiddenItems);
             const isExpanded = isFolderEffectivelyExpanded(folder.path, expansionState.expandedFolders, settings.showRootFolder);
             if (settings.autoExpandNavItems && hasChildFolders && !isExpanded) {
                 handleFolderToggle(folder.path);
@@ -270,11 +282,13 @@ export function useNavigationPaneTreeInteractions({
             focusListPaneAfterRightSidebarFolderNoteSelection,
             handleFolderClick,
             handleFolderToggle,
+            isExcludedFolderPath,
             openFolderNoteInRightSidebar,
             selectionDispatch,
             selectionState.selectedFolder,
             selectionState.selectionType,
-            settings
+            settings,
+            showHiddenItems
         ]
     );
 
@@ -289,8 +303,10 @@ export function useNavigationPaneTreeInteractions({
                 return;
             }
 
+            // Prevents the default without stopping propagation: Obsidian's Linux window listener only blocks the
+            // primary-selection paste on mouseup after it sees a default-prevented mousedown, so stopping propagation
+            // here would paste the selection into the opened note.
             event.preventDefault();
-            event.stopPropagation();
 
             selectionDispatch({ type: 'SET_SELECTED_FOLDER', folder, autoSelectedFile: null });
             revealFolderNoteInNavigator(selectionDispatch, folderNote);

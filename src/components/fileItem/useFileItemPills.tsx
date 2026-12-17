@@ -32,6 +32,7 @@ import {
     type VisibleFrontmatterPropertyEntry
 } from '../../utils/listPaneMeasurements';
 import { naturalCompare } from '../../utils/sortUtils';
+import { compareByManualList, getChildOrder } from '../../utils/treeFlattener';
 import { getTagSearchModifierOperator } from '../../utils/tagUtils';
 import {
     buildPropertySearchEvidence,
@@ -120,8 +121,18 @@ function buildPropertySearchValueIdentity(fieldKey: string, valueKind: PropertyI
     return `${casefold(fieldKey.trim())}\u0000${valueKind ?? ''}\u0000${rawValue}`;
 }
 
-function sortPropertyPillsAlphabetically(pills: PropertyPill[]): void {
+/** Sorts pills of one property by its manual value order (as in the navigation pane), then alphabetically */
+function sortPropertyPillsByValueOrder(pills: PropertyPill[], manualValueOrder: readonly string[]): void {
     pills.sort((firstPill, secondPill) => {
+        const manualCompare = compareByManualList(
+            manualValueOrder,
+            firstPill.propertySearchValuePath ?? '',
+            secondPill.propertySearchValuePath ?? ''
+        );
+        if (manualCompare !== 0) {
+            return manualCompare;
+        }
+
         const labelCompare = naturalCompare(firstPill.label, secondPill.label);
         if (labelCompare !== 0) {
             return labelCompare;
@@ -136,14 +147,18 @@ function sortPropertyPillsAlphabetically(pills: PropertyPill[]): void {
     });
 }
 
-function sortPropertyPillGroup(pills: readonly PropertyPill[], prioritizeCustomColoredPills: boolean): PropertyPill[] {
+function sortPropertyPillGroup(
+    pills: readonly PropertyPill[],
+    prioritizeCustomColoredPills: boolean,
+    manualValueOrder: readonly string[]
+): PropertyPill[] {
     if (pills.length <= 1) {
         return [...pills];
     }
 
     if (!prioritizeCustomColoredPills) {
         const sortedPills = [...pills];
-        sortPropertyPillsAlphabetically(sortedPills);
+        sortPropertyPillsByValueOrder(sortedPills, manualValueOrder);
         return sortedPills;
     }
 
@@ -159,8 +174,8 @@ function sortPropertyPillGroup(pills: readonly PropertyPill[], prioritizeCustomC
         regularPills.push(pill);
     });
 
-    sortPropertyPillsAlphabetically(customColoredPills);
-    sortPropertyPillsAlphabetically(regularPills);
+    sortPropertyPillsByValueOrder(customColoredPills, manualValueOrder);
+    sortPropertyPillsByValueOrder(regularPills, manualValueOrder);
 
     return [...customColoredPills, ...regularPills];
 }
@@ -445,20 +460,20 @@ export function useFileItemPills({
             let foldedDisplayValue: string | null = null;
             matchedProperties.forEach(match => {
                 const { clause } = match;
-                const keyMatches = clause.value === null ? normalizedKey.startsWith(clause.key) : normalizedKey === clause.key;
+                const keyMatches = clause.match === 'key' ? normalizedKey.startsWith(clause.key) : normalizedKey === clause.key;
                 if (!keyMatches) {
                     return;
                 }
 
                 displayValue ??= resolvePropertyDisplayText(entry.value);
-                if (clause.value !== null) {
+                if (clause.match === 'value') {
                     foldedDisplayValue ??= foldSearchText(displayValue);
                     if (!foldedDisplayValue.includes(clause.value)) {
                         return;
                     }
                 }
 
-                const identity = `${clause.key}\u0000${clause.value ?? ''}\u0000${normalizedKey}\u0000${entry.valueKind ?? ''}\u0000${entry.value}`;
+                const identity = `${clause.match}\u0000${clause.key}\u0000${clause.match === 'value' ? clause.value : ''}\u0000${normalizedKey}\u0000${entry.valueKind ?? ''}\u0000${entry.value}`;
                 if (seen.has(identity)) {
                     return;
                 }
@@ -489,7 +504,7 @@ export function useFileItemPills({
 
         const evidenceMatches = propertySearchValueMatches.filter(
             match =>
-                match.clause.value === null ||
+                match.clause.match !== 'value' ||
                 !renderedPropertyValues.has(buildPropertySearchValueIdentity(match.propertyKey, match.valueKind, match.rawValue))
         );
         return buildPropertySearchEvidence(evidenceMatches);
@@ -556,7 +571,7 @@ export function useFileItemPills({
     const propertySearchTermsByValue = useMemo(() => {
         const termsByValue = new Map<string, Set<string>>();
         propertySearchValueMatches.forEach(match => {
-            if (!match.clause.value) {
+            if (match.clause.match !== 'value') {
                 return;
             }
 
@@ -616,7 +631,10 @@ export function useFileItemPills({
             const propertySearchKey = parsedPropertyNode?.key || trimmedFieldKey;
             const propertySearchValuePath = isKeyOnlyValue ? null : (parsedPropertyNode?.valuePath ?? normalizedValuePath);
             const normalizedPropertySearchKey = casefold(propertySearchKey);
+            // Gates plain-click selection and modifier-click search edits only; pills with an enabled link still open
+            // it, and with the setting off any other pill gets no click handler, so a click reaches the file row
             const canNavigateToProperty =
+                settings.filePropertyClickSelectsProperty &&
                 propertyNodeId !== undefined &&
                 normalizedPropertySearchKey.length > 0 &&
                 visibleNavigationPropertyKeys.has(normalizedPropertySearchKey);
@@ -670,7 +688,8 @@ export function useFileItemPills({
                 return;
             }
 
-            pills.push(...sortPropertyPillGroup(group, prioritizeColoredPills));
+            const manualValueOrder = getChildOrder(settings.propertyChildOrder, group[0].propertyKeyNodeId ?? '');
+            pills.push(...sortPropertyPillGroup(group, prioritizeColoredPills, manualValueOrder));
         });
 
         return pills;
@@ -682,7 +701,9 @@ export function useFileItemPills({
         propertyColorSignature,
         propertySearchTermsByValue,
         settings.colorFileProperties,
+        settings.filePropertyClickSelectsProperty,
         settings.prioritizeColoredFileProperties,
+        settings.propertyChildOrder,
         showProperties,
         visibleNavigationPropertyKeys,
         visibleFrontmatterProperties
@@ -889,6 +910,9 @@ export function useFileItemPills({
             return null;
         }
 
+        // Passive tag pills get no click handler, so a click bubbles to the file row and selects the note
+        const isTagClickable = settings.fileTagClickSelectsTag;
+
         return (
             <div className="nn-file-tags">
                 {categorizedTags.map((tag, index) => {
@@ -910,12 +934,12 @@ export function useFileItemPills({
                     return (
                         <span
                             key={index}
-                            className="nn-file-tag nn-clickable-tag"
+                            className={isTagClickable ? 'nn-file-tag nn-clickable-tag' : 'nn-file-tag'}
                             data-has-color={tagColor ? 'true' : undefined}
                             data-has-background={tagBackground ? 'true' : undefined}
-                            onClick={event => handleTagClick(event, tag)}
-                            role="button"
-                            tabIndex={0}
+                            onClick={isTagClickable ? event => handleTagClick(event, tag) : undefined}
+                            role={isTagClickable ? 'button' : undefined}
+                            tabIndex={isTagClickable ? 0 : undefined}
                             style={tagColor || tagBackground ? tagStyle : undefined}
                         >
                             {tagIconId ? <ServiceIcon iconId={tagIconId} className="nn-file-pill-inline-icon" aria-hidden={true} /> : null}
@@ -925,7 +949,15 @@ export function useFileItemPills({
                 })}
             </div>
         );
-    }, [categorizedTags, getTagDisplayName, handleTagClick, shouldShowFileTags, tagColorData, tagPillIcons]);
+    }, [
+        categorizedTags,
+        getTagDisplayName,
+        handleTagClick,
+        settings.fileTagClickSelectsTag,
+        shouldShowFileTags,
+        tagColorData,
+        tagPillIcons
+    ]);
 
     const propertyRowsNode = useMemo(() => {
         if (!shouldShowProperty) {

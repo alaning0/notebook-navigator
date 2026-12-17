@@ -21,6 +21,11 @@
  * Organized by feature/component for easy maintenance
  */
 export const STRINGS_EN = {
+    language: {
+        downloading: 'Downloading languages…',
+        continueInEnglish: 'Continue in English',
+        downloadFailed: 'Language download failed. Notebook Navigator is using English.'
+    },
     // Common UI elements
     common: {
         cancel: 'Cancel', // Button text for canceling dialogs and operations (English: Cancel)
@@ -30,7 +35,6 @@ export const STRINGS_EN = {
         restoreDefault: 'Restore default', // Button text for restoring values to defaults (English: Restore default)
         submit: 'Submit', // Button text for submitting forms and dialogs (English: Submit)
         save: 'Save', // Button text for saving settings and dialogs (English: Save)
-        configure: 'Configure', // Generic button label used when opening a configuration dialog (English: Configure)
         lightMode: 'Light mode',
         darkMode: 'Dark mode',
         noSelection: 'No selection', // Placeholder text when no folder or tag is selected (English: No selection)
@@ -58,6 +62,14 @@ export const STRINGS_EN = {
         manualSortHint: 'Drag to reorder. The order is saved as numeric index values in the property "{property}".',
         manualSortNonMarkdownHint: 'Non-markdown files are shown at the bottom and cannot be reordered.',
         unsortedSection: 'Unsorted',
+        // MarkdownPoint presentation rows: the cover slide count and the presentation.mdpoint detail labels
+        presentation: {
+            slideCount: '{count} slides',
+            slideCountOne: '1 slide',
+            theme: 'Theme',
+            slides: 'Slides',
+            size: 'Size'
+        },
         propertyGroupNoValue: 'None', // Header for the trailing group holding files without the grouping property (English: None)
         manualSortDone: 'Done',
         manualSortMultipleWriteFailure: '{count} files failed; first: {path}: {message}'
@@ -80,12 +92,14 @@ export const STRINGS_EN = {
         reorderRootFoldersTitle: 'Reorder navigation',
         reorderRootFoldersHint: 'Use arrows or drag to reorder',
         vaultRootLabel: 'Vault',
-        resetRootToAlpha: 'Reset to alphabetical order',
-        resetRootToFrequency: 'Reset to frequency order',
+        resetAllFolders: 'Reset all folders',
+        resetAllTags: 'Reset all tags',
+        resetAllProperties: 'Reset all properties',
         pinShortcuts: 'Pin shortcuts',
         pinShortcutsAndRecentFiles: 'Pin shortcuts and recent files',
         unpinShortcuts: 'Unpin shortcuts',
         unpinShortcutsAndRecentFiles: 'Unpin shortcuts and recent files',
+        resizePinnedShortcuts: 'Resize pinned shortcuts',
         profileMenuAria: 'Change vault profile'
     },
 
@@ -116,8 +130,17 @@ export const STRINGS_EN = {
     },
 
     dailyNotes: {
-        templateReadFailed: 'Failed to read the daily note template.',
         createFailed: 'Unable to create daily note.'
+    },
+
+    templates: {
+        invalidTokens: 'Template "{name}" contains invalid tokens: {tokens}',
+        invalidFileNameTokens: 'The file name format of "{name}" contains invalid tokens: {tokens}',
+        readFailed: 'Failed to read the template "{name}". The note was created without it.',
+        folderNotSet: 'Set the template folder in File operations & templates > Templates before creating notes from templates.',
+        templateNotFound: 'Template "{name}" was not found.',
+        folderNotFound: 'Folder "{name}" was not found.',
+        templaterMissing: 'The Templater plugin is not installed. Change the template engine in File operations & templates > Templates.'
     },
 
     shortcuts: {
@@ -136,7 +159,15 @@ export const STRINGS_EN = {
         remove: 'Remove from shortcuts',
         removeAll: 'Remove all shortcuts',
         removeAllConfirm: 'Remove all shortcuts?',
-        folderNotesPinned: 'Pinned {count} folder notes'
+        folderNotesPinned: 'Pinned {count} folder notes',
+        addPeriodicNote: 'Add periodic note',
+        periodicNotes: {
+            day: 'Daily note',
+            week: 'Weekly note',
+            month: 'Monthly note',
+            quarter: 'Quarterly note',
+            year: 'Yearly note'
+        }
     },
 
     // Pane header
@@ -233,10 +264,12 @@ export const STRINGS_EN = {
                     items: [
                         '`.key` Include notes with a property key that starts with `key`.',
                         '`.key=value` Include notes where the property value contains `value`.',
+                        '`.key=null` Include notes where the property `key` exists with no value. `.key="null"` searches for the text `null`.',
                         '`."Reading Status"` Include notes with a property key that contains whitespace.',
                         '`."Reading Status"="In Progress"` Keys and values with whitespace must be double-quoted.',
                         '`-.key` Exclude notes with a property key that starts with `key`.',
                         '`-.key=value` Exclude notes where the property value contains `value`.',
+                        '`-.key=null` Exclude notes where the property `key` exists with no value.',
                         'Cmd/Ctrl+Click a property to add with AND. Cmd/Ctrl+Shift+Click to add with OR.'
                     ]
                 },
@@ -366,6 +399,9 @@ export const STRINGS_EN = {
             duplicateFolder: 'Duplicate folder',
             searchInFolder: 'Search in folder',
             createFolderNote: 'Create folder note',
+            setFolderTemplate: 'Set folder template...',
+            changeFolderTemplate: 'Change folder template...',
+            removeFolderTemplate: 'Remove folder template',
             detachFolderNote: 'Detach folder note',
             deleteFolderNote: 'Delete folder note',
             changeIcon: 'Change icon',
@@ -400,6 +436,7 @@ export const STRINGS_EN = {
         },
         copy: {
             title: 'Copy',
+            name: 'name',
             noteLink: 'note link',
             fileLink: 'file link',
             noteLinkAsFootnote: 'note link as footnote',
@@ -516,8 +553,59 @@ export const STRINGS_EN = {
             moveSourcesToTrash: 'Move source notes to trash after merging',
             mergeButton: 'Merge'
         },
-        navRainbowSection: {
-            title: (section: string) => `Rainbow colors: ${section}`
+        navRainbowThemes: {
+            title: 'Rainbow themes',
+            builtInHeading: 'Built-in themes',
+            customHeading: 'Custom themes',
+            noCustomThemes: 'Duplicate a built-in theme or create a new theme.',
+            newTheme: 'New theme',
+            defaultName: 'Custom theme',
+            copyName: (name: string) => `${name} copy`,
+            duplicate: 'Duplicate',
+            edit: 'Edit',
+            deleteTitle: 'Delete rainbow theme',
+            deleteMessage: (name: string) => `Delete "${name}"? Sections that use it are set to None.`,
+            builtInNames: {
+                rainbow: 'Rainbow',
+                'color-cycle': 'Color cycle',
+                pastel: 'Pastel',
+                fire: 'Fire',
+                ice: 'Ice',
+                ocean: 'Ocean',
+                forest: 'Forest',
+                sunset: 'Sunset',
+                '70s': '70s',
+                '80s': '80s'
+            }
+        },
+        navRainbowThemeEditor: {
+            newTitle: 'New rainbow theme',
+            editTitle: 'Edit rainbow theme',
+            name: 'Name',
+            transitionStyle: {
+                name: 'Transition style',
+                desc: 'Interpolation used between the colors.',
+                options: {
+                    hue: 'Hue',
+                    rgb: 'RGB'
+                }
+            },
+            consistentBrightness: {
+                name: 'Consistent brightness across hues',
+                desc: 'Interpolates brightness between the colors during hue transitions.'
+            },
+            separateDarkColors: {
+                name: 'Separate light and dark mode colors',
+                desc: 'Use different colors for light mode and dark mode.'
+            },
+            colors: 'Colors',
+            addColor: 'Add color',
+            removeColor: 'Remove color',
+            reverseColors: 'Reverse colors',
+            colorStop: (index: number) => `Color ${index}`,
+            position: 'Position',
+            preview: 'Preview',
+            previewItem: (index: number) => `Folder ${index}`
         },
         iconPicker: {
             searchPlaceholder: 'Search icons...',
@@ -715,7 +803,28 @@ export const STRINGS_EN = {
                 dismiss: 'to dismiss'
             }
         },
-        calendarTemplate: {
+        templateCommand: {
+            titleAdd: 'Add command',
+            titleEdit: 'Edit command',
+            name: 'Command name',
+            namePlaceholder: 'New meeting note',
+            template: 'Template',
+            templateDesc: 'Optional. Without a template, the folder template of the target folder applies when one is set.',
+            templatePlaceholder: 'Templates/Meeting.md',
+            fileNameFormat: 'File name format',
+            fileNameFormatDesc:
+                'Tokens such as {{date:YYYYMMDD}} and {{prompt:Title}} are replaced when the command runs. Each prompt asks for a value, and the same label in the template receives the same value. {{number}} is one higher than the highest number used by notes in the folder with the same name pattern, and {{number:00}} pads it with zeros. The template can use {{number}} as well, and {{title}} inserts the generated file name.',
+            fileNameFormatPlaceholder: '{{date:YYYYMMDD}} {{prompt:Title}}',
+            location: 'Location',
+            folder: 'Folder',
+            folderPlaceholder: 'Meetings',
+            icon: 'Icon',
+            placement: 'Button',
+            placementNone: 'None',
+            placementRibbon: 'Ribbon',
+            placementTabBar: 'Tab bar'
+        },
+        templateFile: {
             placeholder: 'Search templates...',
             instructions: {
                 navigate: 'to navigate',
@@ -838,6 +947,7 @@ export const STRINGS_EN = {
             folderNoteConversionSuccess: 'Converted file to folder note in "{name}"',
             folderMoved: 'Moved folder "{name}"',
             deepLinkCopied: 'Obsidian URL copied to clipboard',
+            nameCopied: 'Name copied to clipboard',
             pathCopied: 'Path copied to clipboard',
             relativePathCopied: 'Relative path copied to clipboard',
             linkCopied: 'Link copied to clipboard',
@@ -881,6 +991,7 @@ export const STRINGS_EN = {
             cannotMoveIntoSelf: 'Cannot move a folder into itself or a subfolder.',
             itemAlreadyExists: 'An item named "{name}" already exists in this location.',
             failedToMove: 'Failed to move: {error}',
+            failedToCopy: 'Failed to copy "{name}": {error}',
             failedToAddTag: 'Failed to add tag "{tag}"',
             failedToSetProperty: 'Failed to update property: {error}',
             failedToClearTags: 'Failed to clear tags',
@@ -893,7 +1004,9 @@ export const STRINGS_EN = {
             filesAlreadyHaveProperty: '{count} files already have this property',
             noTagsToClear: 'No tags to clear',
             fileImported: 'Imported 1 file',
-            filesImported: 'Imported {count} files'
+            filesImported: 'Imported {count} files',
+            fileCopied: 'Copied 1 file',
+            filesCopied: 'Copied {count} files'
         }
     },
 
@@ -916,6 +1029,9 @@ export const STRINGS_EN = {
         openMonthlyNote: 'Open monthly note',
         openQuarterlyNote: 'Open quarterly note',
         openYearlyNote: 'Open yearly note',
+        openNextPeriodicNote: 'Open next periodic note',
+        openPreviousPeriodicNote: 'Open previous periodic note',
+        openParentPeriodicNote: 'Open parent periodic note',
         revealFile: 'Reveal file', // Command palette: Reveals and selects the currently active file in the navigator (English: Reveal file)
         search: 'Search', // Command palette: Toggle search in the file list (English: Search)
         searchVaultRoot: 'Search whole vault', // Command palette: Selects the vault root folder and focuses search with subfolders included (English: Search whole vault)
@@ -1016,8 +1132,6 @@ export const STRINGS_EN = {
             exportFailed: 'Failed to export metadata report'
         },
         index: {
-            label: 'General',
-            description: 'Release notes, support, vault profile, file types, and property keys.',
             groups: {
                 about: 'About'
             }
@@ -1035,11 +1149,13 @@ export const STRINGS_EN = {
             },
             appearanceAndBehavior: {
                 label: 'Appearance & behavior',
-                description: 'Behavior, keyboard navigation, mouse buttons, appearance, and formatting.',
+                description: 'Behavior, keyboard navigation, mouse buttons, dual pane, appearance, and formatting.',
                 groups: {
                     startup: 'Startup',
                     keyboardNavigation: 'Keyboard navigation',
+                    multiSelection: 'Multi-selection',
                     mouseButtons: 'Mouse buttons',
+                    dualPane: 'Dual pane',
                     desktopAppearance: 'Desktop appearance',
                     mobileAppearance: 'Mobile appearance',
                     appearance: 'Appearance',
@@ -1098,10 +1214,11 @@ export const STRINGS_EN = {
                 }
             },
             fileOperations: {
-                label: 'File operations',
-                description: 'Template folder, delete confirmations, attachments, and file move conflict behavior.',
+                label: 'File operations & templates',
+                description: 'Templates, create note commands, delete confirmations, attachments, and file move conflict behavior.',
                 groups: {
-                    templates: 'Templates'
+                    templates: 'Templates',
+                    templateCommands: 'Create note commands'
                 }
             },
             frontmatterFields: {
@@ -1143,7 +1260,8 @@ export const STRINGS_EN = {
                 description: 'Diagnostics, metadata cleanup, import/export, and reset.',
                 groups: {
                     maintenance: 'Maintenance',
-                    resetSettings: 'Reset settings'
+                    resetSettings: 'Reset settings',
+                    thirdPartyLicenses: 'Third-party licenses'
                 }
             }
         },
@@ -1161,6 +1279,10 @@ export const STRINGS_EN = {
                     listPane: 'Show in list pane',
                     hidden: 'Do not show'
                 }
+            },
+            colorListPaneTitle: {
+                name: 'Color list pane title',
+                desc: 'Apply the color of the selected folder, tag or property to the list pane title.'
             },
             defaultSortOrder: {
                 name: 'Default sort order',
@@ -1284,7 +1406,7 @@ export const STRINGS_EN = {
             },
             defaultGrouping: {
                 name: 'Default grouping',
-                desc: 'None keeps the sorted list flat. **Headers** annotate it without changing its order: Custom shows headers defined in frontmatter, and Date inserts date headers. **Groups** reorder the list: folder and property groups are ordered on their own, and notes inside each group follow the sort order.',
+                desc: 'None keeps the sorted list flat. **Headers** annotate it without changing its order: Custom shows headers defined in frontmatter, and Date inserts date headers. **Groups** reorder the list: folder, file type and property groups are ordered on their own, and notes inside each group follow the sort order.',
                 families: {
                     headers: 'Headers',
                     groups: 'Groups'
@@ -1293,7 +1415,8 @@ export const STRINGS_EN = {
                     none: 'None',
                     custom: 'Custom',
                     date: 'Date',
-                    folder: 'Folder'
+                    folder: 'Folder',
+                    'file-type': 'File type'
                 }
             },
             alwaysShowAllTagAndPropertyPills: {
@@ -1493,6 +1616,10 @@ export const STRINGS_EN = {
                 name: 'Open new notes in new tab',
                 desc: 'When enabled, the Create new note command opens notes in a new tab. When disabled, notes replace the current tab.'
             },
+            inlineRename: {
+                name: 'Inline rename',
+                desc: 'When disabled, renaming files, folders, tags or property keys opens a dialog.'
+            },
             autoRevealActiveNote: {
                 name: 'Auto-reveal active note',
                 desc: 'Automatically reveal notes when opened from Quick Switcher, links, or search.'
@@ -1517,10 +1644,6 @@ export const STRINGS_EN = {
             autoSelectFirstNote: {
                 name: 'Auto-select first note',
                 desc: 'Automatically open the first note when switching folders, tags, or properties.'
-            },
-            disableShortcutAutoScroll: {
-                name: 'Disable auto-scroll for shortcuts',
-                desc: "Don't scroll the navigation pane when clicking items in shortcuts."
             },
             expandOnSelection: {
                 name: 'Expand on selection',
@@ -1608,7 +1731,6 @@ export const STRINGS_EN = {
             calendarLocale: {
                 name: 'Locale',
                 desc: 'Controls calendar date formatting, week numbering, and first day of the week.',
-                weekPathMismatchWarning: 'The visible calendar and weekly note paths use different week starts or week numbering.',
                 options: {
                     systemDefault: 'Default'
                 }
@@ -1709,11 +1831,11 @@ export const STRINGS_EN = {
                 name: 'Template folder location',
                 desc: 'Template file picker shows notes from this folder.',
                 placeholder: 'Templates',
-                usage: 'Used by calendar notes and folder notes. Configure templates in Calendar > Calendar integration and Folders & folder notes > Folder note files.'
+                usage: 'Templates in the template folder are used by calendar notes, folder notes, folder templates and New note from template. Configure calendar templates in Calendar > Calendar integration and folder note templates in Folders & folder notes > Folder note files.'
             },
             calendarDailyNotePattern: {
                 name: 'Daily notes',
-                desc: 'Format path using Moment date format. Wrap subfolder names in brackets, e.g., [Work]/YYYY. Click template icon to set template. Set template folder location in File operations > Templates.',
+                desc: 'Format path using Moment date format. Wrap subfolder names in brackets, e.g., [Work]/YYYY. Click template icon to set template. Set template folder location in File operations & templates > Templates.',
                 placeholder: 'YYYY/YYYYMMDD',
                 parsingError: 'Pattern must format and parse back to a full date (year, month, day).'
             },
@@ -1721,23 +1843,61 @@ export const STRINGS_EN = {
                 momentDescPrefix: 'Format path using ',
                 momentLinkText: 'Moment date format',
                 momentDescSuffix:
-                    '. Wrap subfolder names in brackets, e.g., [Work]/YYYY. Click template icon to set template. Set template folder location in File operations > Templates.',
-                templateTokenNoticeLabel: 'Important!',
-                templateTokenNotice:
-                    'Template support requires the Templater plugin. Built-in formats such as {{date}} and {{title}} can only be used when {source} is set to {option}.',
-                example: 'Current syntax: {path}'
+                    '. Wrap subfolder names in brackets, e.g., [Work]/YYYY. Click template icon to set template. Set template folder location in File operations & templates > Templates.',
+                example: 'Current syntax: {path}',
+                weekYearWarning: '"gggg" and "GGGG" are week years, so dates near New Year can get the wrong year. Use "YYYY".'
             },
-            templaterSupport: {
-                installed: '✅ Templater plugin is installed with full template support.',
-                missing: '⚠️ Install Templater plugin for template support.'
+            templateEngine: {
+                name: 'Template engine',
+                desc: 'Engine that processes template files when Notebook Navigator creates notes. Automatic uses Templater for templates that contain <% when the Templater plugin is installed. All other templates use the built-in engine.',
+                options: {
+                    automatic: 'Automatic',
+                    builtin: 'Notebook Navigator',
+                    templater: 'Templater'
+                },
+                templaterInstalled: 'Templater plugin: installed',
+                templaterNotInstalled: 'Templater plugin: not installed',
+                templaterAutomatic:
+                    'Templates that contain Templater commands (<%) are processed by Templater. All other templates are processed by the built-in engine.',
+                templaterUsage: 'All templates are processed by Templater. Built-in tokens in template files are not replaced.',
+                templaterMissingWarning:
+                    'Notes cannot be created from templates. Change {setting} to {automatic} or {builtin} in {location}, or install and enable the Templater plugin.',
+                tokens: 'Built-in tokens: {{title}}, {{folder}}, {{path}}, {{date}}, {{date:FORMAT}}, {{date+1d}}, {{time}}, {{today}}, {{now}}, {{yesterday}}, {{tomorrow}}, {{monday}} to {{sunday}}, {{cursor}}. Write {{!date}} to keep {{date}} as text.',
+                usage: 'Template tokens such as {{title}} and {{date}} are replaced when the note is created. Configure the template engine in File operations & templates > Templates.'
+            },
+            showFolderTemplateIcons: {
+                name: 'Show folder template icons',
+                desc: 'Marks folders that have their own folder template with an icon in the navigation pane.'
+            },
+            templateCommands: {
+                name: 'Commands',
+                desc: 'Each command creates a note with a generated file name, from its own template or the folder template. Run it from the command palette, or bind it to a hotkey or a toolbar button.',
+                empty: 'No commands added.',
+                add: 'Add command',
+                edit: 'Edit',
+                unnamed: 'Unnamed command',
+                locationCurrent: 'Current folder',
+                locationFolder: 'Specific folder'
+            },
+            folderTemplates: {
+                name: 'Folder templates',
+                desc: 'New notes use the template of their folder or of the closest parent folder. Set templates from the folder context menu. Calendar, daily note and folder note templates take precedence.',
+                empty: 'No folder templates set.',
+                scopeSubfolders: 'Folder and subfolders',
+                scopeFolder: 'This folder only'
             },
             calendarWeeklyNotePattern: {
                 name: 'Weekly notes',
-                parsingError: 'Pattern must format and parse back to a full week (week year, week number).',
-                weekPathMismatchWarning:
-                    'Weekly note paths use the periodic notes locale. Use matching locales, or use "GGGG" with "WW" for Monday-based weeks.',
+                parsingError: 'Pattern must format and parse back to a full week (year and week number, or "YYYY", month and day).',
+                dailyNotePathError: 'Pattern builds the same paths as the daily note pattern. Use a different pattern for weekly notes.',
+                isoWeeksWarning:
+                    'Weekly notes use ISO weeks ("W" or "G"), so the calendar starts weeks on Monday and shows ISO week numbers. Use "gggg" with "ww" for weeks that follow the locale.',
+                calendarYearWarning:
+                    'Weekly notes take the year from "YYYY", so a week 1 that starts in December gets the previous year. Use "GGGG" with "WW", or "gggg" with "ww".',
                 mixedWeekTokensWarning:
-                    'This pattern mixes Monday-based week tokens ("W" or "G") with locale-based week tokens ("w" or "g"). Use one set consistently: "GGGG" with "WW" for Monday-based weeks, or "gggg" with "ww" if weekly notes should follow the selected locale.'
+                    'Weekly notes mix ISO week tokens ("W" or "G") with locale week tokens ("w" or "g"). Use "GGGG" with "WW" for ISO weeks, or "gggg" with "ww" for weeks that follow the locale.',
+                weekPathMismatchWarning:
+                    'The calendar locale and the periodic notes locale start or number weeks differently, so weekly note paths do not match the weeks in the calendar. Set both to the same locale, or use "GGGG" with "WW" for ISO weeks.'
             },
             calendarMonthlyNotePattern: {
                 name: 'Monthly notes',
@@ -1809,7 +1969,10 @@ export const STRINGS_EN = {
                     downloadButtonText: 'Download',
                     copyNotice: 'Settings copied to clipboard.',
                     downloadNotice: 'Settings exported.',
-                    downloadError: 'Failed to download settings: {message}'
+                    downloadError: 'Failed to download settings: {message}',
+                    saveButtonText: 'Save to vault',
+                    saveNotice: 'Settings saved to {path}.',
+                    saveError: 'Failed to save settings: {message}'
                 }
             },
             resetAllSettings: {
@@ -1829,6 +1992,10 @@ export const STRINGS_EN = {
                     cmdCtrl: 'Cmd/Ctrl click',
                     optionAlt: 'Option/Alt click'
                 }
+            },
+            openFilesOnMultiSelect: {
+                name: 'Open files when multi-selecting',
+                desc: 'When disabled, selecting multiple files does not open them.'
             },
             enterToOpenFiles: {
                 name: 'Press Enter to open files',
@@ -1899,7 +2066,7 @@ export const STRINGS_EN = {
             },
             vaultProfiles: {
                 name: 'Vault profile',
-                desc: 'Profiles store file type visibility, hidden files, hidden folders, hidden tags, property rules for hidden notes, shortcuts, and navigation banner. Switch profiles from the navigation pane header.',
+                desc: 'Profiles store file type visibility, hidden files, hidden folders, hidden tags, property rules for hidden notes, shortcuts, and navigation banner. Switch profiles here or from the vault profile switcher in the navigation pane.',
                 defaultName: 'Default',
                 addButton: 'Add profile',
                 editProfilesButton: 'Edit profiles',
@@ -1919,9 +2086,9 @@ export const STRINGS_EN = {
                     duplicateName: 'Profile name already exists'
                 }
             },
-            vaultTitlePlacement: {
-                name: 'Vault title placement',
-                desc: 'Choose where the vault title is shown.',
+            vaultProfileSwitcher: {
+                name: 'Vault profile switcher',
+                desc: 'Choose where the vault profile switcher is shown.',
                 options: {
                     header: 'Show in header',
                     navigation: 'Show in navigation pane'
@@ -1951,7 +2118,7 @@ export const STRINGS_EN = {
             },
             showFileTags: {
                 name: 'Show file tags',
-                desc: 'Display clickable tags in file items.'
+                desc: 'Display tags in file items.'
             },
             showFullTagPaths: {
                 name: 'Show full tag paths',
@@ -1968,6 +2135,10 @@ export const STRINGS_EN = {
             showFileTagsInCompactMode: {
                 name: 'Show file tags in compact mode',
                 desc: 'Display tags when date, preview, and image are hidden.'
+            },
+            selectTagsOnClick: {
+                name: 'Select tags on click',
+                desc: 'Clicking a tag pill selects the tag in the navigation pane.'
             },
             showFileProperties: {
                 name: 'Show file properties',
@@ -1997,13 +2168,17 @@ export const STRINGS_EN = {
                 name: 'Show properties on separate rows',
                 desc: 'Display each property on its own row.'
             },
-            linkPropertyPillsToNotes: {
-                name: 'Link property pills to notes',
-                desc: 'Click a property pill to open the linked note.'
+            selectPropertiesOnClick: {
+                name: 'Select properties on click',
+                desc: 'Clicking a property pill selects the property in the navigation pane.'
             },
-            linkPropertyPillsToUrls: {
-                name: 'Link property pills to URLs',
-                desc: 'Click a property pill to open the linked URL.'
+            openLinkedNotesOnClick: {
+                name: 'Open linked notes on click',
+                desc: 'Clicking a property pill with a note link opens the linked note.'
+            },
+            openUrlsOnClick: {
+                name: 'Open URLs on click',
+                desc: 'Clicking a property pill with a URL opens the URL.'
             },
             textCountType: {
                 name: 'Count type',
@@ -2225,78 +2400,45 @@ export const STRINGS_EN = {
                     backgroundColor: 'Background color'
                 }
             },
-            navRainbowFirstColor: {
-                name: 'First color',
-                desc: 'First color in the rainbow gradient.'
+            navRainbowIntensity: {
+                name: 'Color intensity (vault profile)',
+                desc: 'With background color, sets the opacity of the rainbow colors. With text color, sets how much rainbow color is mixed into the text color.'
             },
-            navRainbowLastColor: {
-                name: 'Last color',
-                desc: 'Last color in the rainbow gradient.'
+            navRainbowShortcuts: {
+                name: 'Shortcuts',
+                desc: 'Colors shortcuts with the selected rainbow theme.'
             },
-            navRainbowTransitionStyle: {
-                name: 'Transition style',
-                desc: 'Interpolation used between the first and last colors.',
-                options: {
-                    hue: 'Hue',
-                    rgb: 'RGB'
-                }
+            navRainbowRecentItems: {
+                name: 'Recent items',
+                desc: 'Colors recent items with the selected rainbow theme.'
             },
-            navRainbowApplyToShortcuts: {
-                name: 'Apply to shortcuts',
-                desc: 'Apply rainbow colors to shortcuts.'
+            navRainbowFolders: {
+                name: 'Folders',
+                desc: 'Colors folders with the selected rainbow theme.'
             },
-            navRainbowApplyToRecentItems: {
-                name: 'Apply to recent items',
-                desc: 'Apply rainbow colors to recent items.'
+            navRainbowFolderScope: 'Folder scope',
+            navRainbowTags: {
+                name: 'Tags',
+                desc: 'Colors tags with the selected rainbow theme.'
             },
-            navRainbowApplyToFolders: {
-                name: 'Apply to folders',
-                desc: 'Apply rainbow colors to folders.'
+            navRainbowTagScope: 'Tag scope',
+            navRainbowProperties: {
+                name: 'Properties',
+                desc: 'Colors properties with the selected rainbow theme.'
             },
-            navRainbowFolderScope: {
-                name: 'Folder scope',
-                desc: 'Select which folder levels start color assignments.',
-                options: {
-                    root: 'Root level',
-                    child: 'Child level',
-                    all: 'Every level'
-                }
+            navRainbowPropertyScope: 'Property scope',
+            navRainbowScopeOptions: {
+                root: 'Root level',
+                child: 'Child level',
+                all: 'Every level'
             },
-            navRainbowApplyToTags: {
-                name: 'Apply to tags',
-                desc: 'Apply rainbow colors to tags.'
-            },
-            navRainbowTagScope: {
-                name: 'Tag scope',
-                desc: 'Select which tag levels start color assignments.',
-                options: {
-                    root: 'Root level',
-                    child: 'Child level',
-                    all: 'Every level'
-                }
-            },
-            navRainbowApplyToProperties: {
-                name: 'Apply to properties',
-                desc: 'Apply rainbow colors to properties.'
-            },
-            navRainbowConsistentBrightness: {
-                name: 'Consistent brightness across hues',
-                desc: 'Interpolates brightness between the start and end colors during hue transitions.'
-            },
-            navRainbowSeparateThemeColors: {
-                name: 'Separate light and dark mode colors',
-                desc: 'Use different rainbow colors for light mode and dark mode.'
+            navRainbowNoTheme: 'None',
+            navRainbowThemes: {
+                name: 'Rainbow themes',
+                desc: 'Create, edit, and delete custom rainbow themes.',
+                buttonText: 'Manage themes'
             },
             navRainbowCopyLightToDark: 'Copy light mode color to dark mode',
-            navRainbowPropertyScope: {
-                name: 'Property scope',
-                desc: 'Select which property levels start color assignments.',
-                options: {
-                    root: 'Root level',
-                    child: 'Child level',
-                    all: 'Every level'
-                }
-            },
             collapseItems: {
                 name: 'Collapse items',
                 desc: 'Choose what the expand/collapse all button affects.',
@@ -2348,6 +2490,14 @@ export const STRINGS_EN = {
             showTags: {
                 name: 'Show tags',
                 desc: 'Display tags section in the navigator.'
+            },
+            tagSource: {
+                name: 'Tag source',
+                desc: 'With frontmatter only, tags in the note body are hidden and left unchanged when renaming, removing or deleting tags.',
+                options: {
+                    all: 'Frontmatter and note body',
+                    frontmatter: 'Frontmatter only'
+                }
             },
             showTagIcons: {
                 name: 'Show tag icons',
@@ -2434,7 +2584,7 @@ export const STRINGS_EN = {
             },
             folderNoteType: {
                 name: 'Default folder note type',
-                desc: 'Folder note type created from the context menu.',
+                desc: 'Folder note type created from the context menu and preferred when a folder has folder notes of several types.',
                 options: {
                     ask: 'Ask when creating',
                     markdown: 'Markdown',
@@ -2448,7 +2598,7 @@ export const STRINGS_EN = {
             },
             folderNoteTemplate: {
                 name: 'Folder note template',
-                desc: 'Template file used when creating folder notes. Markdown templates can use Templater. Canvas and Base templates are copied as file content. Set template folder location in File operations > Templates.',
+                desc: 'Template file used when creating folder notes. Markdown templates can use Templater. Canvas and Base templates are copied as file content. Set template folder location in File operations & templates > Templates.',
                 formatWarning: 'Template format must match the selected folder note type: .md, .canvas, or .base.'
             },
             folderNamesOpenFolderNotes: {
@@ -2561,6 +2711,11 @@ export const STRINGS_EN = {
                 desc: 'Comma-separated list of frontmatter fields. First non-empty value is used. Falls back to file name.',
                 placeholder: 'title, name'
             },
+            frontmatterNameFormat: {
+                name: 'Note name format',
+                desc: 'Name shown for notes that have a frontmatter name. {{name}} is the frontmatter name, {{filename}} the file name, and {{date}} or {{date:FORMAT}} the date of a daily note. With {{date}} in the format, notes that are not daily notes show only the frontmatter name.',
+                placeholder: '{{name}}'
+            },
             frontmatterCreatedField: {
                 name: 'Created timestamp field',
                 desc: 'Frontmatter field name for the created timestamp. Leave empty to only use file system date.',
@@ -2584,10 +2739,14 @@ export const STRINGS_EN = {
                 buttonText: '❤️ Sponsor',
                 coffeeButton: '☕️ Buy me a coffee'
             },
-            otherPlugins: {
-                name: 'Check out my other plugins',
-                betterPaste: 'Clean up pasted text, links and images',
-                pixelPerfectImage: 'Exact image resizing and more'
+            markdownPointBanner: {
+                atTop: {
+                    name: 'Show MarkdownPoint banner at the top of settings',
+                    desc: 'Switch off to show the banner below settings.'
+                },
+                notes: '{app} for your notes.',
+                slides: '{app} for your slides.',
+                platforms: 'Free for Linux, Mac and Windows.'
             },
             checkForNewVersionOnStart: {
                 name: 'Check for new version on start',

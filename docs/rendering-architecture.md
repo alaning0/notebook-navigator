@@ -70,9 +70,20 @@ Expensive data shaping lives outside component bodies. Examples:
   colours, and tracks virtual folders, banners, pinned shortcuts, and section ordering.
 - `useFolderDecorationState`, `useNavigationPaneSourceState`, `useNavigationPaneTreeSections`, and
   `useFileItemPillDecorationState` assemble the shared folder/tag/property source trees, root ordering, visibility
-  filters, and rainbow/metadata decoration models consumed by both panes.
-- `useNavigationRootReorder` exposes drag-and-drop reorder state and render helpers for root folders, tags, properties, and section
-  headers.
+  filters, and rainbow/metadata decoration models consumed by both panes. Tag and property rainbow colors are assigned
+  from the unfiltered trees, so filter by selection does not change them.
+- `useNavigationRootReorder` exposes drag-and-drop reorder state and row builders for folders, tags, and properties at
+  every level, and for section headers.
+- Folder order is one manual subfolder list per parent (`folderChildOrder`, `'/'` for the vault root). The tree walker
+  (`sortFolderSiblings` in `src/utils/treeFlattener.ts`) lists stored names first and the remaining subfolders
+  alphabetically; `FolderMetadataService` keeps the lists in step with folder creates, renames, moves, and deletes,
+  appending new and moved-in subfolders to a parent that has a manual order.
+- Nested tags (`tagChildOrder`, keyed by parent tag path) and property values (`propertyChildOrder`, keyed by property key
+  node id) work the same way; root tags and property keys keep `rootTagOrder` and `rootPropertyOrder`. Tags and
+  properties have no create event, so `useChildOrderAppend` compares each rebuild of the visible tag tree or the
+  property tree with the previous one and appends the children a manually ordered parent did not show before, in the
+  order the tree shows them. An order it has not seen yet (dragged here or synced from another device) gets every
+  shown child it does not list. Tag pills and rainbow colors follow the same orders.
 - `useListPaneData` assembles list pane items (pinned files, spacers, group headers, search metadata, hidden item
   flags) and keeps lookup maps for virtualized scrolling and multi-selection.
 - `useListPaneAppearance`, `useListPaneTitle`, `useListActions`, `useNavigationPaneKeyboard`, `useListPaneKeyboard`,
@@ -320,7 +331,14 @@ graph TD
 
 **Location**: `src/components/NavigationRootReorderPanel.tsx`
 
-- Displays reorderable sections, folder lists, tag lists, and property lists when root reorder mode is active.
+- Displays reorderable sections and the folder, tag, and property trees when root reorder mode is active.
+- Each row is one sortable element wrapping the row and its expanded children, and each parent's children form their
+  own sortable list, so rows only move among their siblings. Expansion is the navigation tree's own, so the
+  expand/collapse all button applies here too and expansion carries over between reorder mode and the tree. The
+  section headers share the expansion of the vault root and the Tags and Properties folders when the tree shows them.
+- Right-clicking a folder, tag, or property key row opens its child sort menu: the default order, A to Z, Z to A, and
+  `Manual sort`, which only shows whether a manual order is active; dragging is what sets one. Each category has one
+  reset button that clears every level.
 - Provides drop indicators, drag handle labels, and reset buttons that reset root ordering to alphabetical defaults.
 - Updates scroll container data attributes to reflect drop targets for visual feedback.
 
@@ -350,7 +368,8 @@ graph TD
   `useListPaneAppearance`, `useContextMenu`, and `useListPaneSelectionCoordinator`.
 - Renders pane chrome outside the scroller (`SearchInput`, `ListPaneTitleArea`, mobile toolbars), plus empty states and
   the virtual list with top spacer, group headers, header spacers, file rows, and bottom spacer.
-- Integrates Omnisearch results when configured, including excerpt matches and highlight metadata.
+- Integrates Omnisearch results when configured, including excerpt matches and highlight metadata, and passes them to
+  `useListPaneSelectionCoordinator` and `useListPaneKeyboard` so a selected result opens at its first match.
 - Replaces `ListPaneVirtualContent` with `ManualSortListContent` during manual-sort edit mode; the manual-sort surface
   uses dnd-kit sortable rows and reuses `FileItem` rendering for file rows.
 - Bundles pane-level row inputs once (appearance settings, hidden-tag visibility, file-icon needles, shortcut lookup,
@@ -478,8 +497,9 @@ const { rowVirtualizer, scrollContainerRefCallback, requestScroll } = useNavigat
 ### List Pane Virtualization
 
 - `useListPaneData` emits `ListPaneItem[]` composed of top/bottom spacers, header spacers, group headers (`pinned`,
-  `date`, `folder`, `section`, and `manual-sort-custom`), and file items with pinned and hidden flags plus lookup maps
-  (`filePathToIndex`, `fileIndexMap`).
+  `date`, `folder`, `file-type`, `property`, `section`, and `manual-sort-custom`), and file items with pinned and
+  hidden flags plus lookup maps (`filePathToIndex`, `fileIndexMap`). With File type grouping, the list shows no file type
+  headers when the selection's files before search filtering share one extension.
 - `useListPaneScroll` feeds `listItems` into `useVirtualizer`, calculating heights with `getListPaneMeasurements`,
   preview availability (`hasPreview`), search metadata, and appearance settings. The current implementation uses
   `scrollMargin: 0`; the calendar overlay is handled by a follow-up `scrollToIndex` when its height changes.

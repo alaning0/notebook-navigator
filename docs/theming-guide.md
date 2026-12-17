@@ -186,6 +186,8 @@ decoration also applies to list pane titles, breadcrumbs, and folder group heade
 
 #### Navigation selection
 
+A selected note shortcut uses these colors while the navigation pane has focus, and the background, border and name colors under [File selection](#file-selection) while the list pane has focus.
+
 | Variable | Default | Description |
 | --- | --- | --- |
 | `--nn-theme-navitem-selected-bg` | `var(--text-selection)` | Selected item background |
@@ -257,6 +259,8 @@ Search icon and supporting text use the shared variables under [Pane headers and
 | `--nn-theme-file-border-radius` | `8px` | File item corner radius (0-16px) |
 
 #### File selection
+
+The background, border and name colors also apply to a selected note shortcut in the navigation pane while the list pane has focus.
 
 | Variable | Default | Description |
 | --- | --- | --- |
@@ -368,7 +372,7 @@ These variables are shared by the navigation and list panes.
 | `--nn-theme-calendar-day-today-color` | `var(--nn-theme-calendar-day-in-month-color)` | Today text color |
 | `--nn-theme-calendar-day-today-bg` | `var(--text-selection)` | Today highlight background |
 | `--nn-theme-calendar-day-active-border-color` | `var(--interactive-accent)` | Selection outline color |
-| `--nn-theme-calendar-day-active-border-width` | `3px` | Selection outline thickness |
+| `--nn-theme-calendar-day-active-border-width` | `2px` | Selection outline thickness |
 
 #### Indicators and feature images
 
@@ -393,6 +397,7 @@ These variables apply in desktop and tablet dual-pane layouts.
 | Variable | Default | Description |
 | --- | --- | --- |
 | `--nn-theme-mobile-bg` | `var(--mobile-sidebar-background)` | Navigation and list pane background |
+| `--nn-theme-mobile-shortcuts-handle-color` | `var(--nn-theme-divider-border-color)` in light mode, `color-mix(in srgb, var(--nn-theme-mobile-bg), #000000 50%)` in dark mode | Resize handle below pinned shortcuts |
 | `--nn-theme-mobile-list-header-link-color` | `var(--link-color)` | Header back button and clickable breadcrumb segment color |
 | `--nn-theme-mobile-list-header-breadcrumb-color` | `var(--nn-theme-foreground)` | Header breadcrumb current folder and separator color |
 | `--nn-theme-mobile-list-header-breadcrumb-font-weight` | `600` | Header breadcrumb font weight |
@@ -592,6 +597,7 @@ supported by Notebook Navigator:
 
   /* Mobile */
   --nn-theme-mobile-bg: #2b2b2b;
+  --nn-theme-mobile-shortcuts-handle-color: #161616;
   --nn-theme-mobile-list-header-link-color: #589df6;
   --nn-theme-mobile-list-header-breadcrumb-color: #a9b7c6;
   --nn-theme-mobile-list-header-breadcrumb-font-weight: 600;

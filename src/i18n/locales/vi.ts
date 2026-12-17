@@ -21,6 +21,11 @@
  * Organized by feature/component for easy maintenance
  */
 export const STRINGS_VI = {
+    language: {
+        downloading: 'Đang tải ngôn ngữ…',
+        continueInEnglish: 'Tiếp tục bằng tiếng Anh',
+        downloadFailed: 'Không tải được ngôn ngữ. Notebook Navigator đang sử dụng tiếng Anh.'
+    },
     // Common UI elements
     common: {
         cancel: 'Hủy', // Button text for canceling dialogs and operations (English: Cancel)
@@ -30,7 +35,6 @@ export const STRINGS_VI = {
         restoreDefault: 'Khôi phục mặc định', // Button text for restoring values to defaults (English: Restore default)
         submit: 'Gửi', // Button text for submitting forms and dialogs (English: Submit)
         save: 'Lưu', // Button text for saving settings and dialogs (English: Save)
-        configure: 'Cấu hình', // Generic button label used when opening a configuration dialog (English: Configure)
         lightMode: 'Chế độ sáng', // Label for light theme mode (English: Light mode)
         darkMode: 'Chế độ tối', // Label for dark theme mode (English: Dark mode)
         noSelection: 'Chưa chọn gì', // Placeholder text when no folder or tag is selected (English: No selection)
@@ -58,6 +62,14 @@ export const STRINGS_VI = {
         manualSortHint: 'Kéo để sắp xếp lại. Thứ tự được lưu dưới dạng giá trị chỉ số trong thuộc tính "{property}".',
         manualSortNonMarkdownHint: 'Các tệp không phải Markdown được hiển thị ở dưới cùng và không thể sắp xếp lại.',
         unsortedSection: 'Chưa sắp xếp',
+        // MarkdownPoint presentation rows: the cover slide count and the presentation.mdpoint detail labels
+        presentation: {
+            slideCount: '{count} trang chiếu',
+            slideCountOne: '1 trang chiếu',
+            theme: 'Chủ đề',
+            slides: 'Trang chiếu',
+            size: 'Kích thước'
+        },
         propertyGroupNoValue: 'Không có',
         manualSortDone: 'Xong',
         manualSortMultipleWriteFailure: '{count} tệp thất bại; đầu tiên: {path}: {message}'
@@ -80,12 +92,14 @@ export const STRINGS_VI = {
         reorderRootFoldersTitle: 'Sắp xếp lại điều hướng',
         reorderRootFoldersHint: 'Dùng mũi tên hoặc kéo để sắp xếp lại',
         vaultRootLabel: 'Vault',
-        resetRootToAlpha: 'Đặt lại theo thứ tự bảng chữ cái',
-        resetRootToFrequency: 'Đặt lại theo tần suất',
+        resetAllFolders: 'Đặt lại tất cả thư mục',
+        resetAllTags: 'Đặt lại tất cả thẻ',
+        resetAllProperties: 'Đặt lại tất cả thuộc tính',
         pinShortcuts: 'Ghim lối tắt',
         pinShortcutsAndRecentFiles: 'Ghim lối tắt và tệp gần đây',
         unpinShortcuts: 'Bỏ ghim lối tắt',
         unpinShortcutsAndRecentFiles: 'Bỏ ghim lối tắt và tệp gần đây',
+        resizePinnedShortcuts: 'Thay đổi kích thước lối tắt đã ghim',
         profileMenuAria: 'Đổi hồ sơ vault'
     },
 
@@ -116,8 +130,17 @@ export const STRINGS_VI = {
     },
 
     dailyNotes: {
-        templateReadFailed: 'Không thể đọc mẫu ghi chú hàng ngày.',
         createFailed: 'Không thể tạo ghi chú hàng ngày.'
+    },
+
+    templates: {
+        invalidTokens: 'Mẫu "{name}" chứa token không hợp lệ: {tokens}',
+        invalidFileNameTokens: 'Định dạng tên tệp của "{name}" chứa token không hợp lệ: {tokens}',
+        readFailed: 'Không thể đọc mẫu "{name}". Ghi chú đã được tạo mà không có mẫu.',
+        folderNotSet: 'Đặt thư mục mẫu trong Thao tác tệp & mẫu > Mẫu trước khi tạo ghi chú từ mẫu.',
+        templateNotFound: 'Không tìm thấy mẫu "{name}".',
+        folderNotFound: 'Không tìm thấy thư mục "{name}".',
+        templaterMissing: 'Plugin Templater chưa được cài đặt. Thay đổi công cụ mẫu trong Thao tác tệp & mẫu > Mẫu.'
     },
 
     shortcuts: {
@@ -136,7 +159,15 @@ export const STRINGS_VI = {
         remove: 'Gỡ khỏi lối tắt',
         removeAll: 'Xóa tất cả lối tắt',
         removeAllConfirm: 'Xóa tất cả lối tắt?',
-        folderNotesPinned: 'Đã ghim {count} ghi chú thư mục'
+        folderNotesPinned: 'Đã ghim {count} ghi chú thư mục',
+        addPeriodicNote: 'Thêm ghi chú định kỳ',
+        periodicNotes: {
+            day: 'Ghi chú hàng ngày',
+            week: 'Ghi chú hàng tuần',
+            month: 'Ghi chú hàng tháng',
+            quarter: 'Ghi chú hàng quý',
+            year: 'Ghi chú hàng năm'
+        }
     },
 
     // Pane header
@@ -233,10 +264,12 @@ export const STRINGS_VI = {
                     items: [
                         '`.key` Bao gồm ghi chú có khóa thuộc tính bắt đầu bằng `key`.',
                         '`.key=value` Bao gồm ghi chú có giá trị thuộc tính chứa `value`.',
+                        '`.key=null` Bao gồm ghi chú có thuộc tính `key` nhưng không có giá trị. `.key="null"` tìm văn bản `null`.',
                         '`."Reading Status"` Bao gồm ghi chú có khóa thuộc tính chứa khoảng trắng.',
                         '`."Reading Status"="In Progress"` Khóa và giá trị có khoảng trắng phải được đặt trong dấu ngoặc kép.',
                         '`-.key` Loại trừ ghi chú có khóa thuộc tính bắt đầu bằng `key`.',
                         '`-.key=value` Loại trừ ghi chú có giá trị thuộc tính chứa `value`.',
+                        '`-.key=null` Loại trừ ghi chú có thuộc tính `key` nhưng không có giá trị.',
                         'Cmd/Ctrl+Nhấp vào thuộc tính để thêm với AND. Cmd/Ctrl+Shift+Nhấp để thêm với OR.'
                     ]
                 },
@@ -366,6 +399,9 @@ export const STRINGS_VI = {
             duplicateFolder: 'Nhân bản thư mục',
             searchInFolder: 'Tìm trong thư mục',
             createFolderNote: 'Tạo ghi chú thư mục',
+            setFolderTemplate: 'Đặt mẫu thư mục...',
+            changeFolderTemplate: 'Đổi mẫu thư mục...',
+            removeFolderTemplate: 'Gỡ mẫu thư mục',
             detachFolderNote: 'Tách ghi chú thư mục',
             deleteFolderNote: 'Xóa ghi chú thư mục',
             changeIcon: 'Đổi biểu tượng',
@@ -400,6 +436,7 @@ export const STRINGS_VI = {
         },
         copy: {
             title: 'Sao chép',
+            name: 'tên',
             noteLink: 'liên kết ghi chú',
             fileLink: 'liên kết tệp',
             noteLinkAsFootnote: 'liên kết ghi chú dạng chú thích cuối trang',
@@ -517,8 +554,59 @@ export const STRINGS_VI = {
             moveSourcesToTrash: 'Di chuyển ghi chú nguồn vào thùng rác sau khi hợp nhất',
             mergeButton: 'Hợp nhất'
         },
-        navRainbowSection: {
-            title: (section: string) => `Màu cầu vồng: ${section}`
+        navRainbowThemes: {
+            title: 'Chủ đề cầu vồng',
+            builtInHeading: 'Chủ đề tích hợp',
+            customHeading: 'Chủ đề tùy chỉnh',
+            noCustomThemes: 'Nhân bản một chủ đề tích hợp hoặc tạo chủ đề mới.',
+            newTheme: 'Chủ đề mới',
+            defaultName: 'Chủ đề tùy chỉnh',
+            copyName: (name: string) => `${name} (bản sao)`,
+            duplicate: 'Nhân bản',
+            edit: 'Sửa',
+            deleteTitle: 'Xóa chủ đề cầu vồng',
+            deleteMessage: (name: string) => `Xóa "${name}"? Các phần đang dùng chủ đề này được đặt thành "Không".`,
+            builtInNames: {
+                rainbow: 'Cầu vồng',
+                'color-cycle': 'Chu kỳ màu',
+                pastel: 'Pastel',
+                fire: 'Lửa',
+                ice: 'Băng',
+                ocean: 'Đại dương',
+                forest: 'Rừng',
+                sunset: 'Hoàng hôn',
+                '70s': 'Thập niên 70',
+                '80s': 'Thập niên 80'
+            }
+        },
+        navRainbowThemeEditor: {
+            newTitle: 'Chủ đề cầu vồng mới',
+            editTitle: 'Sửa chủ đề cầu vồng',
+            name: 'Tên',
+            transitionStyle: {
+                name: 'Kiểu chuyển tiếp',
+                desc: 'Nội suy được sử dụng giữa các màu.',
+                options: {
+                    hue: 'Sắc độ',
+                    rgb: 'RGB'
+                }
+            },
+            consistentBrightness: {
+                name: 'Độ sáng đồng nhất giữa các sắc độ',
+                desc: 'Nội suy độ sáng giữa các màu trong quá trình chuyển đổi sắc độ.'
+            },
+            separateDarkColors: {
+                name: 'Tách riêng màu chế độ sáng và tối',
+                desc: 'Sử dụng màu khác nhau cho chế độ sáng và chế độ tối.'
+            },
+            colors: 'Màu sắc',
+            addColor: 'Thêm màu',
+            removeColor: 'Xóa màu',
+            reverseColors: 'Đảo ngược thứ tự màu',
+            colorStop: (index: number) => `Màu ${index}`,
+            position: 'Vị trí',
+            preview: 'Xem trước',
+            previewItem: (index: number) => `Thư mục ${index}`
         },
         iconPicker: {
             searchPlaceholder: 'Tìm biểu tượng...',
@@ -719,7 +807,28 @@ export const STRINGS_VI = {
                 dismiss: 'để đóng'
             }
         },
-        calendarTemplate: {
+        templateCommand: {
+            titleAdd: 'Thêm lệnh',
+            titleEdit: 'Sửa lệnh',
+            name: 'Tên lệnh',
+            namePlaceholder: 'Ghi chú cuộc họp mới',
+            template: 'Mẫu',
+            templateDesc: 'Tùy chọn. Nếu không có mẫu, mẫu thư mục của thư mục đích sẽ được áp dụng nếu đã đặt.',
+            templatePlaceholder: 'Mẫu/Cuộc họp.md',
+            fileNameFormat: 'Định dạng tên tệp',
+            fileNameFormatDesc:
+                'Các token như {{date:YYYYMMDD}} và {{prompt:Tiêu đề}} được thay thế khi chạy lệnh. Mỗi lời nhắc hỏi một giá trị, và cùng nhãn trong mẫu nhận cùng giá trị đó. {{number}} lớn hơn một so với số cao nhất mà các ghi chú trong thư mục có cùng mẫu tên đang dùng, và {{number:00}} thêm số 0 vào trước. Mẫu cũng có thể dùng {{number}}, và {{title}} chèn tên tệp đã tạo.',
+            fileNameFormatPlaceholder: '{{date:YYYYMMDD}} {{prompt:Tiêu đề}}',
+            location: 'Vị trí',
+            folder: 'Thư mục',
+            folderPlaceholder: 'Cuộc họp',
+            icon: 'Biểu tượng',
+            placement: 'Nút',
+            placementNone: 'Không',
+            placementRibbon: 'Thanh ribbon',
+            placementTabBar: 'Thanh tab'
+        },
+        templateFile: {
             placeholder: 'Tìm mẫu...',
             instructions: {
                 navigate: 'để điều hướng',
@@ -843,6 +952,7 @@ export const STRINGS_VI = {
             folderNoteConversionSuccess: 'Đã chuyển đổi tệp thành ghi chú thư mục trong "{name}"',
             folderMoved: 'Đã di chuyển thư mục "{name}"',
             deepLinkCopied: 'Đã sao chép URL Obsidian vào clipboard',
+            nameCopied: 'Đã sao chép tên vào clipboard',
             pathCopied: 'Đã sao chép đường dẫn vào clipboard',
             relativePathCopied: 'Đã sao chép đường dẫn tương đối vào clipboard',
             linkCopied: 'Đã sao chép liên kết vào clipboard',
@@ -886,6 +996,7 @@ export const STRINGS_VI = {
             cannotMoveIntoSelf: 'Không thể di chuyển thư mục vào chính nó hoặc thư mục con.',
             itemAlreadyExists: 'Mục có tên "{name}" đã tồn tại ở vị trí này.',
             failedToMove: 'Không thể di chuyển: {error}',
+            failedToCopy: 'Không thể sao chép "{name}": {error}',
             failedToAddTag: 'Không thể thêm thẻ "{tag}"',
             failedToSetProperty: 'Không thể cập nhật thuộc tính: {error}',
             failedToClearTags: 'Không thể xóa thẻ',
@@ -898,7 +1009,9 @@ export const STRINGS_VI = {
             filesAlreadyHaveProperty: '{count} tệp đã có thuộc tính này',
             noTagsToClear: 'Không có thẻ để xóa',
             fileImported: 'Đã nhập 1 tệp',
-            filesImported: 'Đã nhập {count} tệp'
+            filesImported: 'Đã nhập {count} tệp',
+            fileCopied: 'Đã sao chép 1 tệp',
+            filesCopied: 'Đã sao chép {count} tệp'
         }
     },
 
@@ -921,6 +1034,9 @@ export const STRINGS_VI = {
         openMonthlyNote: 'Mở ghi chú hàng tháng',
         openQuarterlyNote: 'Mở ghi chú hàng quý',
         openYearlyNote: 'Mở ghi chú hàng năm',
+        openNextPeriodicNote: 'Mở ghi chú định kỳ tiếp theo',
+        openPreviousPeriodicNote: 'Mở ghi chú định kỳ trước đó',
+        openParentPeriodicNote: 'Mở ghi chú định kỳ cấp trên',
         revealFile: 'Hiện tệp', // Command palette: Reveals and selects the currently active file in the navigator (English: Reveal file)
         search: 'Tìm kiếm', // Command palette: Toggle search in the file list (English: Search)
         searchVaultRoot: 'Tìm kiếm toàn bộ vault', // Command palette: Selects the vault root folder and focuses search with subfolders included (English: Search whole vault)
@@ -1021,8 +1137,6 @@ export const STRINGS_VI = {
             exportFailed: 'Không thể xuất báo cáo metadata'
         },
         index: {
-            label: 'Chung',
-            description: 'Ghi chú phát hành, hỗ trợ, hồ sơ vault, loại tệp và khóa thuộc tính.',
             groups: {
                 about: 'Giới thiệu'
             }
@@ -1040,11 +1154,13 @@ export const STRINGS_VI = {
             },
             appearanceAndBehavior: {
                 label: 'Giao diện và hành vi',
-                description: 'Hành vi, điều hướng bằng bàn phím, nút chuột, giao diện và định dạng.',
+                description: 'Hành vi, điều hướng bằng bàn phím, nút chuột, hai ngăn, giao diện và định dạng.',
                 groups: {
                     startup: 'Khởi động',
                     keyboardNavigation: 'Điều hướng bằng bàn phím',
+                    multiSelection: 'Chọn nhiều',
                     mouseButtons: 'Nút chuột',
+                    dualPane: 'Hai ngăn',
                     desktopAppearance: 'Giao diện máy tính',
                     mobileAppearance: 'Giao diện di động',
                     appearance: 'Giao diện',
@@ -1103,10 +1219,11 @@ export const STRINGS_VI = {
                 }
             },
             fileOperations: {
-                label: 'Thao tác tệp',
-                description: 'Mẫu, xác nhận xóa, tệp đính kèm và hành vi xung đột khi di chuyển tệp.',
+                label: 'Thao tác tệp & mẫu',
+                description: 'Mẫu, lệnh tạo ghi chú, xác nhận xóa, tệp đính kèm và cách xử lý xung đột khi di chuyển tệp.',
                 groups: {
-                    templates: 'Mẫu'
+                    templates: 'Mẫu',
+                    templateCommands: 'Lệnh tạo ghi chú'
                 }
             },
             frontmatterFields: {
@@ -1148,7 +1265,8 @@ export const STRINGS_VI = {
                 description: 'Chẩn đoán, dọn dẹp metadata, nhập/xuất và đặt lại.',
                 groups: {
                     maintenance: 'Bảo trì',
-                    resetSettings: 'Đặt lại cài đặt'
+                    resetSettings: 'Đặt lại cài đặt',
+                    thirdPartyLicenses: 'Giấy phép bên thứ ba'
                 }
             }
         },
@@ -1166,6 +1284,10 @@ export const STRINGS_VI = {
                     listPane: 'Hiện ở ngăn danh sách',
                     hidden: 'Không hiện'
                 }
+            },
+            colorListPaneTitle: {
+                name: 'Tô màu tiêu đề ngăn danh sách',
+                desc: 'Áp dụng màu của thư mục, thẻ hoặc thuộc tính đã chọn cho tiêu đề ngăn danh sách.'
             },
             defaultSortOrder: {
                 name: 'Thứ tự sắp xếp mặc định',
@@ -1289,7 +1411,7 @@ export const STRINGS_VI = {
             },
             defaultGrouping: {
                 name: 'Nhóm mặc định',
-                desc: 'Không nhóm giữ nguyên danh sách đã sắp xếp, không chia danh sách thành các nhóm. **Header** chú thích danh sách đó mà không thay đổi thứ tự: Tùy chỉnh hiển thị header được định nghĩa trong frontmatter và Ngày chèn header ngày. **Nhóm** sắp xếp lại danh sách: nhóm thư mục và thuộc tính được xếp thứ tự riêng, và ghi chú trong mỗi nhóm theo thứ tự sắp xếp.',
+                desc: 'Không nhóm giữ nguyên danh sách đã sắp xếp, không chia danh sách thành các nhóm. **Header** chú thích danh sách đó mà không thay đổi thứ tự: Tùy chỉnh hiển thị header được định nghĩa trong frontmatter và Ngày chèn header ngày. **Nhóm** sắp xếp lại danh sách: nhóm thư mục, loại tệp và thuộc tính được xếp thứ tự riêng, và ghi chú trong mỗi nhóm theo thứ tự sắp xếp.',
                 families: {
                     headers: 'Header',
                     groups: 'Nhóm'
@@ -1298,7 +1420,8 @@ export const STRINGS_VI = {
                     none: 'Không nhóm',
                     custom: 'Tùy chỉnh',
                     date: 'Ngày',
-                    folder: 'Thư mục'
+                    folder: 'Thư mục',
+                    'file-type': 'Loại tệp'
                 }
             },
             alwaysShowAllTagAndPropertyPills: {
@@ -1498,6 +1621,10 @@ export const STRINGS_VI = {
                 name: 'Mở ghi chú mới trong tab mới',
                 desc: 'Khi bật, lệnh Tạo ghi chú mới sẽ mở ghi chú trong tab mới. Khi tắt, ghi chú sẽ thay thế tab hiện tại.'
             },
+            inlineRename: {
+                name: 'Đổi tên trực tiếp',
+                desc: 'Khi tắt, đổi tên tệp, thư mục, thẻ hoặc khóa thuộc tính sẽ mở hộp thoại.'
+            },
             autoRevealActiveNote: {
                 name: 'Tự động hiện ghi chú đang hoạt động',
                 desc: 'Tự động hiện ghi chú khi mở từ Quick Switcher, liên kết hoặc tìm kiếm.'
@@ -1522,10 +1649,6 @@ export const STRINGS_VI = {
             autoSelectFirstNote: {
                 name: 'Tự động chọn ghi chú đầu tiên',
                 desc: 'Tự động mở ghi chú đầu tiên khi chuyển thư mục, thẻ hoặc thuộc tính.'
-            },
-            disableShortcutAutoScroll: {
-                name: 'Tắt tự động cuộn cho lối tắt',
-                desc: 'Không cuộn ngăn điều hướng khi nhấn mục trong lối tắt.'
             },
             expandOnSelection: {
                 name: 'Mở rộng khi chọn',
@@ -1613,8 +1736,6 @@ export const STRINGS_VI = {
             calendarLocale: {
                 name: 'Ngôn ngữ',
                 desc: 'Điều khiển định dạng ngày trong lịch, đánh số tuần và ngày đầu tuần.',
-                weekPathMismatchWarning:
-                    'Lịch hiển thị và đường dẫn ghi chú hàng tuần sử dụng các ngày bắt đầu tuần hoặc cách đánh số tuần khác nhau.',
                 options: {
                     systemDefault: 'Mặc định'
                 }
@@ -1715,11 +1836,11 @@ export const STRINGS_VI = {
                 name: 'Vị trí thư mục mẫu',
                 desc: 'Trình chọn tệp mẫu hiển thị ghi chú từ thư mục này.',
                 placeholder: 'Mẫu',
-                usage: 'Được dùng bởi ghi chú lịch và ghi chú thư mục. Cấu hình mẫu trong Lịch > Tích hợp lịch và Thư mục và ghi chú thư mục > Tệp ghi chú thư mục.'
+                usage: 'Các mẫu trong thư mục mẫu được dùng bởi ghi chú lịch, ghi chú thư mục, mẫu thư mục và Ghi chú mới từ mẫu. Cấu hình mẫu lịch trong Lịch > Tích hợp lịch và mẫu ghi chú thư mục trong Thư mục và ghi chú thư mục > Tệp ghi chú thư mục.'
             },
             calendarDailyNotePattern: {
                 name: 'Ghi chú hàng ngày',
-                desc: 'Định dạng đường dẫn sử dụng định dạng ngày Moment. Đặt tên thư mục con trong dấu ngoặc vuông, vd: [Work]/YYYY. Nhấp vào biểu tượng mẫu để đặt mẫu. Đặt vị trí thư mục mẫu trong Thao tác tệp > Mẫu.',
+                desc: 'Định dạng đường dẫn sử dụng định dạng ngày Moment. Đặt tên thư mục con trong dấu ngoặc vuông, vd: [Work]/YYYY. Nhấp vào biểu tượng mẫu để đặt mẫu. Đặt vị trí thư mục mẫu trong Thao tác tệp & mẫu > Mẫu.',
                 placeholder: 'YYYY/YYYYMMDD',
                 parsingError: 'Mẫu phải có thể định dạng và phân tích lại thành một ngày đầy đủ (năm, tháng, ngày).'
             },
@@ -1727,23 +1848,62 @@ export const STRINGS_VI = {
                 momentDescPrefix: 'Định dạng đường dẫn sử dụng ',
                 momentLinkText: 'định dạng ngày Moment',
                 momentDescSuffix:
-                    '. Đặt tên thư mục con trong dấu ngoặc vuông, vd: [Work]/YYYY. Nhấp vào biểu tượng mẫu để đặt mẫu. Đặt vị trí thư mục mẫu trong Thao tác tệp > Mẫu.',
-                templateTokenNoticeLabel: 'Quan trọng!',
-                templateTokenNotice:
-                    'Hỗ trợ mẫu yêu cầu plugin Templater. Các định dạng tích hợp như {{date}} và {{title}} chỉ dùng được khi {source} được đặt thành {option}.',
-                example: 'Cú pháp hiện tại: {path}'
+                    '. Đặt tên thư mục con trong dấu ngoặc vuông, vd: [Work]/YYYY. Nhấp vào biểu tượng mẫu để đặt mẫu. Đặt vị trí thư mục mẫu trong Thao tác tệp & mẫu > Mẫu.',
+                example: 'Cú pháp hiện tại: {path}',
+                weekYearWarning: '"gggg" và "GGGG" là năm theo tuần, nên các ngày gần Năm mới có thể nhận sai năm. Dùng "YYYY".'
             },
-            templaterSupport: {
-                installed: '✅ Plugin Templater đã được cài đặt với hỗ trợ mẫu đầy đủ.',
-                missing: '⚠️ Cài đặt plugin Templater để hỗ trợ mẫu.'
+            templateEngine: {
+                name: 'Công cụ mẫu',
+                desc: 'Công cụ xử lý các tệp mẫu khi Notebook Navigator tạo ghi chú. Tự động dùng Templater cho các mẫu chứa <% khi plugin Templater được cài đặt. Tất cả các mẫu khác dùng công cụ tích hợp.',
+                options: {
+                    automatic: 'Tự động',
+                    builtin: 'Notebook Navigator',
+                    templater: 'Templater'
+                },
+                templaterInstalled: 'Plugin Templater: đã cài đặt',
+                templaterNotInstalled: 'Plugin Templater: chưa cài đặt',
+                templaterAutomatic:
+                    'Các mẫu chứa lệnh Templater (<%) được Templater xử lý. Tất cả các mẫu khác được công cụ tích hợp xử lý.',
+                templaterUsage: 'Tất cả các mẫu đều được Templater xử lý. Token tích hợp trong tệp mẫu không được thay thế.',
+                templaterMissingWarning:
+                    'Không thể tạo ghi chú từ mẫu. Đổi {setting} thành {automatic} hoặc {builtin} trong {location}, hoặc cài đặt và bật plugin Templater.',
+                tokens: 'Token tích hợp: {{title}}, {{folder}}, {{path}}, {{date}}, {{date:FORMAT}}, {{date+1d}}, {{time}}, {{today}}, {{now}}, {{yesterday}}, {{tomorrow}}, {{monday}} đến {{sunday}}, {{cursor}}. Viết {{!date}} để giữ {{date}} dưới dạng văn bản.',
+                usage: 'Các token mẫu như {{title}} và {{date}} được thay thế khi tạo ghi chú. Cấu hình công cụ mẫu trong Thao tác tệp & mẫu > Mẫu.'
+            },
+            showFolderTemplateIcons: {
+                name: 'Hiện biểu tượng mẫu thư mục',
+                desc: 'Đánh dấu bằng biểu tượng trong ngăn điều hướng các thư mục có mẫu riêng.'
+            },
+            templateCommands: {
+                name: 'Lệnh',
+                desc: 'Mỗi lệnh tạo một ghi chú với tên tệp được tạo tự động, từ mẫu riêng hoặc mẫu thư mục. Chạy lệnh từ bảng lệnh hoặc gán cho phím tắt hay nút bấm.',
+                empty: 'Chưa có lệnh nào.',
+                add: 'Thêm lệnh',
+                edit: 'Sửa',
+                unnamed: 'Lệnh chưa đặt tên',
+                locationCurrent: 'Thư mục hiện tại',
+                locationFolder: 'Thư mục cụ thể'
+            },
+            folderTemplates: {
+                name: 'Mẫu thư mục',
+                desc: 'Ghi chú mới dùng mẫu của thư mục chứa nó hoặc của thư mục cha gần nhất. Đặt mẫu từ menu ngữ cảnh của thư mục. Mẫu lịch, ghi chú hằng ngày và ghi chú thư mục được ưu tiên.',
+                empty: 'Chưa đặt mẫu thư mục nào.',
+                scopeSubfolders: 'Thư mục và thư mục con',
+                scopeFolder: 'Chỉ thư mục này'
             },
             calendarWeeklyNotePattern: {
                 name: 'Ghi chú hàng tuần',
-                parsingError: 'Mẫu phải có thể định dạng và phân tích lại thành một tuần đầy đủ (năm tuần, số tuần).',
-                weekPathMismatchWarning:
-                    'Đường dẫn ghi chú hàng tuần sử dụng ngôn ngữ ghi chú định kỳ. Sử dụng ngôn ngữ phù hợp, hoặc sử dụng "GGGG" với "WW" cho tuần bắt đầu từ thứ Hai.',
+                parsingError:
+                    'Mẫu phải có thể định dạng và phân tích lại thành một tuần đầy đủ (năm và số tuần, hoặc "YYYY", tháng và ngày).',
+                dailyNotePathError: 'Mẫu tạo cùng đường dẫn với mẫu ghi chú hàng ngày. Dùng mẫu khác cho ghi chú hàng tuần.',
+                isoWeeksWarning:
+                    'Ghi chú hàng tuần dùng tuần ISO ("W" hoặc "G"), nên lịch bắt đầu tuần từ thứ Hai và hiển thị số tuần ISO. Dùng "gggg" với "ww" cho tuần theo ngôn ngữ.',
+                calendarYearWarning:
+                    'Ghi chú hàng tuần lấy năm từ "YYYY", nên tuần 1 bắt đầu vào tháng 12 sẽ nhận năm trước. Dùng "GGGG" với "WW", hoặc "gggg" với "ww".',
                 mixedWeekTokensWarning:
-                    'Mẫu này trộn lẫn token tuần bắt đầu từ thứ Hai ("W" hoặc "G") với token tuần dựa trên ngôn ngữ ("w" hoặc "g"). Sử dụng một bộ một cách nhất quán: "GGGG" với "WW" cho tuần bắt đầu từ thứ Hai, hoặc "gggg" với "ww" nếu ghi chú hàng tuần cần tuân theo ngôn ngữ đã chọn.'
+                    'Ghi chú hàng tuần trộn token tuần ISO ("W" hoặc "G") với token tuần theo ngôn ngữ ("w" hoặc "g"). Dùng "GGGG" với "WW" cho tuần ISO, hoặc "gggg" với "ww" cho tuần theo ngôn ngữ.',
+                weekPathMismatchWarning:
+                    'Ngôn ngữ lịch và ngôn ngữ ghi chú định kỳ bắt đầu hoặc đánh số tuần khác nhau, nên đường dẫn ghi chú hàng tuần không khớp với các tuần trong lịch. Đặt cả hai cùng một ngôn ngữ, hoặc dùng "GGGG" với "WW" cho tuần ISO.'
             },
             calendarMonthlyNotePattern: {
                 name: 'Ghi chú hàng tháng',
@@ -1815,7 +1975,10 @@ export const STRINGS_VI = {
                     downloadButtonText: 'Tải xuống',
                     copyNotice: 'Đã sao chép cài đặt vào clipboard.',
                     downloadNotice: 'Đã xuất cài đặt.',
-                    downloadError: 'Xuất cài đặt thất bại: {message}'
+                    downloadError: 'Xuất cài đặt thất bại: {message}',
+                    saveButtonText: 'Lưu vào kho',
+                    saveNotice: 'Đã lưu cài đặt vào {path}.',
+                    saveError: 'Lưu cài đặt thất bại: {message}'
                 }
             },
             resetAllSettings: {
@@ -1835,6 +1998,10 @@ export const STRINGS_VI = {
                     cmdCtrl: 'Nhấn Cmd/Ctrl',
                     optionAlt: 'Nhấn Option/Alt'
                 }
+            },
+            openFilesOnMultiSelect: {
+                name: 'Mở tệp khi chọn nhiều',
+                desc: 'Khi tắt, chọn nhiều tệp sẽ không mở chúng.'
             },
             enterToOpenFiles: {
                 name: 'Nhấn Enter để mở tệp',
@@ -1905,7 +2072,7 @@ export const STRINGS_VI = {
             },
             vaultProfiles: {
                 name: 'Hồ sơ vault',
-                desc: 'Hồ sơ lưu trữ hiển thị loại tệp, tệp ẩn, thư mục ẩn, thẻ ẩn, quy tắc thuộc tính cho ghi chú ẩn, lối tắt và banner điều hướng. Chuyển hồ sơ từ header ngăn điều hướng.',
+                desc: 'Hồ sơ lưu trữ hiển thị loại tệp, tệp ẩn, thư mục ẩn, thẻ ẩn, quy tắc thuộc tính cho ghi chú ẩn, lối tắt và banner điều hướng. Chuyển hồ sơ tại đây hoặc từ trình chuyển hồ sơ vault trong ngăn điều hướng.',
                 defaultName: 'Mặc định',
                 addButton: 'Thêm hồ sơ',
                 editProfilesButton: 'Sửa hồ sơ',
@@ -1925,9 +2092,9 @@ export const STRINGS_VI = {
                     duplicateName: 'Tên hồ sơ đã tồn tại'
                 }
             },
-            vaultTitlePlacement: {
-                name: 'Vị trí tiêu đề vault',
-                desc: 'Chọn nơi tiêu đề vault được hiển thị.',
+            vaultProfileSwitcher: {
+                name: 'Trình chuyển hồ sơ vault',
+                desc: 'Chọn nơi trình chuyển hồ sơ vault được hiển thị.',
                 options: {
                     header: 'Hiện ở header',
                     navigation: 'Hiện ở ngăn điều hướng'
@@ -1957,7 +2124,7 @@ export const STRINGS_VI = {
             },
             showFileTags: {
                 name: 'Hiện thẻ tệp',
-                desc: 'Hiển thị thẻ có thể nhấn trong mục tệp.'
+                desc: 'Hiển thị thẻ trong mục tệp.'
             },
             showFullTagPaths: {
                 name: 'Hiện đường dẫn thẻ đầy đủ',
@@ -1974,6 +2141,10 @@ export const STRINGS_VI = {
             showFileTagsInCompactMode: {
                 name: 'Hiện thẻ tệp ở chế độ gọn',
                 desc: 'Hiển thị thẻ khi ngày, xem trước và ảnh bị ẩn.'
+            },
+            selectTagsOnClick: {
+                name: 'Chọn thẻ khi nhấp',
+                desc: 'Nhấp vào nhãn thẻ sẽ chọn thẻ trong ngăn điều hướng.'
             },
             showFileProperties: {
                 name: 'Hiện thuộc tính tệp',
@@ -2051,13 +2222,17 @@ export const STRINGS_VI = {
                 name: 'Hiển thị thuộc tính trên các dòng riêng',
                 desc: 'Hiển thị mỗi thuộc tính trên một dòng riêng.'
             },
-            linkPropertyPillsToNotes: {
-                name: 'Liên kết nhãn thuộc tính với ghi chú',
-                desc: 'Nhấp vào nhãn thuộc tính để mở ghi chú được liên kết.'
+            selectPropertiesOnClick: {
+                name: 'Chọn thuộc tính khi nhấp',
+                desc: 'Nhấp vào nhãn thuộc tính sẽ chọn thuộc tính trong ngăn điều hướng.'
             },
-            linkPropertyPillsToUrls: {
-                name: 'Liên kết nhãn thuộc tính với URL',
-                desc: 'Nhấp vào nhãn thuộc tính để mở URL được liên kết.'
+            openLinkedNotesOnClick: {
+                name: 'Mở ghi chú được liên kết khi nhấp',
+                desc: 'Nhấp vào nhãn thuộc tính có liên kết ghi chú sẽ mở ghi chú được liên kết.'
+            },
+            openUrlsOnClick: {
+                name: 'Mở URL khi nhấp',
+                desc: 'Nhấp vào nhãn thuộc tính có URL sẽ mở URL đó.'
             },
             dateFormat: {
                 name: 'Định dạng ngày',
@@ -2232,78 +2407,45 @@ export const STRINGS_VI = {
                     backgroundColor: 'Màu nền'
                 }
             },
-            navRainbowFirstColor: {
-                name: 'Màu đầu tiên',
-                desc: 'Màu đầu tiên trong dải chuyển màu cầu vồng.'
+            navRainbowIntensity: {
+                name: 'Cường độ màu (hồ sơ vault)',
+                desc: 'Với màu nền, đặt độ mờ đục của màu cầu vồng. Với màu chữ, đặt lượng màu cầu vồng được trộn vào màu chữ.'
             },
-            navRainbowLastColor: {
-                name: 'Màu cuối cùng',
-                desc: 'Màu cuối cùng trong dải chuyển màu cầu vồng.'
+            navRainbowShortcuts: {
+                name: 'Lối tắt',
+                desc: 'Tô màu lối tắt bằng chủ đề cầu vồng đã chọn.'
             },
-            navRainbowTransitionStyle: {
-                name: 'Kiểu chuyển tiếp',
-                desc: 'Nội suy được sử dụng giữa màu đầu tiên và màu cuối cùng.',
-                options: {
-                    hue: 'Sắc độ',
-                    rgb: 'RGB'
-                }
+            navRainbowRecentItems: {
+                name: 'Mục gần đây',
+                desc: 'Tô màu mục gần đây bằng chủ đề cầu vồng đã chọn.'
             },
-            navRainbowApplyToShortcuts: {
-                name: 'Áp dụng cho lối tắt',
-                desc: 'Áp dụng màu cầu vồng cho lối tắt.'
+            navRainbowFolders: {
+                name: 'Thư mục',
+                desc: 'Tô màu thư mục bằng chủ đề cầu vồng đã chọn.'
             },
-            navRainbowApplyToRecentItems: {
-                name: 'Áp dụng cho mục gần đây',
-                desc: 'Áp dụng màu cầu vồng cho mục gần đây.'
+            navRainbowFolderScope: 'Phạm vi thư mục',
+            navRainbowTags: {
+                name: 'Thẻ',
+                desc: 'Tô màu thẻ bằng chủ đề cầu vồng đã chọn.'
             },
-            navRainbowApplyToFolders: {
-                name: 'Áp dụng cho thư mục',
-                desc: 'Áp dụng màu cầu vồng cho thư mục.'
+            navRainbowTagScope: 'Phạm vi thẻ',
+            navRainbowProperties: {
+                name: 'Thuộc tính',
+                desc: 'Tô màu thuộc tính bằng chủ đề cầu vồng đã chọn.'
             },
-            navRainbowFolderScope: {
-                name: 'Phạm vi thư mục',
-                desc: 'Chọn cấp thư mục bắt đầu gán màu.',
-                options: {
-                    root: 'Cấp gốc',
-                    child: 'Cấp con',
-                    all: 'Mọi cấp'
-                }
+            navRainbowPropertyScope: 'Phạm vi thuộc tính',
+            navRainbowScopeOptions: {
+                root: 'Cấp gốc',
+                child: 'Cấp con',
+                all: 'Mọi cấp'
             },
-            navRainbowApplyToTags: {
-                name: 'Áp dụng cho thẻ',
-                desc: 'Áp dụng màu cầu vồng cho thẻ.'
-            },
-            navRainbowTagScope: {
-                name: 'Phạm vi thẻ',
-                desc: 'Chọn cấp thẻ bắt đầu gán màu.',
-                options: {
-                    root: 'Cấp gốc',
-                    child: 'Cấp con',
-                    all: 'Mọi cấp'
-                }
-            },
-            navRainbowApplyToProperties: {
-                name: 'Áp dụng cho thuộc tính',
-                desc: 'Áp dụng màu cầu vồng cho thuộc tính.'
-            },
-            navRainbowConsistentBrightness: {
-                name: 'Độ sáng đồng nhất giữa các sắc độ', // (English: Consistent brightness across hues)
-                desc: 'Nội suy độ sáng giữa màu bắt đầu và màu kết thúc trong quá trình chuyển đổi sắc độ.' // (English: Interpolates brightness between the start and end colors during hue transitions.)
-            },
-            navRainbowSeparateThemeColors: {
-                name: 'Tách riêng màu chế độ sáng và tối', // (English: Separate light and dark mode colors)
-                desc: 'Sử dụng màu cầu vồng khác nhau cho chế độ sáng và chế độ tối.' // (English: Use different rainbow colors for light mode and dark mode.)
+            navRainbowNoTheme: 'Không',
+            navRainbowThemes: {
+                name: 'Chủ đề cầu vồng',
+                desc: 'Tạo, sửa và xóa chủ đề cầu vồng tùy chỉnh.',
+                buttonText: 'Quản lý chủ đề'
             },
             navRainbowCopyLightToDark: 'Sao chép màu chế độ sáng sang chế độ tối', // (English: Copy light mode color to dark mode)
-            navRainbowPropertyScope: {
-                name: 'Phạm vi thuộc tính',
-                desc: 'Chọn cấp thuộc tính bắt đầu gán màu.',
-                options: {
-                    root: 'Cấp gốc',
-                    child: 'Cấp con',
-                    all: 'Mọi cấp'
-                }
-            },
             collapseItems: {
                 name: 'Thu gọn mục',
                 desc: 'Chọn nút mở rộng/thu gọn tất cả ảnh hưởng đến gì.',
@@ -2355,6 +2497,14 @@ export const STRINGS_VI = {
             showTags: {
                 name: 'Hiện thẻ',
                 desc: 'Hiển thị phần thẻ trong trình điều hướng.'
+            },
+            tagSource: {
+                name: 'Nguồn thẻ',
+                desc: 'Khi chỉ dùng frontmatter, thẻ trong nội dung ghi chú bị ẩn và không thay đổi khi đổi tên, gỡ hoặc xóa thẻ.',
+                options: {
+                    all: 'Frontmatter và nội dung ghi chú',
+                    frontmatter: 'Chỉ frontmatter'
+                }
             },
             showTagIcons: {
                 name: 'Hiện biểu tượng thẻ',
@@ -2441,7 +2591,7 @@ export const STRINGS_VI = {
             },
             folderNoteType: {
                 name: 'Loại ghi chú thư mục mặc định',
-                desc: 'Loại ghi chú thư mục tạo từ menu ngữ cảnh.',
+                desc: 'Loại ghi chú thư mục tạo từ menu ngữ cảnh và được ưu tiên khi thư mục có ghi chú thư mục thuộc nhiều loại.',
                 options: {
                     ask: 'Hỏi khi tạo',
                     markdown: 'Markdown',
@@ -2455,7 +2605,7 @@ export const STRINGS_VI = {
             },
             folderNoteTemplate: {
                 name: 'Mẫu ghi chú thư mục',
-                desc: 'Tệp mẫu được dùng khi tạo ghi chú thư mục. Mẫu Markdown có thể dùng Templater. Mẫu Canvas và Base được sao chép dưới dạng nội dung tệp. Đặt vị trí thư mục mẫu trong Thao tác tệp > Mẫu.',
+                desc: 'Tệp mẫu được dùng khi tạo ghi chú thư mục. Mẫu Markdown có thể dùng Templater. Mẫu Canvas và Base được sao chép dưới dạng nội dung tệp. Đặt vị trí thư mục mẫu trong Thao tác tệp & mẫu > Mẫu.',
                 formatWarning: 'Định dạng mẫu phải khớp với loại ghi chú thư mục đã chọn: .md, .canvas hoặc .base.'
             },
             folderNamesOpenFolderNotes: {
@@ -2568,6 +2718,11 @@ export const STRINGS_VI = {
                 desc: 'Danh sách trường frontmatter phân cách bằng dấu phẩy. Sử dụng giá trị không trống đầu tiên. Nếu không có, dùng tên tệp.',
                 placeholder: 'title, name'
             },
+            frontmatterNameFormat: {
+                name: 'Định dạng tên ghi chú',
+                desc: 'Tên hiển thị cho các ghi chú có tên trong frontmatter. {{name}} là tên frontmatter, {{filename}} là tên tệp, và {{date}} hoặc {{date:FORMAT}} là ngày của ghi chú hàng ngày. Khi định dạng có {{date}}, các ghi chú không phải ghi chú hàng ngày chỉ hiển thị tên frontmatter.',
+                placeholder: '{{name}}'
+            },
             frontmatterCreatedField: {
                 name: 'Trường dấu thời gian tạo',
                 desc: 'Tên trường frontmatter cho dấu thời gian tạo. Để trống để chỉ dùng ngày hệ thống tệp.',
@@ -2591,10 +2746,14 @@ export const STRINGS_VI = {
                 buttonText: '❤️ Tài trợ',
                 coffeeButton: '☕️ Mua cho tôi một ly cà phê'
             },
-            otherPlugins: {
-                name: 'Xem các plugin khác của tôi',
-                betterPaste: 'Dọn dẹp văn bản, liên kết và ảnh đã dán',
-                pixelPerfectImage: 'Đổi kích thước ảnh chính xác và hơn thế nữa'
+            markdownPointBanner: {
+                atTop: {
+                    name: 'Hiện banner MarkdownPoint ở đầu phần cài đặt',
+                    desc: 'Tắt để hiện banner bên dưới phần cài đặt.'
+                },
+                notes: '{app} cho ghi chú của bạn.',
+                slides: '{app} cho slide của bạn.',
+                platforms: 'Miễn phí trên Linux, Mac và Windows.'
             },
             checkForNewVersionOnStart: {
                 name: 'Kiểm tra phiên bản mới khi khởi động',

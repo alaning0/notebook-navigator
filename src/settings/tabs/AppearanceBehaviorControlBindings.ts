@@ -24,11 +24,13 @@ export type AppearanceBehaviorControlKey = AppearanceBehaviorToggleKey | Appeara
 
 export type AppearanceBehaviorToggleKey =
     | 'createNewNotesInNewTab'
+    | 'enableInlineRename'
     | 'autoRevealActiveFile'
     | 'autoRevealShortestPath'
     | 'autoRevealIgnoreRightSidebar'
     | 'autoRevealIgnoreOtherWindows'
     | 'enterToOpenFiles'
+    | 'openFilesOnMultiSelect'
     | 'showTooltips'
     | 'showTooltipPath'
     | 'showTooltipTags'
@@ -46,14 +48,16 @@ export type AppearanceBehaviorDropdownKey =
 
 const CONTROL_KEYS: ReadonlySet<AppearanceBehaviorControlKey> = new Set([
     'createNewNotesInNewTab',
+    'enableInlineRename',
     'autoRevealActiveFile',
     'autoRevealShortestPath',
     'autoRevealIgnoreRightSidebar',
     'autoRevealIgnoreOtherWindows',
-    'multiSelectModifier',
     'enterToOpenFiles',
     'shiftEnterOpenContext',
     'cmdCtrlEnterOpenContext',
+    'multiSelectModifier',
+    'openFilesOnMultiSelect',
     'mouseBackForwardAction',
     'desktopBackground',
     'showTooltips',
@@ -86,11 +90,13 @@ export function applyAppearanceBehaviorControlValue(
 ): boolean {
     switch (key) {
         case 'createNewNotesInNewTab':
+        case 'enableInlineRename':
         case 'autoRevealActiveFile':
         case 'autoRevealShortestPath':
         case 'autoRevealIgnoreRightSidebar':
         case 'autoRevealIgnoreOtherWindows':
         case 'enterToOpenFiles':
+        case 'openFilesOnMultiSelect':
         case 'showTooltips':
         case 'showTooltipPath':
         case 'showTooltipTags':

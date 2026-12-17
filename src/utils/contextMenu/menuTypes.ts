@@ -80,6 +80,13 @@ export interface MenuServices {
     commandQueue: CommandQueueService | null;
     shortcuts: ShortcutsContextValue | null;
     visibility: VisibilityPreferences;
+    /** Whether a list pane search is active; moves during a search always deselect the moved files. */
+    searchActive: boolean;
+    /**
+     * Returns the name a file's row shows. The file menu reads names through it, because the row can show a frontmatter
+     * name from Navigator's cache at startup while Obsidian's metadata cache has no entry for the file yet.
+     */
+    getFileDisplayName: (file: TFile) => string;
 }
 
 /**
@@ -115,6 +122,8 @@ export interface MenuBuilderParams {
 export interface FolderMenuOptions {
     disableNavigationSeparatorActions?: boolean;
     onStartInlineRename?: (folder: TFolder) => boolean;
+    /** Icon the folder's row shows without a custom icon, previewed as the default in the appearance modal. */
+    defaultIcon?: string;
 }
 
 export interface TagMenuOptions {

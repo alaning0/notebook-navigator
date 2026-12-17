@@ -47,7 +47,7 @@
 import React, { useRef, useEffect, useImperativeHandle, forwardRef, useState, useMemo, useLayoutEffect } from 'react';
 import { TFile, TFolder, Platform, type App } from 'obsidian';
 import { Virtualizer } from '@tanstack/react-virtual';
-import { useSelectionState, useSelectionDispatch } from '../context/SelectionContext';
+import { isListAutoSelectPending, useSelectionState, useSelectionDispatch } from '../context/SelectionContext';
 import { useServices } from '../context/ServicesContext';
 import { useSettingsState, useActiveProfile, useSettingsDerived } from '../context/SettingsContext';
 import { useUIState } from '../context/UIStateContext';
@@ -65,7 +65,7 @@ import { useListPaneSelectionCoordinator } from '../hooks/useListPaneSelectionCo
 import type { EnsureSelectionOptions, EnsureSelectionResult, SelectFileOptions } from '../hooks/useListPaneSelectionCoordinator';
 import { useContextMenu } from '../hooks/useContextMenu';
 import { IOS_FLOATING_TOOLBAR_HEIGHT_PX, ItemType, ListPaneItemType, type CSSPropertiesWithVars } from '../types';
-import { getEffectiveListSort, getSortField, isManualSortPropertyKey, sortFiles } from '../utils/sortUtils';
+import { getEffectiveListSort, getSortField, isManualSortPropertyKey, sortFiles, type PropertySortValue } from '../utils/sortUtils';
 import { ListPaneHeader } from './ListPaneHeader';
 import { ListToolbar } from './ListToolbar';
 import { Calendar } from './calendar';
@@ -170,6 +170,8 @@ interface ListPaneProps {
      */
     onSearchTokensChange?: (state: SearchNavFilterState) => void;
     folderDecorationModel: FolderDecorationModel;
+    /** Resolves the name the navigation pane sorts a folder by, so folder groups follow its order */
+    getFolderSortName: (folder: TFolder) => string;
     fileItemPillDecorationModel: FileItemPillDecorationModel;
     fileItemPillOrderModel: FileItemPillOrderModel;
     onNavigateToFolder: (folderPath: string, options?: NavigateToFolderOptions) => void;
@@ -256,6 +258,8 @@ interface ListPaneTitleChromeProps {
     onToggleGroupExpansion: () => boolean;
     actionsDisabled?: boolean;
     shouldShowDesktopTitleArea: boolean;
+    folderDecorationModel: FolderDecorationModel;
+    fileItemPillDecorationModel: FileItemPillDecorationModel;
     children: React.ReactNode;
 }
 
@@ -270,9 +274,14 @@ function ListPaneTitleChrome({
     onToggleGroupExpansion,
     actionsDisabled,
     shouldShowDesktopTitleArea,
+    folderDecorationModel,
+    fileItemPillDecorationModel,
     children
 }: ListPaneTitleChromeProps) {
-    const { desktopTitle, breadcrumbSegments, iconName, showIcon } = useListPaneTitle();
+    const { desktopTitle, breadcrumbSegments, iconName, showIcon, titleColor } = useListPaneTitle({
+        folderDecorationModel,
+        fileItemPillDecorationModel
+    });
     return (
         <>
             <ListPaneHeader
@@ -289,9 +298,10 @@ function ListPaneTitleChrome({
                 breadcrumbSegments={breadcrumbSegments}
                 iconName={iconName}
                 showIcon={showIcon}
+                titleColor={titleColor}
             />
             {children}
-            {shouldShowDesktopTitleArea ? <ListPaneTitleArea desktopTitle={desktopTitle} /> : null}
+            {shouldShowDesktopTitleArea ? <ListPaneTitleArea desktopTitle={desktopTitle} titleColor={titleColor} /> : null}
         </>
     );
 }
@@ -304,6 +314,7 @@ export const ListPane = React.memo(
             onRevealTag,
             onRevealProperty,
             folderDecorationModel,
+            getFolderSortName,
             fileItemPillDecorationModel,
             fileItemPillOrderModel
         } = props;
@@ -319,7 +330,8 @@ export const ListPane = React.memo(
         const showHiddenItems = uxPreferences.showHiddenItems;
         const showCalendar = uxPreferences.showCalendar;
         const appearanceSettings = useListPaneAppearance();
-        const { getFileDisplayName, getDB, getFileTimestamps, hasPreview, regenerateFeatureImageForFile } = useFileCache();
+        const { getFileDisplayName, getFileNameForIconMatch, getDB, getFileTimestamps, hasPreview, regenerateFeatureImageForFile } =
+            useFileCache();
         const { noteShortcutKeysByPath, addNoteShortcut, removeShortcut } = useShortcuts();
         const uiState = useUIState();
         const isVerticalDualPane = !uiState.singlePane && uiState.effectiveDualPaneOrientation === 'vertical';
@@ -539,7 +551,6 @@ export const ListPane = React.memo(
         const effectiveGroupBy = resolveEffectiveListGroupingForSort({
             groupBy: appearanceSettings.groupBy,
             sortOption: effectiveSortOption,
-            selectionType,
             isManualSortActive,
             isManualSortEditActive
         });
@@ -690,25 +701,27 @@ export const ListPane = React.memo(
         const isVisible = !uiState.singlePane || uiState.currentSinglePaneView === 'files';
 
         // Use the new data hook
-        const { listItems, orderedFiles, orderedFileIndexMap, filePathToIndex, files, hiddenFileState, localDayKey } = useListPaneData({
-            selectionType,
-            selectedFolder,
-            selectedTag,
-            selectedProperty,
-            settings,
-            activeProfile,
-            groupBy: effectiveAppearanceSettings.groupBy,
-            showFileTags: effectiveAppearanceSettings.showTags,
-            showFileDate: effectiveAppearanceSettings.showDate,
-            pinnedGroupExpanded,
-            collapsedListGroups,
-            searchProvider,
-            // Use debounced value for filtering
-            searchQuery: !isManualSortEditActive && isSearchActive ? debouncedSearchQuery : undefined,
-            searchTokens: !isManualSortEditActive && isSearchActive ? debouncedSearchTokens : undefined,
-            visibility: { includeDescendantNotes: effectiveIncludeDescendantNotes, showHiddenItems },
-            propertySortOrderOverride
-        });
+        const { listItems, orderedFiles, orderedFileIndexMap, filePathToIndex, files, hiddenFileState, searchMeta, localDayKey } =
+            useListPaneData({
+                selectionType,
+                selectedFolder,
+                selectedTag,
+                selectedProperty,
+                settings,
+                activeProfile,
+                groupBy: effectiveAppearanceSettings.groupBy,
+                getFolderSortName,
+                showFileTags: effectiveAppearanceSettings.showTags,
+                showFileDate: effectiveAppearanceSettings.showDate,
+                pinnedGroupExpanded,
+                collapsedListGroups,
+                searchProvider,
+                // Use debounced value for filtering
+                searchQuery: !isManualSortEditActive && isSearchActive ? debouncedSearchQuery : undefined,
+                searchTokens: !isManualSortEditActive && isSearchActive ? debouncedSearchTokens : undefined,
+                visibility: { includeDescendantNotes: effectiveIncludeDescendantNotes, showHiddenItems },
+                propertySortOrderOverride
+            });
         const listGroupCollapseKeyPrefix = useMemo(
             () =>
                 buildListGroupCollapseKeyPrefix({
@@ -800,12 +813,13 @@ export const ListPane = React.memo(
         const fileItemStorage = useMemo<FileItemStorageHelpers>(
             () => ({
                 getFileDisplayName,
+                getFileNameForIconMatch,
                 getDB,
                 getFileTimestamps,
                 hasPreview,
                 regenerateFeatureImageForFile
             }),
-            [getFileDisplayName, getDB, getFileTimestamps, hasPreview, regenerateFeatureImageForFile]
+            [getFileDisplayName, getFileNameForIconMatch, getDB, getFileTimestamps, hasPreview, regenerateFeatureImageForFile]
         );
         const hiddenTagVisibility = useMemo(
             () => createHiddenTagVisibility(activeProfile.hiddenTags, showHiddenItems),
@@ -910,13 +924,18 @@ export const ListPane = React.memo(
             selectionState.revealSource
         ]);
 
+        // While auto-select waits for the selection coordinator, the folder-navigation scroll targets the
+        // first file the list shows, which the coordinator selects next; otherwise reselecting the same
+        // folder would not scroll, because selecting the file clears the folder-navigation flag.
+        const scrollSelectedFile = isListAutoSelectPending(selectionState) ? (orderedFiles[0] ?? null) : selectedFile;
+
         // Use the new scroll hook
         const { rowVirtualizer, scrollContainerRef, scrollContainerRefCallback, handleScrollToTop, scrollToIndexSafely } =
             useListPaneScroll({
                 enabled: !isManualSortEditActive,
                 listItems,
                 filePathToIndex,
-                selectedFile,
+                selectedFile: scrollSelectedFile,
                 selectedFolder,
                 selectedTag,
                 selectedProperty,
@@ -958,16 +977,23 @@ export const ListPane = React.memo(
 
         const handleStartFileInlineRenameForFile = React.useCallback(
             (file: TFile): boolean => {
+                // Rename only files that have a row, in the dialog too: the selected file can sit in a
+                // collapsed group such as Pinned, where a rename shortcut would otherwise act on a hidden note.
                 const index = filePathToIndex.get(file.path);
                 if (index === undefined) {
                     return false;
+                }
+
+                if (!settings.enableInlineRename) {
+                    fileSystemOps.promptRenameFileDisplayName(file);
+                    return true;
                 }
 
                 setInlineRenameFilePath(file.path);
                 scrollToIndexSafely(index, 'auto');
                 return true;
             },
-            [filePathToIndex, scrollToIndexSafely]
+            [fileSystemOps, filePathToIndex, scrollToIndexSafely, settings.enableInlineRename]
         );
 
         const prevCalendarOverlayVisibleRef = useRef<boolean>(shouldRenderCalendarOverlay);
@@ -1088,7 +1114,8 @@ export const ListPane = React.memo(
             rootContainerRef: props.rootContainerRef,
             orderedFiles,
             filePathToIndex,
-            scrollToIndexSafely
+            scrollToIndexSafely,
+            searchMeta
         });
         ensureSelectionForCurrentFilterRef.current = ensureSelectionForCurrentFilter;
         const toggleNoteShortcut = React.useCallback(async (file: TFile, shortcutKey: string | undefined) => {
@@ -1107,14 +1134,17 @@ export const ListPane = React.memo(
                 }
 
                 const sortedFiles = [...sourceFiles];
-                const propertyValueByPath = new Map<string, string | null>();
-                const getCachedManualSortPropertyValue = (file: TFile): string | null => {
+                const propertyValueByPath = new Map<string, PropertySortValue | null>();
+                const getCachedManualSortPropertyValue = (file: TFile): PropertySortValue | null => {
                     if (propertyValueByPath.has(file.path)) {
                         return propertyValueByPath.get(file.path) ?? null;
                     }
 
                     const pendingRank = rankByPath.get(file.path);
-                    const value = pendingRank === undefined ? getManualSortPropertyValue(app, file, propertyKey) : pendingRank.toString();
+                    const value: PropertySortValue | null =
+                        pendingRank === undefined
+                            ? getManualSortPropertyValue(app, file, propertyKey)
+                            : { type: 'number', value: pendingRank };
                     propertyValueByPath.set(file.path, value);
                     return value;
                 };
@@ -1711,7 +1741,8 @@ export const ListPane = React.memo(
             onScheduleKeyboardOpenForFile: scheduleKeyboardSelectionOpenForFile,
             onCommitKeyboardOpen: commitPendingKeyboardSelectionOpen,
             onReorderPropertySort: handlePropertyKeyboardReorder,
-            onStartRename: handleStartFileInlineRename
+            onStartRename: handleStartFileInlineRename,
+            searchMeta
         });
 
         // Determine if we're showing empty state
@@ -1743,6 +1774,8 @@ export const ListPane = React.memo(
                         onToggleGroupExpansion={toggleGroupExpansion}
                         actionsDisabled={isManualSortEditActive}
                         shouldShowDesktopTitleArea={shouldShowDesktopTitleArea}
+                        folderDecorationModel={folderDecorationModel}
+                        fileItemPillDecorationModel={fileItemPillDecorationModel}
                     >
                         {/* Android - toolbar at top */}
                         {useMobileChrome && isAndroid && !manualSortEditState ? listToolbar : null}

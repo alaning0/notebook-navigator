@@ -50,7 +50,7 @@
  */
 
 import React, { useRef, useEffect, useMemo, useCallback } from 'react';
-import { TFolder, setTooltip } from 'obsidian';
+import { TFolder, setTooltip, setIcon } from 'obsidian';
 import { useServices } from '../context/ServicesContext';
 import { useSettingsState } from '../context/SettingsContext';
 import { useUXPreferences } from '../context/UXPreferencesContext';
@@ -89,6 +89,8 @@ interface FolderItemProps {
     adjacentFilledClassName?: string;
     countInfo?: NoteCountInfo;
     excludedFolders: string[];
+    /** Whether a folder is hidden, by Hide folders patterns or by a rule on its folder note. */
+    isExcludedFolderPath: (folderPath: string) => boolean;
     descendantExcludedFolders: string[];
     vaultChangeVersion: number;
     disableContextMenu?: boolean;
@@ -130,6 +132,7 @@ export const FolderItem = React.memo(function FolderItem({
     adjacentFilledClassName,
     countInfo,
     excludedFolders,
+    isExcludedFolderPath,
     descendantExcludedFolders,
     vaultChangeVersion,
     disableContextMenu,
@@ -148,6 +151,12 @@ export const FolderItem = React.memo(function FolderItem({
     const chevronRef = React.useRef<HTMLDivElement | null>(null);
     const iconRef = React.useRef<HTMLSpanElement | null>(null);
     const noteCountRef = React.useRef<HTMLSpanElement | null>(null);
+    const templateIndicatorRef = React.useRef<HTMLSpanElement | null>(null);
+    // Only folders with their own mapping are marked; inherited templates are not, so the marker shows where templates are set
+    const folderTemplatePath =
+        settings.showFolderTemplateIcons && Object.prototype.hasOwnProperty.call(settings.folderTemplates, folder.path)
+            ? settings.folderTemplates[folder.path].template
+            : undefined;
     const iconVersion = useIconServiceVersion();
 
     // Merge provided count info with default values to ensure all properties are present
@@ -183,8 +192,7 @@ export const FolderItem = React.memo(function FolderItem({
 
     // Check if folder has children - not memoized because Obsidian mutates the children array
     // The hasSubfolders function handles the logic of whether to show all or only visible subfolders
-    const showHiddenFolders = showHiddenItems;
-    const hasChildren = hasSubfolders(folder, excludedFolders, showHiddenFolders);
+    const hasChildren = hasSubfolders(folder, isExcludedFolderPath, showHiddenItems);
 
     // Use color from props (passed from NavigationPane)
     const customColor = color;
@@ -192,12 +200,18 @@ export const FolderItem = React.memo(function FolderItem({
     const applyColorToName = Boolean(customColor) && !settings.colorIconOnly;
     const folderNoteLinksEnabled = settings.enableFolderNotes && settings.enableFolderNoteLinks;
 
+    // A plain local because the hooks lint rule treats any `.current` member as a React ref.
+    const currentNoteCount = noteCounts.current;
     const hasFolderNote = useMemo(() => {
+        // getFolderNote reads the vault, which the folder's note count and the vault change version
+        // track, so those inputs are dependencies even though they are not referenced.
+        void currentNoteCount;
+        void vaultChangeVersion;
+
         if (!folderNoteLinksEnabled) return false;
         const folderNote = getFolderNote(folder, settings);
         return folderNote !== null;
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- noteCounts.current and vaultChangeVersion refresh folder-note detection.
-    }, [folder, settings, folderNoteLinksEnabled, noteCounts.current, vaultChangeVersion]);
+    }, [folder, settings, folderNoteLinksEnabled, currentNoteCount, vaultChangeVersion]);
 
     const isRootFolder = folder.path === '/';
     const effectiveDisplayName = displayName || (isRootFolder ? settings.customVaultName || app.vault.getName() : folder.name);
@@ -291,7 +305,11 @@ export const FolderItem = React.memo(function FolderItem({
         (e: React.MouseEvent<HTMLSpanElement>) => {
             hideNavigatorContextMenu();
             if (onNameMouseDown) {
-                e.stopPropagation();
+                // Middle-click must reach Obsidian's Linux window listener after the callback prevents the default;
+                // otherwise mouseup can paste the primary selection into the opened folder note.
+                if (e.button !== 1) {
+                    e.stopPropagation();
+                }
                 onNameMouseDown(e);
             }
         },
@@ -358,6 +376,17 @@ export const FolderItem = React.memo(function FolderItem({
         }
     }, [iconVersion, isExpanded, settings.interfaceIcons]);
 
+    // Render the folder template marker and name the template in its tooltip
+    useEffect(() => {
+        const indicator = templateIndicatorRef.current;
+        if (!indicator || !folderTemplatePath) {
+            return;
+        }
+        setIcon(indicator, 'lucide-notepad-text-dashed');
+        const templateName = folderTemplatePath.split('/').pop()?.replace(/\.md$/i, '') ?? folderTemplatePath;
+        setTooltip(indicator, templateName, { placement: 'top' });
+    }, [folderTemplatePath]);
+
     // Update folder icon
     useEffect(() => {
         if (iconRef.current && shouldShowFolderIcon) {
@@ -388,14 +417,12 @@ export const FolderItem = React.memo(function FolderItem({
     }, [showsHiddenFromParentsIndicator, isMobile, settings.showTooltips, shouldDisplayCount]);
 
     const folderMenuOptions = useMemo(
-        () =>
-            disableNavigationSeparatorActions || onStartInlineRename
-                ? {
-                      ...(disableNavigationSeparatorActions ? { disableNavigationSeparatorActions: true } : {}),
-                      ...(onStartInlineRename ? { onStartInlineRename } : {})
-                  }
-                : undefined,
-        [disableNavigationSeparatorActions, onStartInlineRename]
+        () => ({
+            defaultIcon: dragFallbackIconId,
+            ...(disableNavigationSeparatorActions ? { disableNavigationSeparatorActions: true } : {}),
+            ...(onStartInlineRename ? { onStartInlineRename } : {})
+        }),
+        [disableNavigationSeparatorActions, dragFallbackIconId, onStartInlineRename]
     );
 
     // Enable context menu
@@ -473,6 +500,7 @@ export const FolderItem = React.memo(function FolderItem({
                     </span>
                 )}
                 <span className="nn-navitem-spacer nn-navitem-spacer--leader" />
+                {folderTemplatePath !== undefined && <span ref={templateIndicatorRef} className="nn-navitem-template-indicator" />}
                 {shouldDisplayCount && (
                     <span ref={noteCountRef} className="nn-navitem-count">
                         {noteCountDisplay.label}

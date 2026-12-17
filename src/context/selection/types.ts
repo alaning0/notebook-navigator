@@ -47,11 +47,21 @@ export interface SelectionState {
     navigationHistoryIndex: number;
 }
 
+/** One moved file for CLEANUP_MOVED_FILES. `file.path` already holds the post-move path. */
+export interface MovedFileSelectionUpdate {
+    file: TFile;
+    originalPath: string;
+    /** Whether the file still belongs to the list the selection was made in, evaluated after the move. */
+    inCurrentList: boolean;
+}
+
 export type SelectionAction =
     | {
           type: 'SET_SELECTED_FOLDER';
           folder: TFolder | null;
           autoSelectedFile?: TFile | null;
+          /** Leaves the file to the list pane, which selects and opens the first file it shows. */
+          autoSelectFirstFile?: boolean;
           source?: SelectionRevealSource;
           historyBehavior?: SelectionHistoryBehavior;
           historyIndex?: number;
@@ -60,6 +70,8 @@ export type SelectionAction =
           type: 'SET_SELECTED_TAG';
           tag: string | null;
           autoSelectedFile?: TFile | null;
+          /** Leaves the file to the list pane, which selects and opens the first file it shows. */
+          autoSelectFirstFile?: boolean;
           source?: SelectionRevealSource;
           historyBehavior?: SelectionHistoryBehavior;
           historyIndex?: number;
@@ -68,6 +80,8 @@ export type SelectionAction =
           type: 'SET_SELECTED_PROPERTY';
           nodeId: PropertySelectionNodeId;
           autoSelectedFile?: TFile | null;
+          /** Leaves the file to the list pane, which selects and opens the first file it shows. */
+          autoSelectFirstFile?: boolean;
           source?: SelectionRevealSource;
           historyBehavior?: SelectionHistoryBehavior;
           historyIndex?: number;
@@ -90,6 +104,7 @@ export type SelectionAction =
     | { type: 'CLEAR_REVEAL_OPERATION' }
     | { type: 'CLEANUP_DELETED_FOLDER'; deletedPath: string }
     | { type: 'CLEANUP_DELETED_FILE'; deletedPath: string; nextFileToSelect?: TFile | null }
+    | { type: 'CLEANUP_MOVED_FILES'; movedFiles: readonly MovedFileSelectionUpdate[] }
     | { type: 'TOGGLE_FILE_SELECTION'; file: TFile; anchorIndex?: number }
     | { type: 'EXTEND_SELECTION'; toIndex: number; files: TFile[]; allFiles: TFile[] }
     | { type: 'CLEAR_FILE_SELECTION' }
@@ -104,7 +119,6 @@ export type SelectionAction =
     | { type: 'SET_ANCHOR_INDEX'; index: number | null }
     | { type: 'SET_MOVEMENT_DIRECTION'; direction: 'up' | 'down' | null }
     | { type: 'UPDATE_CURRENT_FILE'; file: TFile }
-    | { type: 'TOGGLE_WITH_CURSOR'; file: TFile; anchorIndex?: number }
     | { type: 'SET_KEYBOARD_NAVIGATION'; isKeyboardNavigation: boolean }
     | { type: 'SET_FOLDER_CHANGE_WITH_AUTO_SELECT'; isFolderChangeWithAutoSelect: boolean }
     | { type: 'UPDATE_FILE_PATH'; oldPath: string; newPath: string }

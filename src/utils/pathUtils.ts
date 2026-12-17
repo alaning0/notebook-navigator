@@ -58,6 +58,13 @@ export function getParentFolderPath(path: string): string {
 }
 
 /**
+ * Returns the path of a direct subfolder. Root-level folder paths are their names.
+ */
+export function getChildFolderPath(parentPath: string, name: string): string {
+    return parentPath === '/' ? name : `${parentPath}/${name}`;
+}
+
+/**
  * Checks whether the candidate path is the folder itself or within the folder hierarchy.
  */
 export function doesFolderContainPath(folderPath: string, candidatePath: string): boolean {
@@ -131,4 +138,9 @@ export function normalizeOptionalVaultFolderPath(value: string | null | undefine
 
     const withoutTrailingSlash = withoutLeadingSlash.replace(/\/+$/u, '');
     return withoutTrailingSlash.length > 0 ? withoutTrailingSlash : null;
+}
+
+/** Formats a vault folder path for display with a leading slash, so the root and nested folders read the same way. */
+export function formatFolderPathForDisplay(folderPath: string): string {
+    return folderPath === '/' || folderPath === '' ? '/' : `/${folderPath}`;
 }

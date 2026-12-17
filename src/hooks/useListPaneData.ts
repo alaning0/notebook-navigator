@@ -44,6 +44,7 @@ import type { SearchResultMeta } from '../types/search';
 import type { ActiveProfileState } from '../context/SettingsContext';
 import type { SearchProvider } from '../types/search';
 import type { PropertySelectionNodeId } from '../utils/propertyTree';
+import { resolveFileTypeGroupingForFiles } from '../utils/listGrouping';
 import { getFilesForNavigationSelection } from '../utils/selectionUtils';
 import { getListSortOverrideForSelection, isManualSortPropertyKey, resolveListSort } from '../utils/sortUtils';
 import { applyManualSortMarkdownOrder, getManualSortGroupHeaderPropertyKey } from '../utils/manualSort';
@@ -81,6 +82,8 @@ interface UseListPaneDataParams {
     activeProfile: ActiveProfileState;
     /** Effective grouping for the current list selection */
     groupBy: ListNoteGroupingOption;
+    /** Resolves the name the navigation pane sorts a folder by */
+    getFolderSortName: (folder: TFolder) => string;
     /** Effective tag visibility for the current list selection */
     showFileTags: boolean;
     /** Effective date visibility for the current list selection */
@@ -140,6 +143,7 @@ export function useListPaneData({
     settings,
     activeProfile,
     groupBy,
+    getFolderSortName,
     showFileTags,
     showFileDate,
     pinnedGroupExpanded,
@@ -200,32 +204,7 @@ export function useListPaneData({
         () => createFrontmatterPropertyExclusionMatcher(hiddenFileProperties),
         [hiddenFileProperties]
     );
-    const selectedFolderPath = selectionType === ItemType.FOLDER ? (selectedFolder?.path ?? null) : null;
     const selectedSortOverride = getListSortOverrideForSelection(settings, selectionType, selectedFolder, selectedTag, selectedProperty);
-    const selectedFolderGroupSortOrder = settings.folderTreeSortOverrides?.[selectedFolderPath ?? '/'] ?? settings.folderSortOrder;
-    const listConfig = useMemo<ListPaneConfig>(
-        () => ({
-            pinnedNotes: settings.pinnedNotes,
-            filterPinnedByFolder: settings.filterPinnedByFolder,
-            pinnedGroupExpanded,
-            showFileTags,
-            showFolderGroupPaths: settings.showFolderGroupPaths,
-            showCurrentFolderFilesAtBottom: settings.showCurrentFolderFilesAtBottom,
-            groupBy,
-            folderGroupSortOrder: selectedFolderGroupSortOrder
-        }),
-        [
-            settings.filterPinnedByFolder,
-            selectedFolderGroupSortOrder,
-            groupBy,
-            pinnedGroupExpanded,
-            settings.pinnedNotes,
-            settings.showCurrentFolderFilesAtBottom,
-            settings.showFolderGroupPaths,
-            showFileTags
-        ]
-    );
-
     const sortSpec = useMemo(() => resolveListSort(settings, selectedSortOverride), [settings, selectedSortOverride]);
     const sortOption = sortSpec.option;
     const activePropertyFields = useMemo(() => getPropertyFieldsFromPropertyKeys(activeProfile.propertyKeys), [activeProfile.propertyKeys]);
@@ -262,8 +241,17 @@ export function useListPaneData({
         settings.hideFolderNoteInList,
         settings.hideDrawingPreviewImages,
         settings.folderNoteNamePattern,
+        settings.folderNoteType,
         settings.useFrontmatterMetadata,
         settings.frontmatterNameField,
+        // Title sorting orders notes by their formatted names, which these settings change.
+        settings.frontmatterNameFormat,
+        settings.dateFormat,
+        settings.calendarIntegrationMode,
+        settings.calendarCustomFilePattern,
+        settings.calendarLocale,
+        settings.calendarPeriodicNotesLocaleSource,
+        activeProfile.profile.periodicNotesFolder,
         settings.frontmatterCreatedField,
         settings.frontmatterModifiedField,
         settings.frontmatterDateFormat,
@@ -285,6 +273,40 @@ export function useListPaneData({
         updateKey
     ]);
 
+    // Resolved from the files before search filtering, so a search that narrows a mixed list to one
+    // file type keeps its file type groups and their collapsed state.
+    const listGroupBy = useMemo(() => resolveFileTypeGroupingForFiles(groupBy, baseFiles), [baseFiles, groupBy]);
+    const listConfig = useMemo<ListPaneConfig>(
+        () => ({
+            pinnedNotes: settings.pinnedNotes,
+            filterPinnedByFolder: settings.filterPinnedByFolder,
+            pinnedGroupExpanded,
+            showFileTags,
+            showFolderGroupPaths: settings.showFolderGroupPaths,
+            showCurrentFolderFilesAtBottom: settings.showCurrentFolderFilesAtBottom,
+            groupBy: listGroupBy,
+            folderSiblingOrder: {
+                childOrder: settings.folderChildOrder,
+                defaultSortOrder: settings.folderSortOrder,
+                childSortOrderOverrides: settings.folderTreeSortOverrides,
+                getFolderSortName
+            }
+        }),
+        [
+            settings.filterPinnedByFolder,
+            settings.folderChildOrder,
+            settings.folderSortOrder,
+            settings.folderTreeSortOverrides,
+            getFolderSortName,
+            listGroupBy,
+            pinnedGroupExpanded,
+            settings.pinnedNotes,
+            settings.showCurrentFolderFilesAtBottom,
+            settings.showFolderGroupPaths,
+            showFileTags
+        ]
+    );
+
     const basePathSet = useMemo(() => new Set(baseFiles.map(file => file.path)), [baseFiles]);
     const omnisearchResult = useOmnisearchListResult({
         basePathSet,
@@ -293,7 +315,10 @@ export function useListPaneData({
         trimmedQuery,
         useOmnisearch
     });
-    const searchableNames = useSearchableNames({ app, baseFiles, getFileDisplayName });
+    const hasNameSearchTokens =
+        activeFilterSearchTokens !== null &&
+        (activeFilterSearchTokens.nameTokens.length > 0 || activeFilterSearchTokens.excludeNameTokens.length > 0);
+    const searchableNames = useSearchableNames({ app, baseFiles, enabled: hasNameSearchTokens, getFileDisplayName });
     const filterSettings = useMemo(() => ({ alphabeticalDateMode: settings.alphabeticalDateMode }), [settings.alphabeticalDateMode]);
 
     const filterResult = useMemo(() => {

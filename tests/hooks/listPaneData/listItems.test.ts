@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { App, TFile, TFolder } from 'obsidian';
 import { DEFAULT_SETTINGS } from '../../../src/settings/defaultSettings';
 import type { PropertyItem } from '../../../src/storage/IndexedDBStorage';
@@ -32,6 +32,7 @@ import { FILE_VISIBILITY } from '../../../src/utils/fileTypeUtils';
 import { createTestTFile } from '../../utils/createTestTFile';
 import { ItemType, ListPaneItemType, PINNED_SECTION_HEADER_KEY } from '../../../src/types';
 import { buildListGroupCollapseKey, buildListGroupCollapseKeyPrefix } from '../../../src/utils/listGroupCollapse';
+import { resolveFileTypeGroupingForFiles } from '../../../src/utils/listGrouping';
 import { formatTextCount } from '../../../src/utils/wordCountUtils';
 import type { ListPaneItem } from '../../../src/types/virtualization';
 
@@ -58,7 +59,7 @@ function createDb(records: Record<string, FileMetadataRecord>): IndexedDBStorage
 function createListConfig(pinnedNotes: ListPaneConfig['pinnedNotes']): ListPaneConfig {
     return {
         filterPinnedByFolder: true,
-        folderGroupSortOrder: DEFAULT_SETTINGS.folderSortOrder,
+        folderSiblingOrder: { defaultSortOrder: DEFAULT_SETTINGS.folderSortOrder },
         groupBy: DEFAULT_SETTINGS.noteGrouping,
         pinnedGroupExpanded: true,
         pinnedNotes,
@@ -68,10 +69,29 @@ function createListConfig(pinnedNotes: ListPaneConfig['pinnedNotes']): ListPaneC
     };
 }
 
+// Folders of the running test by path, so files and subfolders share one linked tree like the vault.
+let foldersByPath = new Map<string, TFolder>();
+
+beforeEach(() => {
+    foldersByPath = new Map();
+});
+
 function createFolder(path: string): TFolder {
+    const existing = foldersByPath.get(path);
+    if (existing) {
+        return existing;
+    }
+
     const folder = new TFolder();
     folder.path = path;
     folder.name = path === '/' ? '' : (path.split('/').pop() ?? path);
+    foldersByPath.set(path, folder);
+    if (path !== '/') {
+        const separatorIndex = path.lastIndexOf('/');
+        const parent = createFolder(separatorIndex === -1 ? '/' : path.slice(0, separatorIndex));
+        folder.parent = parent;
+        parent.children.push(folder);
+    }
     return folder;
 }
 
@@ -302,7 +322,7 @@ describe('buildListItems pinned display scope', () => {
                     file.path,
                     [
                         {
-                            clause: { key: 'workflow', value: 'waiting' }
+                            clause: { key: 'workflow', match: 'value', value: 'waiting' }
                         }
                     ]
                 ]
@@ -324,7 +344,7 @@ describe('buildListItems pinned display scope', () => {
         ]);
         expect(fileItem?.matchedProperties).toEqual([
             {
-                clause: { key: 'workflow', value: 'waiting' }
+                clause: { key: 'workflow', match: 'value', value: 'waiting' }
             }
         ]);
     });
@@ -912,7 +932,7 @@ describe('buildListItems pinned display scope', () => {
         ]);
     });
 
-    it('keeps folder group ordering based on paths when folder group paths are disabled', () => {
+    it('orders folder groups by the folder tree when folder group paths are disabled', () => {
         const app = createApp();
         const zetaFile = assignParent(createTestTFile('A/Zeta/one.md'), 'A/Zeta');
         const alphaFile = assignParent(createTestTFile('B/Alpha/two.md'), 'B/Alpha');
@@ -951,6 +971,110 @@ describe('buildListItems pinned display scope', () => {
                 collapseKey: createCollapseKey('folder', 'folder:/B/Alpha'),
                 groupFilePaths: [alphaFile.path]
             }
+        ]);
+    });
+
+    it('groups tag view files by their parent folder path from the vault root', () => {
+        const app = createApp();
+        const rootFile = assignParent(createTestTFile('root.md'), '/');
+        const projectAFile = assignParent(createTestTFile('Projects/A/one.md'), 'Projects/A');
+        const projectBFile = assignParent(createTestTFile('Projects/B/two.md'), 'Projects/B');
+        const projectASecondFile = assignParent(createTestTFile('Projects/A/three.md'), 'Projects/A');
+        const db = createDb({
+            [rootFile.path]: { tags: ['example'], properties: null },
+            [projectAFile.path]: { tags: ['example'], properties: null },
+            [projectBFile.path]: { tags: ['example'], properties: null },
+            [projectASecondFile.path]: { tags: ['example'], properties: null }
+        });
+        const createTagCollapseKey = (groupId: string): string =>
+            buildListGroupCollapseKey({
+                selectionType: ItemType.TAG,
+                selectedFolderPath: null,
+                selectedTag: 'example',
+                selectedProperty: null,
+                groupingMode: 'folder',
+                groupId
+            });
+
+        const items = buildListItems({
+            app,
+            dayKey: '2026-03-07',
+            fileVisibility: FILE_VISIBILITY.DOCUMENTS,
+            files: [projectBFile, rootFile, projectAFile, projectASecondFile],
+            getDB: () => db,
+            getFileTimestamps: () => ({ created: 0, modified: 0 }),
+            hiddenFileState: new Map(),
+            hiddenTags: [],
+            listConfig: { ...createListConfig({}), groupBy: 'folder' },
+            searchMetaMap: new Map(),
+            selectedFolder: null,
+            selectedTag: 'example',
+            selectionType: ItemType.TAG,
+            showHiddenItems: false,
+            sortOption: 'title-asc'
+        });
+
+        expect(getFolderHeaderItems(items)).toEqual([
+            {
+                data: 'Vault',
+                folderPath: null,
+                collapseKey: createTagCollapseKey('folder:/'),
+                groupFilePaths: [rootFile.path]
+            },
+            {
+                data: 'Projects/A',
+                folderPath: 'Projects/A',
+                collapseKey: createTagCollapseKey('folder:/Projects/A'),
+                groupFilePaths: [projectAFile.path, projectASecondFile.path]
+            },
+            {
+                data: 'Projects/B',
+                folderPath: 'Projects/B',
+                collapseKey: createTagCollapseKey('folder:/Projects/B'),
+                groupFilePaths: [projectBFile.path]
+            }
+        ]);
+        expect(getFileItems(items)).toEqual([
+            { path: rootFile.path, isPinned: false },
+            { path: projectAFile.path, isPinned: false },
+            { path: projectASecondFile.path, isPinned: false },
+            { path: projectBFile.path, isPinned: false }
+        ]);
+    });
+
+    it('keeps the vault root group first in tag views when folder groups sort descending', () => {
+        const app = createApp();
+        const rootFile = assignParent(createTestTFile('root.md'), '/');
+        const alphaFile = assignParent(createTestTFile('Alpha/one.md'), 'Alpha');
+        const zuluFile = assignParent(createTestTFile('Zulu/two.md'), 'Zulu');
+        const db = createDb({
+            [rootFile.path]: { tags: ['example'], properties: null },
+            [alphaFile.path]: { tags: ['example'], properties: null },
+            [zuluFile.path]: { tags: ['example'], properties: null }
+        });
+
+        const items = buildListItems({
+            app,
+            dayKey: '2026-03-07',
+            fileVisibility: FILE_VISIBILITY.DOCUMENTS,
+            files: [alphaFile, zuluFile, rootFile],
+            getDB: () => db,
+            getFileTimestamps: () => ({ created: 0, modified: 0 }),
+            hiddenFileState: new Map(),
+            hiddenTags: [],
+            listConfig: { ...createListConfig({}), groupBy: 'folder', folderSiblingOrder: { defaultSortOrder: 'alpha-desc' } },
+            searchMetaMap: new Map(),
+            selectedFolder: null,
+            selectedTag: 'example',
+            selectionType: ItemType.TAG,
+            showHiddenItems: false,
+            sortOption: 'title-asc'
+        });
+
+        expect(getHeaderItems(items)).toEqual([
+            { data: 'Vault', kind: 'folder' },
+            { data: 'Zulu', kind: 'folder' },
+            { data: 'Alpha', kind: 'folder' }
         ]);
     });
 
@@ -1952,6 +2076,83 @@ describe('buildListItems pinned display scope', () => {
     });
 });
 
+describe('buildListItems folder group order', () => {
+    function getFolderGroupLabels({
+        filePaths,
+        folderSiblingOrder,
+        selectedTag
+    }: {
+        filePaths: string[];
+        folderSiblingOrder: ListPaneConfig['folderSiblingOrder'];
+        selectedTag?: string;
+    }): string[] {
+        const files = filePaths.map(path => assignParent(createTestTFile(path), path.slice(0, path.lastIndexOf('/'))));
+        const db = createDb(
+            Object.fromEntries(files.map(file => [file.path, { tags: selectedTag ? [selectedTag] : null, properties: null }]))
+        );
+
+        const items = buildListItems({
+            app: createApp(),
+            dayKey: '2026-03-07',
+            fileVisibility: FILE_VISIBILITY.DOCUMENTS,
+            files,
+            getDB: () => db,
+            getFileTimestamps: () => ({ created: 0, modified: 0 }),
+            hiddenFileState: new Map(),
+            hiddenTags: [],
+            listConfig: { ...createListConfig({}), groupBy: 'folder', folderSiblingOrder },
+            searchMetaMap: new Map(),
+            selectedFolder: selectedTag ? null : createFolder('Projects'),
+            selectedTag: selectedTag ?? null,
+            selectionType: selectedTag ? ItemType.TAG : ItemType.FOLDER,
+            showHiddenItems: false,
+            sortOption: 'title-asc'
+        });
+
+        return getHeaderItems(items).map(header => header.data);
+    }
+
+    it('follows the manual subfolder order with each folder group before its subfolders', () => {
+        expect(
+            getFolderGroupLabels({
+                filePaths: ['Projects/Alpha/Sub/c.md', 'Projects/Alpha/a.md', 'Projects/Beta/b.md'],
+                folderSiblingOrder: { defaultSortOrder: 'alpha-asc', childOrder: { Projects: ['Beta', 'Alpha'] } }
+            })
+        ).toEqual(['Beta', 'Alpha', 'Alpha/Sub']);
+    });
+
+    it('applies the alphabetical order override of each parent folder', () => {
+        expect(
+            getFolderGroupLabels({
+                filePaths: ['Projects/Alpha/One/a.md', 'Projects/Alpha/Two/b.md', 'Projects/Beta/c.md'],
+                folderSiblingOrder: { defaultSortOrder: 'alpha-asc', childSortOrderOverrides: { 'Projects/Alpha': 'alpha-desc' } }
+            })
+        ).toEqual(['Alpha/Two', 'Alpha/One', 'Beta']);
+    });
+
+    it('sorts folders by the name the navigation pane sorts them by', () => {
+        expect(
+            getFolderGroupLabels({
+                filePaths: ['Projects/Alpha/a.md', 'Projects/Beta/b.md'],
+                folderSiblingOrder: {
+                    defaultSortOrder: 'alpha-asc',
+                    getFolderSortName: folder => (folder.name === 'Alpha' ? 'Zeta' : folder.name)
+                }
+            })
+        ).toEqual(['Beta', 'Alpha']);
+    });
+
+    it('orders tag view groups by the manual order of ancestors without matching notes', () => {
+        expect(
+            getFolderGroupLabels({
+                filePaths: ['Home/Notes/a.md', 'Work/Notes/b.md'],
+                folderSiblingOrder: { defaultSortOrder: 'alpha-asc', childOrder: { '/': ['Work', 'Home'] } },
+                selectedTag: 'example'
+            })
+        ).toEqual(['Work/Notes', 'Home/Notes']);
+    });
+});
+
 describe('buildListItems property grouping', () => {
     function createFrontmatterApp(frontmatterByPath: Record<string, Record<string, unknown>>): App {
         const app = createApp();
@@ -2103,6 +2304,64 @@ describe('buildListItems property grouping', () => {
         ]);
         expect(getFileItems(items).map(item => item.path)).toEqual([listValued.path]);
         expect(findCollapsedListGroupRevealTarget(items, scalar.path, true)).toEqual({ type: 'list-group', collapseKey });
+    });
+
+    it('labels link-valued groups with the link display text while keying groups by the raw value', () => {
+        const wikiLink = createTestTFile('notes/WikiLink.md');
+        const aliasLink = createTestTFile('notes/AliasLink.md');
+        const plain = createTestTFile('notes/Plain.md');
+        const listValued = createTestTFile('notes/List.md');
+        const app = createFrontmatterApp({
+            [wikiLink.path]: { related: '[[Project Note]]' },
+            [aliasLink.path]: { related: '[[Project Note|Alias]]' },
+            [plain.path]: { related: 'Project Note' },
+            [listValued.path]: { related: ['[[Zeta]]', '[Docs](https://example.com)'] }
+        });
+        const db = createDb({
+            [wikiLink.path]: { tags: null, properties: null },
+            [aliasLink.path]: { tags: null, properties: null },
+            [plain.path]: { tags: null, properties: null },
+            [listValued.path]: { tags: null, properties: null }
+        });
+
+        const items = buildListItems({
+            app,
+            dayKey: '2026-03-07',
+            fileVisibility: FILE_VISIBILITY.DOCUMENTS,
+            files: [wikiLink, aliasLink, plain, listValued],
+            getDB: () => db,
+            getFileTimestamps: () => ({ created: 0, modified: 0 }),
+            hiddenFileState: new Map(),
+            hiddenTags: [],
+            listConfig: {
+                ...createListConfig({}),
+                groupBy: 'property:related'
+            },
+            searchMetaMap: new Map(),
+            selectedFolder: null,
+            selectedTag: null,
+            selectionType: ItemType.FOLDER,
+            showHiddenItems: false,
+            sortOption: 'title-asc'
+        });
+
+        // Groups sort by their display label, and the raw value "Project Note" stays a separate
+        // group from the wiki link "[[Project Note]]" even though both render the same label.
+        expect(getHeaderItems(items)).toEqual([
+            { data: 'Alias', kind: 'property' },
+            { data: 'Project Note', kind: 'property' },
+            { data: 'Project Note', kind: 'property' },
+            { data: 'Zeta, Docs', kind: 'property' }
+        ]);
+
+        const projectNoteHeaders = items.filter(
+            item => item.type === ListPaneItemType.HEADER && item.headerKind === 'property' && item.data === 'Project Note'
+        );
+        expect(projectNoteHeaders.map(item => item.collapseKey)).toEqual([
+            createCollapseKey('property:related', 'property-value:Project Note'),
+            createCollapseKey('property:related', 'property-value:[[Project Note]]')
+        ]);
+        expect(projectNoteHeaders.map(item => item.groupFilePaths)).toEqual([[plain.path], [wikiLink.path]]);
     });
 
     it('orders number-valued groups numerically, including negatives, with strings in natural order', () => {
@@ -2311,5 +2570,114 @@ describe('buildListItems property grouping', () => {
 
         const soloHeader = items.find(item => item.type === ListPaneItemType.HEADER && item.data === 'Solo');
         expect(soloHeader?.groupFilePaths).toEqual([singleList.path, scalar.path]);
+    });
+});
+
+describe('buildListItems file type grouping', () => {
+    function createFileTypeArgs(files: TFile[], overrides: Partial<ListPaneConfig> = {}) {
+        const db = createDb(Object.fromEntries(files.map(file => [file.path, { tags: null, properties: null }])));
+        return {
+            app: createApp(),
+            dayKey: '2026-03-07',
+            fileVisibility: FILE_VISIBILITY.ALL,
+            getDB: () => db,
+            getFileTimestamps: () => ({ created: 0, modified: 0 }),
+            hiddenFileState: new Map<string, boolean>(),
+            hiddenTags: [],
+            listConfig: { ...createListConfig({}), groupBy: 'file-type' as const, ...overrides },
+            searchMetaMap: new Map(),
+            selectedFolder: null,
+            selectionType: ItemType.FOLDER,
+            showHiddenItems: false,
+            sortOption: 'title-asc' as const
+        };
+    }
+
+    it('puts notes, canvases and bases first, then other extensions alphabetically, in any sort direction', () => {
+        const zeta = createTestTFile('notes/Zeta.png');
+        const alpha = createTestTFile('notes/Alpha.md');
+        const board = createTestTFile('notes/Board.canvas');
+        const data = createTestTFile('notes/Data.csv');
+        const photo = createTestTFile('notes/Photo.PNG');
+        const tasks = createTestTFile('notes/Tasks.base');
+        const beta = createTestTFile('notes/Beta.md');
+        const scan = createTestTFile('notes/Scan.pdf');
+        const files = [zeta, alpha, board, data, photo, tasks, beta, scan];
+
+        (['title-asc', 'title-desc'] as const).forEach(sortOption => {
+            const items = buildListItems({ ...createFileTypeArgs(files), files, sortOption });
+
+            expect(getHeaderItems(items)).toEqual(
+                ['.md', '.canvas', '.base', '.csv', '.pdf', '.png'].map(data => ({ data, kind: 'file-type' }))
+            );
+            // Files inside each group keep the incoming sort order.
+            expect(getFileItems(items).map(item => item.path)).toEqual([
+                alpha.path,
+                beta.path,
+                board.path,
+                tasks.path,
+                data.path,
+                scan.path,
+                zeta.path,
+                photo.path
+            ]);
+        });
+
+        const items = buildListItems({ ...createFileTypeArgs(files), files });
+        const pngHeader = items.find(item => item.type === ListPaneItemType.HEADER && item.data === '.png');
+        expect(pngHeader?.groupFilePaths).toEqual([zeta.path, photo.path]);
+        expect(pngHeader?.collapseKey).toBe(createCollapseKey('file-type', 'file-type:png'));
+    });
+
+    it('keeps pinned files in the pinned group and hides the files of a collapsed group', () => {
+        const pinned = createTestTFile('notes/Pinned.pdf');
+        const note = createTestTFile('notes/Note.md');
+        const scan = createTestTFile('notes/Scan.pdf');
+        const files = [pinned, note, scan];
+        const collapseKey = createCollapseKey('file-type', 'file-type:pdf');
+
+        const items = buildListItems({
+            ...createFileTypeArgs(files, {
+                pinnedNotes: { [pinned.path]: { folder: true, tag: false, property: false } }
+            }),
+            files,
+            collapsedListGroups: new Set([collapseKey])
+        });
+
+        expect(getHeaderItems(items)).toEqual([
+            { data: 'Pinned', kind: 'pinned' },
+            { data: '.md', kind: 'file-type' },
+            { data: '.pdf', kind: 'file-type' }
+        ]);
+        expect(getFileItems(items)).toEqual([
+            { path: pinned.path, isPinned: true },
+            { path: note.path, isPinned: false }
+        ]);
+        expect(findCollapsedListGroupRevealTarget(items, scan.path, true)).toEqual({ type: 'list-group', collapseKey });
+    });
+
+    it('keeps a collapsed group when search narrows a mixed list to its file type, with and without search totals', () => {
+        const note = createTestTFile('notes/Note.md');
+        const photo = createTestTFile('notes/Photo.png');
+        const diagram = createTestTFile('notes/Diagram.png');
+        const unfilteredFiles = [note, photo, diagram];
+        const searchedFiles = [photo];
+        const collapseKey = createCollapseKey('file-type', 'file-type:png');
+        const args = { ...createFileTypeArgs(unfilteredFiles), collapsedListGroups: new Set([collapseKey]) };
+
+        // The list pane resolves the grouping from the files before search filtering.
+        expect(resolveFileTypeGroupingForFiles('file-type', unfilteredFiles)).toBe('file-type');
+        expect(resolveFileTypeGroupingForFiles('file-type', searchedFiles)).toBe('none');
+
+        const groupItemCountData = buildListGroupItemCountData({ ...args, files: unfilteredFiles });
+        [undefined, groupItemCountData].forEach(countData => {
+            const items = buildListItems({ ...args, files: searchedFiles, groupItemCountData: countData });
+            const headers = items.filter(item => item.type === ListPaneItemType.HEADER);
+
+            expect(headers.map(item => ({ data: item.data, isCollapsed: item.isCollapsed, total: item.groupTotalItemCount }))).toEqual([
+                { data: '.png', isCollapsed: true, total: countData ? 2 : undefined }
+            ]);
+            expect(getFileItems(items)).toEqual([]);
+        });
     });
 });

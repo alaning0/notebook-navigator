@@ -85,6 +85,9 @@ import { ServiceIcon } from './ServiceIcon';
 import { getDrawingFeatureImageSource } from '../utils/drawingFeatureImages';
 import { useDrawingFeatureImage } from '../hooks/useDrawingFeatureImage';
 import { useThemeMode } from '../hooks/useThemeMode';
+import { usePresentationFileRole, usePresentationSummary } from '../hooks/usePresentation';
+import { MARKDOWNPOINT_ICON_ID } from '../constants/markdownPointIcon';
+import { PresentationCoverContent, PresentationDetailsContent } from './fileItem/PresentationRowContent';
 import { useMarkdownWordCountConsumerChanges } from '../hooks/useMarkdownWordCountConsumerChanges';
 import { resolveFileRowBackgroundColor } from '../utils/colorUtils';
 import { formatTextCount, getWordCountDisplayText } from '../utils/wordCountUtils';
@@ -94,6 +97,25 @@ import { InlineRenameInput } from './InlineRenameInput';
 import { ObsidianIcon } from './ObsidianIcon';
 
 const FEATURE_IMAGE_MAX_ASPECT_RATIO = 16 / 9;
+
+interface FileItemMiddleMouseDownEvent {
+    readonly button: number;
+    preventDefault: () => void;
+}
+
+/**
+ * Prepares a file-row middle click without stopping propagation.
+ * Returns false for other buttons and leaves the event untouched. Returns true after preventing the
+ * browser default so Obsidian's Linux window listener can suppress the corresponding primary-selection paste.
+ */
+export function prepareFileItemMiddleMouseDown(event: FileItemMiddleMouseDownEvent): boolean {
+    if (event.button !== 1) {
+        return false;
+    }
+
+    event.preventDefault();
+    return true;
+}
 
 function formatCountTextLabel(template: string, countText: string): string {
     return template.replace('{count}', countText);
@@ -214,6 +236,7 @@ interface FileItemProps {
 
 export interface FileItemStorageHelpers {
     getFileDisplayName: (file: TFile) => string;
+    getFileNameForIconMatch: (file: TFile) => string;
     getDB: () => FileItemContentDb;
     getFileTimestamps: (file: TFile) => { created: number; modified: number };
     hasPreview: (path: string) => boolean;
@@ -463,8 +486,14 @@ export const FileItem = React.memo(function FileItem({
     const settings = useSettingsState();
     useMarkdownWordCountConsumerChanges(app);
     const metadataService = useMetadataService();
-    const { getFileDisplayName, getDB, getFileTimestamps, hasPreview, regenerateFeatureImageForFile } = fileItemStorage;
+    const { getFileDisplayName, getFileNameForIconMatch, getDB, getFileTimestamps, hasPreview, regenerateFeatureImageForFile } =
+        fileItemStorage;
     const isCompactMode = appearanceSettings.mode === 'compact';
+    const presentationRole = usePresentationFileRole(file);
+    const presentationSummary = usePresentationSummary(presentationRole ? (file.parent?.path ?? null) : null);
+    // Presentation files render as a cover or detail row in the normal list mode only; compact mode keeps them
+    // as ordinary compact rows. getPresentationRowHeight and the estimator in useListPaneScroll follow the same rule.
+    const presentationRowRole = !isCompactMode && presentationSummary ? presentationRole : null;
     const shouldShowWordCount = showsWordCount(appearanceSettings.textCountDisplay);
     const shouldShowCharacterCount = showsCharacterCount(appearanceSettings.textCountDisplay);
     const isMarkdownFile = file.extension === 'md';
@@ -536,9 +565,10 @@ export const FileItem = React.memo(function FileItem({
         getDB,
         regenerateFeatureImageForFile,
         loadOptions: {
-            loadPreviewText: appearanceSettings.showPreview && isMarkdownFile && !searchMeta?.excerpt,
+            // Presentation rows show neither a preview nor a feature image
+            loadPreviewText: appearanceSettings.showPreview && isMarkdownFile && !searchMeta?.excerpt && presentationRowRole === null,
             loadTags: shouldLoadTags,
-            loadFeatureImage: appearanceSettings.showImage && !isDrawingFeatureImageRow,
+            loadFeatureImage: appearanceSettings.showImage && !isDrawingFeatureImageRow && presentationRowRole === null,
             loadProperties: shouldLoadProperties,
             loadWordCount: shouldLoadWordCount,
             loadCharacterCount: shouldLoadCharacterCount,
@@ -587,10 +617,10 @@ export const FileItem = React.memo(function FileItem({
         shouldShowOpenInNewTab || shouldShowPinNote || shouldShowRevealIcon || shouldShowAddTagAction || shouldShowShortcutAction;
     const hasShortcut = typeof shortcutKey === 'string';
     const iconServiceVersion = useIconServiceVersion();
-    // The theme mode only selects the unfinished-task background color, so theme-change
-    // subscriptions are skipped while that setting is off; enabling it re-runs the hook effect,
+    // The theme mode selects the unfinished-task background color and the presentation cover colors, so
+    // theme-change subscriptions are skipped while neither applies; enabling one re-runs the hook effect,
     // which re-syncs the mode before the value is consumed.
-    const themeMode = useThemeMode(app, settings.showFileBackgroundUnfinishedTask);
+    const themeMode = useThemeMode(app, settings.showFileBackgroundUnfinishedTask || presentationRowRole === 'slides');
     const showFileIcons = settings.showFileIcons;
     const hasUnfinishedTasks = typeof taskUnfinished === 'number' && taskUnfinished > 0;
     const showFileIconUnfinishedTask = showFileIcons && unfinishedTaskIconAppliesToMode && hasUnfinishedTasks;
@@ -600,6 +630,7 @@ export const FileItem = React.memo(function FileItem({
 
     // Get display name from RAM cache (handles frontmatter title)
     const displayName = getFileDisplayName(file);
+    const fileNameForIconMatch = getFileNameForIconMatch(file);
 
     // Highlight matches in display name when search is active
     const highlightedName = useMemo(
@@ -607,8 +638,11 @@ export const FileItem = React.memo(function FileItem({
         [displayName, searchHighlightTerms, searchMeta]
     );
 
-    // Decide whether to render an inline extension suffix after the name
-    const extensionSuffix = getExtensionSuffix(file);
+    // Decide whether to render an inline extension suffix after the name. The presentation cover row shows
+    // `slides.md` in full so it reads as the file beside `presentation.mdpoint`.
+    const extensionSuffix = presentationRowRole === 'slides' ? `.${file.extension}` : getExtensionSuffix(file);
+    // Presentation rows have one title line, because their fixed height does not follow the title rows setting
+    const fileTitleRows = presentationRowRole ? 1 : appearanceSettings.titleRows;
     const fileIconId = metadataService.getFileIcon(file.path);
     const fileColor = metadataService.getFileColor(file.path);
     const parentFolderSource = file.parent;
@@ -693,25 +727,27 @@ export const FileItem = React.memo(function FileItem({
                 externalIconProviders: settings.externalIconProviders
             },
             {
-                customIconId: fileIconId ?? folderIconId,
+                // A file's own icon wins; presentation files then show the MarkdownPoint icon ahead of a folder icon
+                customIconId: fileIconId ?? (presentationRole ? MARKDOWNPOINT_ICON_ID : folderIconId),
                 metadataCache: app.metadataCache,
                 isExternalFile,
                 allowCategoryIcons,
                 fallbackMode: allowCategoryIcons ? 'file' : 'none',
                 fileNameNeedles: fileNameIconNeedles,
-                fileNameForMatch: displayName
+                fileNameForMatch: fileNameForIconMatch
             }
         );
     }, [
         allowCategoryIcons,
         app.metadataCache,
-        displayName,
+        fileNameForIconMatch,
         fileNameIconNeedles,
         fileIconId,
         folderIconId,
         file,
         isExternalFile,
         metadataVersion,
+        presentationRole,
         settings.fileNameIconMap,
         settings.externalIconProviders,
         settings.fileTypeIconPreset,
@@ -801,10 +837,10 @@ export const FileItem = React.memo(function FileItem({
                 <div
                     className="nn-file-name nn-file-name--inline-renaming"
                     data-has-color={applyColorToName ? 'true' : 'false'}
-                    data-title-rows={appearanceSettings.titleRows}
+                    data-title-rows={fileTitleRows}
                     style={
                         {
-                            '--filename-rows': appearanceSettings.titleRows,
+                            '--filename-rows': fileTitleRows,
                             ...(applyColorToName ? { '--nn-file-name-custom-color': fileTitleColor } : {})
                         } as React.CSSProperties
                     }
@@ -828,10 +864,10 @@ export const FileItem = React.memo(function FileItem({
             <div
                 className="nn-file-name"
                 data-has-color={applyColorToName ? 'true' : 'false'}
-                data-title-rows={appearanceSettings.titleRows}
+                data-title-rows={fileTitleRows}
                 style={
                     {
-                        '--filename-rows': appearanceSettings.titleRows,
+                        '--filename-rows': fileTitleRows,
                         ...(applyColorToName ? { '--nn-file-name-custom-color': fileTitleColor } : {})
                     } as React.CSSProperties
                 }
@@ -883,8 +919,20 @@ export const FileItem = React.memo(function FileItem({
         );
     })();
 
+    // Locals for the mutable TFile fields, because the TFile identity is stable across renames and
+    // timestamp changes. The name re-runs the tooltip memo; the timestamps re-run the date and tooltip memos.
+    const fileName = file.name;
+    const fileCreatedTime = file.stat.ctime;
+    const fileModifiedTime = file.stat.mtime;
+
     // Format display date based on current sort
     const displayDate = useMemo(() => {
+        // getFileTimestamps reads the stat timestamps or the frontmatter date fields, so those
+        // inputs are dependencies even though they are not referenced.
+        void metadataVersion;
+        void fileCreatedTime;
+        void fileModifiedTime;
+
         if (!appearanceSettings.showDate || !sortOption) return '';
 
         const timestamps = getFileTimestamps(file);
@@ -905,11 +953,10 @@ export const FileItem = React.memo(function FileItem({
 
         // Otherwise format as absolute date
         return DateUtils.formatDate(timestamp, settings.dateFormat);
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- file.stat timestamps refresh dates when Obsidian mutates TFile objects.
     }, [
         file,
-        file.stat.mtime,
-        file.stat.ctime,
+        fileModifiedTime,
+        fileCreatedTime,
         sortOption,
         groupHeaderLabel,
         isPinned,
@@ -1166,12 +1213,6 @@ export const FileItem = React.memo(function FileItem({
         }
     }, [effectiveFeatureImageUrl, useSquareFeatureImage]);
 
-    // Locals for the mutable TFile fields so the tooltip memo re-runs on rename and on
-    // timestamp changes; the TFile identity itself is stable across those mutations.
-    const fileName = file.name;
-    const fileCreatedTime = file.stat.ctime;
-    const fileModifiedTime = file.stat.mtime;
-
     // Hover tooltip content (desktop only). Null disables the tooltip entirely. The element is
     // recreated when any input changes because the tooltip refreshes on content identity.
     const tooltipContent = useMemo((): React.ReactNode => {
@@ -1337,13 +1378,11 @@ export const FileItem = React.memo(function FileItem({
         });
     };
 
-    // Handle middle mouse button click to open in new tab
     const handleMouseDown = (e: React.MouseEvent) => {
-        if (e.button !== 1) {
+        if (!prepareFileItemMiddleMouseDown(e)) {
             return;
         }
-        e.preventDefault();
-        e.stopPropagation();
+
         runAsyncAction(() => openFileInContext({ app, commandQueue, file, context: 'tab' }));
     };
 
@@ -1490,6 +1529,27 @@ export const FileItem = React.memo(function FileItem({
         [file, fileIndex, onFileClick]
     );
 
+    let presentationContent: React.ReactNode = null;
+    if (presentationSummary && presentationRowRole === 'slides') {
+        // The cover title is the presentation folder, shown with its navigation display name
+        const presentationFolder = file.parent;
+        const presentationFolderName = presentationFolder
+            ? metadataService.getFolderDisplayData(presentationFolder.path, { includeDisplayName: true }).displayName ||
+              (presentationFolder.isRoot() ? app.vault.getName() : presentationFolder.name)
+            : '';
+        presentationContent = (
+            <PresentationCoverContent
+                titleElement={fileTitleElement}
+                folderName={presentationFolderName}
+                summary={presentationSummary}
+                displayDate={shouldShowDateForItem ? displayDate : ''}
+                themeMode={themeMode}
+            />
+        );
+    } else if (presentationSummary && presentationRowRole === 'companion') {
+        presentationContent = <PresentationDetailsContent titleElement={fileTitleElement} summary={presentationSummary} />;
+    }
+
     return (
         <div
             ref={fileRef}
@@ -1567,6 +1627,10 @@ export const FileItem = React.memo(function FileItem({
                             </div>
                             {renderedPillRows}
                         </div>
+                    ) : presentationContent ? (
+                        // ========== PRESENTATION ROW ==========
+                        // Fixed-height cover or detail layout for a MarkdownPoint presentation file
+                        presentationContent
                     ) : (
                         // ========== NORMAL MODE ==========
                         // Full layout with all enabled elements

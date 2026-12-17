@@ -38,9 +38,10 @@ import type { FileData } from '../storage/IndexedDBStorage';
 import { getDBInstance } from '../storage/fileOperations';
 import { NavigatorContext, type CollapsedPinnedContexts } from '../types';
 import type { NavigationSeparatorTarget } from '../utils/navigationSeparators';
-import { buildPropertyKeyNodeId } from '../utils/propertyTree';
+import { getChildFolderPath } from '../utils/pathUtils';
+import { buildPropertyKeyNodeId, buildPropertyValueNodeIdFromKeyNodeId } from '../utils/propertyTree';
 import { casefold, getCollapsedPinnedContextTarget } from '../utils/recordUtils';
-import { buildTagTreeFromDatabase } from '../utils/tagTree';
+import { buildAllSourcesTagTreeFromMetadataCache } from '../utils/tagTree';
 
 /**
  * Validators object containing all data needed for cleanup operations
@@ -230,6 +231,10 @@ export class MetadataService {
         );
     }
 
+    async handleFolderCreate(folderPath: string): Promise<void> {
+        await this.folderService.handleFolderCreate(folderPath);
+    }
+
     async handleFolderDelete(folderPath: string): Promise<void> {
         await this.folderService.handleFolderDelete(folderPath, settings =>
             this.navigationSeparatorService.applyFolderDelete(settings, folderPath)
@@ -282,9 +287,13 @@ export class MetadataService {
     /**
      * Updates tag metadata when a tag is renamed, optionally preserving existing overrides at the new path
      */
-    async handleTagRename(oldPath: string, newPath: string, preserveExisting = false): Promise<void> {
-        await this.tagService.handleTagRename(oldPath, newPath, preserveExisting, settings =>
-            this.navigationSeparatorService.applyTagRename(settings, oldPath, newPath, preserveExisting)
+    async handleTagRename(oldPath: string, newPath: string, preserveExisting = false, keepsOldTag = false): Promise<void> {
+        await this.tagService.handleTagRename(
+            oldPath,
+            newPath,
+            preserveExisting,
+            settings => this.navigationSeparatorService.applyTagRename(settings, oldPath, newPath, preserveExisting),
+            keepsOldTag
         );
     }
 
@@ -607,12 +616,26 @@ export class MetadataService {
     }
 
     private static computeMetadataCounts(settings: NotebookNavigatorSettings, collapsedPinnedContexts: CollapsedPinnedContexts) {
+        // Each stored child name counts as that child's path or node id, so pruning the name of a missing
+        // folder, tag or property value from a parent that still exists shows up in the cleanup summary
+        const collectChildOrderKeys = (record: Record<string, string[]>, getChildKey: (parentKey: string, name: string) => string) => {
+            const keys: Record<string, true> = {};
+            Object.entries(record).forEach(([parentKey, names]) => {
+                keys[parentKey] = true;
+                names.forEach(name => {
+                    keys[getChildKey(parentKey, name)] = true;
+                });
+            });
+            return keys;
+        };
+        const folderChildOrderPaths = collectChildOrderKeys(settings.folderChildOrder, getChildFolderPath);
         const folderKeys = MetadataService.collectUniqueKeys([
             settings.folderColors,
             settings.folderBackgroundColors,
             settings.folderIcons,
             settings.folderSortOverrides,
-            settings.folderAppearances
+            settings.folderAppearances,
+            folderChildOrderPaths
         ]);
 
         const tagKeys = MetadataService.collectUniqueKeys([
@@ -620,7 +643,8 @@ export class MetadataService {
             settings.tagBackgroundColors,
             settings.tagIcons,
             settings.tagSortOverrides,
-            settings.tagAppearances
+            settings.tagAppearances,
+            collectChildOrderKeys(settings.tagChildOrder, (parentPath, name) => `${parentPath}/${name}`)
         ]);
 
         const fileKeys = MetadataService.collectUniqueKeys([settings.fileIcons, settings.fileColors, settings.fileBackgroundColors]);
@@ -630,7 +654,8 @@ export class MetadataService {
             settings.propertyIcons,
             settings.propertySortOverrides,
             settings.propertyAppearances,
-            settings.propertyTreeSortOverrides
+            settings.propertyTreeSortOverrides,
+            collectChildOrderKeys(settings.propertyChildOrder, buildPropertyValueNodeIdFromKeyNodeId)
         ]);
         settings.vaultProfiles.forEach(profile => {
             if (!Array.isArray(profile.propertyKeys) || profile.propertyKeys.length === 0) {
@@ -696,12 +721,14 @@ export class MetadataService {
     /**
      * Prepares validators for metadata cleanup by collecting current vault state
      * @param app - Obsidian app instance
-     * @param tagTree - Tag tree for tag metadata validation. When omitted, a vault-wide tree is built from cache data.
      * @returns Validators object for cleanup
      */
-    static prepareCleanupValidators(app: App, tagTree?: Map<string, TagTreeNode>): CleanupValidators {
+    static prepareCleanupValidators(app: App): CleanupValidators {
         const db = getDBInstance();
-        const cleanupTagTree = tagTree ?? buildTagTreeFromDatabase(db, undefined, undefined, [], true, false).tagTree;
+        // Tags come from Obsidian's metadata cache instead of the cached tags, which leave out note body tags with the
+        // frontmatter Tag source setting and are null while they regenerate after a source change or a rebuild.
+        // Otherwise cleanup would remove the colors, icons, sort settings and separators of tags that still exist.
+        const cleanupTagTree = buildAllSourcesTagTreeFromMetadataCache(app);
 
         // Collect all files in vault
         const vaultFiles = new Set(app.vault.getFiles().map(f => f.path));

@@ -27,7 +27,8 @@ import {
     SYNC_MODE_SETTING_IDS,
     type NavRainbowSettings,
     type NotebookNavigatorSettings,
-    type SettingSyncMode
+    type SettingSyncMode,
+    type FolderTemplateMapping
 } from './types';
 import { sanitizeRecord } from '../utils/recordUtils';
 import {
@@ -39,77 +40,29 @@ import {
 } from '../utils/calendarCustomNotePatterns';
 import { DEFAULT_FILE_TYPE_ICON_PRESET } from '../utils/fileTypeIconPresets';
 import { FOLDER_NOTE_NAME_PATTERN_TOKEN } from '../utils/folderNoteName';
+import { NAV_RAINBOW_DEFAULT_THEME_ID } from './navRainbowThemes';
 
 const defaultSettingsSync = sanitizeRecord<SettingSyncMode>(undefined);
 SYNC_MODE_SETTING_IDS.forEach(settingId => {
     defaultSettingsSync[settingId] = 'synced';
 });
 
-const NAV_RAINBOW_FIRST_COLOR_DEFAULT = '#ef4444';
-const NAV_RAINBOW_LAST_COLOR_DEFAULT = '#8b5cf6';
-const NAV_RAINBOW_DARK_FIRST_COLOR_DEFAULT = '#fb7185';
-const NAV_RAINBOW_DARK_LAST_COLOR_DEFAULT = '#c084fc';
 const UNFINISHED_TASK_BACKGROUND_COLOR_DEFAULT = '#ef000050';
 
 export const NAV_RAINBOW_DEFAULTS: NavRainbowSettings = {
     mode: 'none',
-    balanceHueLuminance: true,
-    separateThemeColors: false,
-
-    shortcuts: {
-        enabled: false,
-        firstColor: NAV_RAINBOW_FIRST_COLOR_DEFAULT,
-        lastColor: NAV_RAINBOW_LAST_COLOR_DEFAULT,
-        darkFirstColor: NAV_RAINBOW_DARK_FIRST_COLOR_DEFAULT,
-        darkLastColor: NAV_RAINBOW_DARK_LAST_COLOR_DEFAULT,
-        transitionStyle: 'rgb'
-    },
-
-    recent: {
-        enabled: false,
-        firstColor: NAV_RAINBOW_FIRST_COLOR_DEFAULT,
-        lastColor: NAV_RAINBOW_LAST_COLOR_DEFAULT,
-        darkFirstColor: NAV_RAINBOW_DARK_FIRST_COLOR_DEFAULT,
-        darkLastColor: NAV_RAINBOW_DARK_LAST_COLOR_DEFAULT,
-        transitionStyle: 'rgb'
-    },
-
-    folders: {
-        enabled: true,
-        firstColor: NAV_RAINBOW_FIRST_COLOR_DEFAULT,
-        lastColor: NAV_RAINBOW_LAST_COLOR_DEFAULT,
-        darkFirstColor: NAV_RAINBOW_DARK_FIRST_COLOR_DEFAULT,
-        darkLastColor: NAV_RAINBOW_DARK_LAST_COLOR_DEFAULT,
-        transitionStyle: 'hue',
-        scope: 'root'
-    },
-
-    tags: {
-        enabled: false,
-        firstColor: NAV_RAINBOW_FIRST_COLOR_DEFAULT,
-        lastColor: NAV_RAINBOW_LAST_COLOR_DEFAULT,
-        darkFirstColor: NAV_RAINBOW_DARK_FIRST_COLOR_DEFAULT,
-        darkLastColor: NAV_RAINBOW_DARK_LAST_COLOR_DEFAULT,
-        transitionStyle: 'hue',
-        scope: 'root'
-    },
-
-    properties: {
-        enabled: false,
-        firstColor: NAV_RAINBOW_FIRST_COLOR_DEFAULT,
-        lastColor: NAV_RAINBOW_LAST_COLOR_DEFAULT,
-        darkFirstColor: NAV_RAINBOW_DARK_FIRST_COLOR_DEFAULT,
-        darkLastColor: NAV_RAINBOW_DARK_LAST_COLOR_DEFAULT,
-        transitionStyle: 'hue',
-        scope: 'root'
-    }
+    intensity: 100,
+    shortcuts: { theme: NAV_RAINBOW_DEFAULT_THEME_ID },
+    recent: { theme: NAV_RAINBOW_DEFAULT_THEME_ID },
+    folders: { theme: NAV_RAINBOW_DEFAULT_THEME_ID, scope: 'root' },
+    tags: { theme: NAV_RAINBOW_DEFAULT_THEME_ID, scope: 'root' },
+    properties: { theme: NAV_RAINBOW_DEFAULT_THEME_ID, scope: 'root' }
 };
 
 function createDefaultNavRainbowSettings(): NavRainbowSettings {
     return {
         mode: NAV_RAINBOW_DEFAULTS.mode,
-        balanceHueLuminance: NAV_RAINBOW_DEFAULTS.balanceHueLuminance,
-        separateThemeColors: NAV_RAINBOW_DEFAULTS.separateThemeColors,
+        intensity: NAV_RAINBOW_DEFAULTS.intensity,
         shortcuts: { ...NAV_RAINBOW_DEFAULTS.shortcuts },
         recent: { ...NAV_RAINBOW_DEFAULTS.recent },
         folders: { ...NAV_RAINBOW_DEFAULTS.folders },
@@ -143,11 +96,13 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
         }
     ],
     vaultProfile: 'default',
+    navRainbowThemes: [],
     vaultTitle: 'navigation',
     syncModes: defaultSettingsSync,
 
     // General tab - Behavior
     createNewNotesInNewTab: false,
+    enableInlineRename: true,
     autoRevealActiveFile: true,
     autoRevealShortestPath: true,
     autoRevealIgnoreRightSidebar: true,
@@ -155,10 +110,13 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
     paneTransitionDuration: 150,
 
     // General tab - Keyboard navigation
-    multiSelectModifier: 'cmdCtrl',
     enterToOpenFiles: false,
     shiftEnterOpenContext: 'tab',
     cmdCtrlEnterOpenContext: 'split',
+
+    // General tab - Multi-selection
+    multiSelectModifier: 'cmdCtrl',
+    openFilesOnMultiSelect: true,
 
     // General tab - Mouse buttons
     mouseBackForwardAction: 'history',
@@ -174,12 +132,14 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
         createMissingPeriodicNote: true
     },
 
-    // General tab - Desktop appearance
+    // General tab - Dual pane
     dualPane: true,
     dualPaneOrientation: 'horizontal',
     narrowSidebarLayout: 'singlePane',
     narrowSidebarTriggerMode: 'fitPanes',
     narrowSidebarCustomWidth: NARROW_SIDEBAR_CUSTOM_WIDTH_DEFAULT,
+
+    // General tab - Desktop appearance
     showTooltips: false,
     showTooltipPath: true,
     showTooltipTags: false,
@@ -222,6 +182,10 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
     dateFormat: 'MMM D, YYYY',
     timeFormat: 'h:mm a',
     calendarTemplateFolder: '',
+    templateEngine: 'automatic',
+    folderTemplates: sanitizeRecord<FolderTemplateMapping>(undefined),
+    showFolderTemplateIcons: true,
+    templateCommands: [],
 
     // Files tab
     confirmBeforeDelete: true,
@@ -236,6 +200,7 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
 
     // Advanced tab
     checkForUpdatesOnStart: true,
+    showMarkdownPointBannerAtTop: true,
 
     // Navigation pane tab - Appearance
     pinNavigationBanner: true,
@@ -263,7 +228,6 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
     showSectionIcons: true,
     showShortcuts: true,
     shortcutBadgeDisplay: 'index',
-    skipAutoScroll: false,
     showRecentNotes: true,
     hideRecentNotes: 'none',
     pinRecentNotesWithShortcuts: false,
@@ -286,6 +250,7 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
 
     // Tags tab
     showTags: true,
+    tagSource: 'all',
     showTagIcons: true,
     showAllTagsFolder: true,
     showUntagged: true,
@@ -316,6 +281,7 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
     confirmBeforeManualSort: true,
     revealFileOnListChanges: true,
     listPaneTitle: 'header',
+    colorListPaneTitle: false,
     noteGrouping: 'date',
     showSelectedNavigationPills: false,
     stickyGroupHeaders: true,
@@ -339,6 +305,7 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
     frontmatterColorField: 'color',
     frontmatterBackgroundField: 'background',
     frontmatterNameField: '',
+    frontmatterNameFormat: '{{name}}',
     frontmatterCreatedField: '',
     frontmatterModifiedField: '',
     frontmatterDateFormat: '',
@@ -382,11 +349,13 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
     prioritizeColoredFileTags: true,
     showFileTagAncestors: false,
     showFileTagsInCompactMode: false,
+    fileTagClickSelectsTag: true,
     showFileProperties: true,
     colorFileProperties: true,
     prioritizeColoredFileProperties: true,
     showFilePropertiesInCompactMode: false,
     showPropertiesOnSeparateRows: false,
+    filePropertyClickSelectsProperty: true,
     enablePropertyInternalLinks: true,
     enablePropertyExternalLinks: true,
     textCountDisplay: 'none',
@@ -451,25 +420,27 @@ export const DEFAULT_SETTINGS: NotebookNavigatorSettings = {
     folderBackgroundColors: sanitizeRecord<string>(undefined),
     folderSortOverrides: sanitizeRecord<NotebookNavigatorSettings['folderSortOverrides'][string]>(undefined),
     folderTreeSortOverrides: sanitizeRecord<NotebookNavigatorSettings['folderTreeSortOverrides'][string]>(undefined),
+    folderChildOrder: sanitizeRecord<string[]>(undefined),
     folderAppearances: sanitizeRecord<ListPaneAppearance>(undefined),
     tagIcons: sanitizeRecord<string>(undefined),
     tagColors: sanitizeRecord<string>(undefined),
     tagBackgroundColors: sanitizeRecord<string>(undefined),
     tagSortOverrides: sanitizeRecord<NotebookNavigatorSettings['tagSortOverrides'][string]>(undefined),
     tagTreeSortOverrides: sanitizeRecord<NotebookNavigatorSettings['tagTreeSortOverrides'][string]>(undefined),
+    tagChildOrder: sanitizeRecord<string[]>(undefined),
     tagAppearances: sanitizeRecord<ListPaneAppearance>(undefined),
     propertyIcons: sanitizeRecord<string>(undefined),
     propertyColors: sanitizeRecord<string>(undefined),
     propertyBackgroundColors: sanitizeRecord<string>(undefined),
     propertySortOverrides: sanitizeRecord<NotebookNavigatorSettings['propertySortOverrides'][string]>(undefined),
     propertyTreeSortOverrides: sanitizeRecord<NotebookNavigatorSettings['propertyTreeSortOverrides'][string]>(undefined),
+    propertyChildOrder: sanitizeRecord<string[]>(undefined),
     propertyAppearances: sanitizeRecord<ListPaneAppearance>(undefined),
     virtualFolderColors: sanitizeRecord<string>(undefined),
     virtualFolderBackgroundColors: sanitizeRecord<string>(undefined),
     navigationSeparators: sanitizeRecord<boolean>(undefined),
     userColors: [...DEFAULT_CUSTOM_COLORS],
     lastShownVersion: '',
-    rootFolderOrder: [],
     rootTagOrder: [],
     rootPropertyOrder: []
 };

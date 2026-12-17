@@ -22,6 +22,7 @@ import { useFileSelection, useSelectionDispatch } from '../context/SelectionCont
 import { useServices } from '../context/ServicesContext';
 import { useSettingsState } from '../context/SettingsContext';
 import { useFileOpener } from './useFileOpener';
+import type { SearchResultMeta } from '../types/search';
 import { findFileIndex, getFilesInRange, mergeFilesIntoSelection } from '../utils/selectionUtils';
 
 interface ShiftArrowSelectionOptions {
@@ -35,8 +36,15 @@ interface ShiftArrowSelectionOptions {
 /**
  * Hook for managing multi-selection operations in file lists
  * Provides clean API for selection operations like Shift+Click, Cmd+Click, etc.
+ *
+ * The click and Shift+Arrow handlers open the cursor file after changing the selection only while
+ * `settings.openFilesOnMultiSelect` is on. With it off the selection still changes and the active tab keeps
+ * its file. `useListPaneKeyboard` and `useManualSortKeyboard` apply the same check to their own Shift+Home/End
+ * and list-boundary opens, because those do not pass through this hook.
+ *
+ * @param searchMeta - Search results shown in the list, passed on to `useFileOpener`.
  */
-export function useMultiSelection() {
+export function useMultiSelection(searchMeta?: ReadonlyMap<string, SearchResultMeta>) {
     const fileSelection = useFileSelection();
     const fileSelectionRef = useRef(fileSelection);
     fileSelectionRef.current = fileSelection;
@@ -44,13 +52,13 @@ export function useMultiSelection() {
     const { app } = useServices();
     const settings = useSettingsState();
     const workspace = app.workspace;
-    const openFileInWorkspace = useFileOpener();
+    const openFileInWorkspace = useFileOpener(searchMeta);
 
     /**
      * Handle Cmd/Ctrl+Click for toggling individual file selection
      */
     const handleMultiSelectClick = useCallback(
-        (file: TFile, fileIndex?: number, orderedFiles?: TFile[]) => {
+        (file: TFile, fileIndex: number | undefined, orderedFiles: TFile[]) => {
             const selectionState = fileSelectionRef.current;
 
             // Check if we're trying to deselect
@@ -69,7 +77,7 @@ export function useMultiSelection() {
                 selectionDispatch({ type: 'TOGGLE_FILE_SELECTION', file });
 
                 // If the cursor is on the file we're deselecting, we need to move it
-                if (selectionState.selectedFile && selectionState.selectedFile.path === file.path && orderedFiles) {
+                if (selectionState.selectedFile && selectionState.selectedFile.path === file.path) {
                     // Find the first selected file in the current file list
                     const firstSelectedFile = orderedFiles.find(f => selectionState.selectedFiles.has(f.path) && f.path !== file.path);
 
@@ -77,23 +85,31 @@ export function useMultiSelection() {
                         // Move cursor to the first selected file in the list
                         selectionDispatch({ type: 'UPDATE_CURRENT_FILE', file: firstSelectedFile });
                         // Open that file in editor
-                        openFileInWorkspace(firstSelectedFile);
+                        if (settings.openFilesOnMultiSelect) {
+                            openFileInWorkspace(firstSelectedFile);
+                        }
                     }
                 }
                 // If we're deselecting a file that's open in editor but cursor is elsewhere,
                 // open the file where the cursor is
-                else if (activeFile && activeFile.path === file.path && selectionState.selectedFile) {
+                else if (settings.openFilesOnMultiSelect && activeFile && activeFile.path === file.path && selectionState.selectedFile) {
                     openFileInWorkspace(selectionState.selectedFile);
                 }
             } else {
-                // If selecting, update cursor
-                selectionDispatch({ type: 'TOGGLE_WITH_CURSOR', file, anchorIndex: fileIndex });
+                // Adds the file to the selected files the list shows and moves the cursor to it. A file selected
+                // outside the list, such as a shortcut note or a hidden file, is dropped, because drag, move and
+                // delete would otherwise act on a file the list does not show.
+                const selectedFiles = new Set(orderedFiles.filter(f => selectionState.selectedFiles.has(f.path)).map(f => f.path));
+                selectedFiles.add(file.path);
+                selectionDispatch({ type: 'APPLY_FILE_SELECTION', selectedFiles, selectedFile: file, anchorIndex: fileIndex });
 
                 // Open the file without changing focus
-                openFileInWorkspace(file);
+                if (settings.openFilesOnMultiSelect) {
+                    openFileInWorkspace(file);
+                }
             }
         },
-        [selectionDispatch, openFileInWorkspace, workspace]
+        [selectionDispatch, openFileInWorkspace, settings.openFilesOnMultiSelect, workspace]
     );
 
     /**
@@ -126,9 +142,11 @@ export function useMultiSelection() {
             });
 
             // Open the file without changing focus
-            openFileInWorkspace(file);
+            if (settings.openFilesOnMultiSelect) {
+                openFileInWorkspace(file);
+            }
         },
-        [selectionDispatch, openFileInWorkspace]
+        [selectionDispatch, openFileInWorkspace, settings.openFilesOnMultiSelect]
     );
 
     /**
@@ -213,14 +231,18 @@ export function useMultiSelection() {
 
             // Open the file at cursor without changing focus
             // Always open if we deselected the active file, or if cursor moved to a different file
-            if (!settings.enterToOpenFiles && (deselectedActiveFile || !activeFile || activeFile.path !== finalFile.path)) {
+            if (
+                settings.openFilesOnMultiSelect &&
+                !settings.enterToOpenFiles &&
+                (deselectedActiveFile || !activeFile || activeFile.path !== finalFile.path)
+            ) {
                 (options?.openFile ?? openFileInWorkspace)(finalFile);
             }
 
             // Return the final index for the caller to handle scrolling
             return finalIndex;
         },
-        [selectionDispatch, openFileInWorkspace, settings.enterToOpenFiles, workspace]
+        [selectionDispatch, openFileInWorkspace, settings.enterToOpenFiles, settings.openFilesOnMultiSelect, workspace]
     );
 
     /**
@@ -232,8 +254,11 @@ export function useMultiSelection() {
 
             const selectionState = fileSelectionRef.current;
 
-            // Keep cursor on current file or first file if none selected
-            const currentFile = selectionState.selectedFile || files[0];
+            // Keeps the cursor on the current file only when it is in the list. A file selected outside the list
+            // (a shortcut note or a hidden file) would otherwise stay the primary file, and a one-file list would then
+            // delete or move that file instead of the listed one.
+            const selectedFile = selectionState.selectedFile;
+            const currentFile = selectedFile && files.includes(selectedFile) ? selectedFile : files[0];
             selectionDispatch({ type: 'SET_FILE_SELECTION', files, selectedFile: currentFile });
         },
         [selectionDispatch]

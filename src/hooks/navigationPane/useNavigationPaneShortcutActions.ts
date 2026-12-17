@@ -24,15 +24,26 @@ import type { NavigationSelectionState, SelectionAction } from '../../context/Se
 import type { UIAction } from '../../context/UIStateContext';
 import type { NotebookNavigatorSettings } from '../../settings/types';
 import type { SearchShortcut, ShortcutEntry } from '../../types/shortcuts';
-import { isFolderShortcut, isNoteShortcut, isPropertyShortcut, isSearchShortcut, isTagShortcut } from '../../types/shortcuts';
+import {
+    isFolderShortcut,
+    isNoteShortcut,
+    isPeriodicShortcut,
+    isPropertyShortcut,
+    isSearchShortcut,
+    isTagShortcut
+} from '../../types/shortcuts';
 import { resolvePropertyShortcutNodeId } from '../../utils/propertyTree';
 import { resolveCanonicalTagPath } from '../../utils/tagUtils';
 import { runAsyncAction } from '../../utils/async';
 import { openFileInContext } from '../../utils/openFileInContext';
+import { applyPendingTemplateCursor } from '../../utils/templateCursor';
+import type { CalendarNoteKind } from '../../utils/calendarNotes';
+import { getOrCreateCurrentPeriodicNote } from '../../components/calendar/calendarNoteResolution';
 import { getFolderNote, openFolderNoteFile, revealFolderNoteInNavigator, type FolderNoteOpenContext } from '../../utils/folderNotes';
 import { resolveFolderNoteClickOpenContext, shouldOpenNoteClickInNewTab } from '../../utils/keyboardOpenContext';
 import { ItemType } from '../../types';
 import type { NavigateToFolderOptions, RevealPropertyOptions, RevealTagOptions } from '../useNavigatorReveal';
+import type { SelectedShortcut } from './navigationPaneShortcutTypes';
 
 interface HydratedShortcutActionItem {
     key: string;
@@ -62,12 +73,11 @@ interface UseNavigationPaneShortcutActionsProps {
     selectedFolder: NavigationSelectionState['selectedFolder'];
     selectionDispatch: Dispatch<SelectionAction>;
     setActiveShortcut: Dispatch<SetStateAction<string | null>>;
+    setSelectedShortcut: Dispatch<SetStateAction<SelectedShortcut | null>>;
     onExecuteSearchShortcut?: (shortcutKey: string, searchShortcut: SearchShortcut) => Promise<void> | void;
     onNavigateToFolder: (folderPath: string, options?: NavigateToFolderOptions) => void;
     onRevealTag: (tagPath: string, options?: RevealTagOptions) => void;
     onRevealProperty: (propertyNodeId: string, options?: RevealPropertyOptions) => boolean;
-    onRevealFile: (file: TFile) => void;
-    onRevealShortcutFile?: (file: TFile) => void;
     openFolderNoteInRightSidebar: (folderNote: TFile) => Promise<void>;
     tagTree: Map<string, import('../../types/storage').TagTreeNode>;
     hydratedShortcuts: HydratedShortcutActionItem[];
@@ -85,12 +95,11 @@ export function useNavigationPaneShortcutActions({
     selectedFolder,
     selectionDispatch,
     setActiveShortcut,
+    setSelectedShortcut,
     onExecuteSearchShortcut,
     onNavigateToFolder,
     onRevealTag,
     onRevealProperty,
-    onRevealFile,
-    onRevealShortcutFile,
     openFolderNoteInRightSidebar,
     tagTree,
     hydratedShortcuts
@@ -129,6 +138,8 @@ export function useNavigationPaneShortcutActions({
                 }
 
                 await leaf.openFile(note, { active: false });
+                // Places the cursor a template set for a periodic note created by the shortcut
+                applyPendingTemplateCursor(app, note);
             };
 
             if (commandQueue) {
@@ -138,20 +149,23 @@ export function useNavigationPaneShortcutActions({
 
             runAsyncAction(() => openFile(getLeaf()));
         },
-        [app.workspace, commandQueue]
+        [app, commandQueue]
     );
 
     const handleShortcutFolderActivate = useCallback(
         (folder: TFolder, shortcutKey: string) => {
             setActiveShortcut(shortcutKey);
-            onNavigateToFolder(folder.path, { skipScroll: settings.skipAutoScroll, source: 'shortcut' });
+            setSelectedShortcut({ key: shortcutKey, target: { type: 'folder', folder } });
+            // Selects the folder without expanding its collapsed ancestors or scrolling, so a shortcut click leaves
+            // the navigation pane as it is.
+            onNavigateToFolder(folder.path, { skipScroll: true, skipExpandAncestors: true, source: 'shortcut' });
             scheduleShortcutRelease();
             const container = rootContainerRef.current;
             if (container && !uiState.singlePane) {
                 container.focus();
             }
         },
-        [onNavigateToFolder, rootContainerRef, scheduleShortcutRelease, setActiveShortcut, settings.skipAutoScroll, uiState.singlePane]
+        [onNavigateToFolder, rootContainerRef, scheduleShortcutRelease, setActiveShortcut, setSelectedShortcut, uiState.singlePane]
     );
 
     const handleShortcutFolderNoteClick = useCallback(
@@ -170,6 +184,7 @@ export function useNavigationPaneShortcutActions({
 
             const wasSelectedFolder = selectionType === ItemType.FOLDER && selectedFolder?.path === folder.path;
             selectionDispatch({ type: 'SET_SELECTED_FOLDER', folder, autoSelectedFile: null });
+            setSelectedShortcut({ key: shortcutKey, target: { type: 'folder', folder } });
             const openContext = resolveFolderNoteClickOpenContext(event, settings.folderNoteOpenLocation, settings.multiSelectModifier);
             focusListPaneAfterRightSidebarFolderNoteSelection(openContext);
             revealFolderNoteInNavigator(selectionDispatch, folderNote);
@@ -200,6 +215,7 @@ export function useNavigationPaneShortcutActions({
             selectedFolder,
             selectionDispatch,
             setActiveShortcut,
+            setSelectedShortcut,
             selectionType,
             settings
         ]
@@ -216,8 +232,10 @@ export function useNavigationPaneShortcutActions({
                 return;
             }
 
+            // Prevents the default without stopping propagation: Obsidian's Linux window listener only blocks the
+            // primary-selection paste on mouseup after it sees a default-prevented mousedown, so stopping propagation
+            // here would paste the selection into the opened note.
             event.preventDefault();
-            event.stopPropagation();
             selectionDispatch({ type: 'SET_SELECTED_FOLDER', folder, autoSelectedFile: null });
             revealFolderNoteInNavigator(selectionDispatch, folderNote);
             runAsyncAction(() =>
@@ -241,11 +259,11 @@ export function useNavigationPaneShortcutActions({
             }
 
             setActiveShortcut(shortcutKey);
-            if (selectionType === ItemType.TAG && onRevealShortcutFile) {
-                onRevealShortcutFile(note);
-            } else {
-                onRevealFile(note);
-            }
+            setSelectedShortcut({ key: shortcutKey, target: { type: 'note', note } });
+            // Selects the note in the current folder, tag or property context without expanding or scrolling the
+            // navigation pane, so the note can be outside the file list. Auto-reveal then skips the open below,
+            // because the note is already the selected file.
+            selectionDispatch({ type: 'SET_SELECTED_FILE', file: note });
 
             openNotePreview(note);
             // Closes the drawer so the opened note is visible. Safe with dual pane on
@@ -263,12 +281,11 @@ export function useNavigationPaneShortcutActions({
             app,
             commandQueue,
             isMobile,
-            onRevealFile,
-            onRevealShortcutFile,
             openNotePreview,
             scheduleShortcutRelease,
-            selectionType,
+            selectionDispatch,
             setActiveShortcut,
+            setSelectedShortcut,
             settings.multiSelectModifier,
             uiDispatch,
             uiState.currentSinglePaneView,
@@ -282,11 +299,53 @@ export function useNavigationPaneShortcutActions({
                 return;
             }
 
+            // Prevents the default without stopping propagation: Obsidian's Linux window listener only blocks the
+            // primary-selection paste on mouseup after it sees a default-prevented mousedown, so stopping propagation
+            // here would paste the selection into the opened note.
             event.preventDefault();
-            event.stopPropagation();
             runAsyncAction(() => openFileInContext({ app, commandQueue, file: note, context: 'tab' }));
         },
         [app, commandQueue]
+    );
+
+    // Opens today's periodic note as a note shortcut opens its note, after creating it when it does not exist. The note
+    // is resolved on each activation, so a device that slept through the end of the period opens the current note.
+    const handleShortcutPeriodicActivate = useCallback(
+        (kind: CalendarNoteKind, shortcutKey: string, event?: React.MouseEvent<HTMLDivElement>) => {
+            const openInNewTab = Boolean(event && shouldOpenNoteClickInNewTab(event, settings.multiSelectModifier));
+            runAsyncAction(async () => {
+                const note = await getOrCreateCurrentPeriodicNote(app, settings, kind);
+                if (!note) {
+                    return;
+                }
+
+                if (openInNewTab) {
+                    await openFileInContext({ app, commandQueue, file: note, context: 'tab' });
+                    return;
+                }
+
+                handleShortcutNoteActivate(note, shortcutKey);
+            });
+        },
+        [app, commandQueue, handleShortcutNoteActivate, settings]
+    );
+
+    const handleShortcutPeriodicMouseDown = useCallback(
+        (event: React.MouseEvent<HTMLDivElement>, kind: CalendarNoteKind) => {
+            if (event.button !== 1) {
+                return;
+            }
+
+            // Prevents the default without stopping propagation, as handleShortcutNoteMouseDown does
+            event.preventDefault();
+            runAsyncAction(async () => {
+                const note = await getOrCreateCurrentPeriodicNote(app, settings, kind);
+                if (note) {
+                    await openFileInContext({ app, commandQueue, file: note, context: 'tab' });
+                }
+            });
+        },
+        [app, commandQueue, settings]
     );
 
     const handleRecentNoteActivate = useCallback(
@@ -296,11 +355,8 @@ export function useNavigationPaneShortcutActions({
                 return;
             }
 
-            if (selectionType === ItemType.TAG && onRevealShortcutFile) {
-                onRevealShortcutFile(note);
-            } else {
-                onRevealFile(note);
-            }
+            // Selects without revealing, as a note shortcut does.
+            selectionDispatch({ type: 'SET_SELECTED_FILE', file: note });
 
             openNotePreview(note);
             // Closes the drawer so the opened note is visible. Safe with dual pane on
@@ -317,10 +373,8 @@ export function useNavigationPaneShortcutActions({
             app,
             commandQueue,
             isMobile,
-            onRevealFile,
-            onRevealShortcutFile,
             openNotePreview,
-            selectionType,
+            selectionDispatch,
             settings.multiSelectModifier,
             uiDispatch,
             uiState.currentSinglePaneView,
@@ -347,7 +401,8 @@ export function useNavigationPaneShortcutActions({
                 scheduleShortcutRelease();
                 return;
             }
-            onRevealTag(canonicalPath, { skipScroll: settings.skipAutoScroll, source: 'shortcut' });
+            onRevealTag(canonicalPath, { skipScroll: true, source: 'shortcut' });
+            setSelectedShortcut({ key: shortcutKey, target: { type: 'tag', tagPath: canonicalPath } });
 
             if (!uiState.singlePane) {
                 uiDispatch({ type: 'ACTIVATE_PANE', target: 'navigation' });
@@ -366,7 +421,7 @@ export function useNavigationPaneShortcutActions({
             scheduleShortcutRelease,
             selectionDispatch,
             setActiveShortcut,
-            settings.skipAutoScroll,
+            setSelectedShortcut,
             tagTree,
             uiDispatch,
             uiState.singlePane
@@ -376,11 +431,12 @@ export function useNavigationPaneShortcutActions({
     const handleShortcutPropertyActivate = useCallback(
         (propertyNodeId: string, shortcutKey: string) => {
             setActiveShortcut(shortcutKey);
-            const didReveal = onRevealProperty(propertyNodeId, { skipScroll: settings.skipAutoScroll, source: 'shortcut' });
+            const didReveal = onRevealProperty(propertyNodeId, { skipScroll: true, source: 'shortcut' });
             if (!didReveal) {
                 scheduleShortcutRelease();
                 return false;
             }
+            setSelectedShortcut({ key: shortcutKey, target: { type: 'property', nodeId: propertyNodeId } });
 
             if (!uiState.singlePane) {
                 uiDispatch({ type: 'ACTIVATE_PANE', target: 'navigation' });
@@ -400,10 +456,21 @@ export function useNavigationPaneShortcutActions({
             scheduleShortcutRelease,
             selectionDispatch,
             setActiveShortcut,
-            settings.skipAutoScroll,
+            setSelectedShortcut,
             uiDispatch,
             uiState.singlePane
         ]
+    );
+
+    // Selects a note or periodic shortcut's note without revealing it and shows the shortcut as selected, as a click
+    // does, for callers that open the note themselves. The shortcut is passed by key, because a note can be both a
+    // note shortcut and today's note of a periodic shortcut.
+    const selectNoteShortcut = useCallback(
+        (note: TFile, shortcutKey: string) => {
+            selectionDispatch({ type: 'SET_SELECTED_FILE', file: note });
+            setSelectedShortcut({ key: shortcutKey, target: { type: 'note', note } });
+        },
+        [selectionDispatch, setSelectedShortcut]
     );
 
     const openShortcutByNumber = useCallback(
@@ -426,6 +493,11 @@ export function useNavigationPaneShortcutActions({
 
             if (isNoteShortcut(shortcut) && note) {
                 handleShortcutNoteActivate(note, key);
+                return true;
+            }
+
+            if (isPeriodicShortcut(shortcut)) {
+                handleShortcutPeriodicActivate(shortcut.kind, key);
                 return true;
             }
 
@@ -456,6 +528,7 @@ export function useNavigationPaneShortcutActions({
         [
             handleShortcutFolderActivate,
             handleShortcutNoteActivate,
+            handleShortcutPeriodicActivate,
             handleShortcutPropertyActivate,
             handleShortcutSearchActivate,
             handleShortcutTagActivate,
@@ -469,10 +542,13 @@ export function useNavigationPaneShortcutActions({
         handleShortcutFolderNoteMouseDown,
         handleShortcutNoteActivate,
         handleShortcutNoteMouseDown,
+        handleShortcutPeriodicActivate,
+        handleShortcutPeriodicMouseDown,
         handleRecentNoteActivate,
         handleShortcutSearchActivate,
         handleShortcutTagActivate,
         handleShortcutPropertyActivate,
+        selectNoteShortcut,
         openShortcutByNumber
     };
 }

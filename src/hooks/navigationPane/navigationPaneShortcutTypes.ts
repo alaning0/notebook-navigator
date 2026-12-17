@@ -20,9 +20,26 @@ import React from 'react';
 import type { TFile, TFolder } from 'obsidian';
 import type { DragEndEvent, DragStartEvent, SensorDescriptor } from '@dnd-kit/core';
 import type { NoteCountInfo } from '../../types/noteCounts';
-import type { SearchShortcut } from '../../types/shortcuts';
+import type { PeriodicShortcut, SearchShortcut } from '../../types/shortcuts';
+import type { CalendarNoteKind } from '../../utils/calendarNotes';
 import type { ListReorderHandlers } from '../../types/listReorder';
 import type { VirtualFolderTrailingAction } from '../../components/VirtualFolderItem';
+
+/**
+ * The target a shortcut selected when it was activated. Folders and notes are compared by their live paths, so a
+ * rename keeps the match. A tag is its canonical path and a property is the node id the activation revealed.
+ */
+export type SelectedShortcutTarget =
+    | { type: 'folder'; folder: TFolder }
+    | { type: 'note'; note: TFile }
+    | { type: 'tag'; tagPath: string }
+    | { type: 'property'; nodeId: string };
+
+/** The shortcut the user activated last, shown as selected while its target stays selected */
+export interface SelectedShortcut {
+    key: string;
+    target: SelectedShortcutTarget;
+}
 
 export type ShortcutContextMenuTarget =
     | { type: 'folder'; key: string; folder: TFolder }
@@ -30,6 +47,7 @@ export type ShortcutContextMenuTarget =
     | { type: 'tag'; key: string; tagPath: string }
     | { type: 'property'; key: string; propertyNodeId: string }
     | { type: 'search'; key: string; searchShortcut: SearchShortcut }
+    | { type: 'periodic'; key: string; shortcut: PeriodicShortcut; defaultLabel: string }
     | { type: 'missing'; key: string; kind: 'folder' | 'note' | 'tag' | 'property' };
 
 export interface NavigationPaneShortcutRenderState {
@@ -46,6 +64,8 @@ export interface NavigationPaneShortcutRenderState {
     handleShortcutFolderNoteMouseDown: (folder: TFolder, event: React.MouseEvent<HTMLSpanElement>) => void;
     handleShortcutNoteActivate: (note: TFile, shortcutKey: string, event?: React.MouseEvent<HTMLDivElement>) => void;
     handleShortcutNoteMouseDown: (event: React.MouseEvent<HTMLDivElement>, note: TFile) => void;
+    handleShortcutPeriodicActivate: (kind: CalendarNoteKind, shortcutKey: string, event?: React.MouseEvent<HTMLDivElement>) => void;
+    handleShortcutPeriodicMouseDown: (event: React.MouseEvent<HTMLDivElement>, kind: CalendarNoteKind) => void;
     handleRecentNoteActivate: (note: TFile, event?: React.MouseEvent<HTMLDivElement>) => void;
     handleShortcutSearchActivate: (shortcutKey: string, searchShortcut: SearchShortcut) => void;
     handleShortcutTagActivate: (tagPath: string, shortcutKey: string) => void;
@@ -84,6 +104,11 @@ export interface NavigationPaneShortcutsResult extends NavigationPaneShortcutRen
     setRecentNotesExpanded: React.Dispatch<React.SetStateAction<boolean>>;
     activeShortcutKey: string | null;
     clearActiveShortcut: () => void;
+    // Key of the shortcut activated last while its target is still selected, otherwise null
+    selectedShortcutKey: string | null;
+    // Selects a note or periodic shortcut's note without revealing it and shows the shortcut with `shortcutKey` as
+    // selected, for callers that open the note themselves
+    selectNoteShortcut: (note: TFile, shortcutKey: string) => void;
     pinToggleLabel: string;
     handleShortcutSplitToggle: () => void;
     isShortcutSorting: boolean;
@@ -98,5 +123,7 @@ export interface NavigationPaneShortcutsResult extends NavigationPaneShortcutRen
     clearShortcuts: () => Promise<boolean>;
     addTagShortcut: (tagPath: string, options?: { index?: number }) => Promise<boolean>;
     addPropertyShortcut: (nodeId: string, options?: { index?: number }) => Promise<boolean>;
+    hasPeriodicShortcut: (kind: CalendarNoteKind) => boolean;
+    addPeriodicShortcut: (kind: CalendarNoteKind) => Promise<boolean>;
     openShortcutByNumber: (shortcutNumber: number) => Promise<boolean>;
 }

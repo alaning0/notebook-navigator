@@ -32,6 +32,7 @@ import {
 import { useSettingsState } from '../context/SettingsContext';
 import { useUIDispatch } from '../context/UIStateContext';
 import { useShortcuts } from '../context/ShortcutsContext';
+import { useFileCache } from '../context/StorageContext';
 import { useUXPreferences } from '../context/UXPreferencesContext';
 import { ItemType } from '../types';
 import {
@@ -85,9 +86,11 @@ export function useContextMenu(elementRef: React.RefObject<HTMLElement | null>, 
     const propertyOperations = usePropertyOperations();
     const commandQueue = useCommandQueue();
     const shortcuts = useShortcuts();
+    const { getFileDisplayName } = useFileCache();
     const uxPreferences = useUXPreferences();
     const includeDescendantNotes = uxPreferences.includeDescendantNotes;
     const showHiddenItems = uxPreferences.showHiddenItems;
+    const searchActive = uxPreferences.searchActive;
     const selectionState = useSelectionState();
     const { expandedFolders, expandedTags, expandedProperties } = useExpansionState();
     const selectionDispatch = useSelectionDispatch();
@@ -124,7 +127,7 @@ export function useContextMenu(elementRef: React.RefObject<HTMLElement | null>, 
                 }
 
                 const fileTarget = targetElement.closest('.nn-file');
-                if (fileTarget instanceof HTMLElement) {
+                if (fileTarget?.instanceOf(HTMLElement)) {
                     const filePath = fileTarget.dataset.path;
                     const file = filePath ? app.vault.getFileByPath(filePath) : null;
                     if (!(file instanceof TFile)) {
@@ -251,13 +254,13 @@ export function useContextMenu(elementRef: React.RefObject<HTMLElement | null>, 
             if (isFileMenu) {
                 // Find the virtual item wrapper that contains this file item
                 const virtualItem = menuElement.closest('.nn-virtual-file-item');
-                if (virtualItem instanceof HTMLElement) {
+                if (virtualItem?.instanceOf(HTMLElement)) {
                     // Hide separator below this item
                     virtualItem.classList.add('nn-hide-separator-context-menu');
 
                     // Find and hide separator of previous item (shows above this item)
                     const prevVirtualItem = virtualItem.previousElementSibling;
-                    if (prevVirtualItem instanceof HTMLElement && prevVirtualItem.classList.contains('nn-virtual-file-item')) {
+                    if (prevVirtualItem?.instanceOf(HTMLElement) && prevVirtualItem.classList.contains('nn-virtual-file-item')) {
                         prevVirtualItem.classList.add('nn-hide-separator-context-menu');
                     }
                 }
@@ -276,7 +279,9 @@ export function useContextMenu(elementRef: React.RefObject<HTMLElement | null>, 
                 propertyTreeService,
                 commandQueue,
                 shortcuts,
-                visibility: { includeDescendantNotes, showHiddenItems }
+                visibility: { includeDescendantNotes, showHiddenItems },
+                searchActive,
+                getFileDisplayName
             };
 
             const state: MenuState = {
@@ -311,13 +316,13 @@ export function useContextMenu(elementRef: React.RefObject<HTMLElement | null>, 
                 // Remove separator hiding for file items
                 if (isFileMenu) {
                     const virtualItem = menuElement.closest('.nn-virtual-file-item');
-                    if (virtualItem instanceof HTMLElement) {
+                    if (virtualItem?.instanceOf(HTMLElement)) {
                         // Remove separator hiding from this item
                         virtualItem.classList.remove('nn-hide-separator-context-menu');
 
                         // Remove separator hiding from previous item
                         const prevVirtualItem = virtualItem.previousElementSibling;
-                        if (prevVirtualItem instanceof HTMLElement && prevVirtualItem.classList.contains('nn-virtual-file-item')) {
+                        if (prevVirtualItem?.instanceOf(HTMLElement) && prevVirtualItem.classList.contains('nn-virtual-file-item')) {
                             prevVirtualItem.classList.remove('nn-hide-separator-context-menu');
                         }
                     }
@@ -341,13 +346,15 @@ export function useContextMenu(elementRef: React.RefObject<HTMLElement | null>, 
             selectionDispatch,
             expansionDispatch,
             uiDispatch,
+            searchActive,
             isMobile,
             tagTreeService,
             propertyTreeService,
             commandQueue,
             shortcuts,
             includeDescendantNotes,
-            showHiddenItems
+            showHiddenItems,
+            getFileDisplayName
         ]
     );
 

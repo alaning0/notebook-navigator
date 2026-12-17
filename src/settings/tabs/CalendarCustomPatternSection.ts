@@ -16,11 +16,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { ExtraButtonComponent, Setting } from 'obsidian';
-import type { SettingDefinitionRender } from 'obsidian';
+import type { ExtraButtonComponent, Setting, SettingDefinitionRender } from 'obsidian';
 import { MOMENT_FORMAT_DOCS_URL } from '../../constants/urls';
 import { strings } from '../../i18n';
-import { CalendarTemplateModal } from '../../modals/CalendarTemplateModal';
+import { renderTemplateEngineStatus } from '../templateEngineStatus';
+import { TemplateFileModal } from '../../modals/TemplateFileModal';
 import { runAsyncAction } from '../../utils/async';
 import {
     createCalendarCustomDateFormatter,
@@ -29,9 +29,10 @@ import {
     DEFAULT_CALENDAR_CUSTOM_QUARTER_PATTERN,
     DEFAULT_CALENDAR_CUSTOM_WEEK_PATTERN,
     DEFAULT_CALENDAR_CUSTOM_YEAR_PATTERN,
-    doesCalendarCustomWeekPatternMixWeekTokenTypes,
-    doesCalendarCustomWeekPatternUseDifferentWeekRules,
+    doesCalendarCustomPatternUseWeekYearWithoutWeekNumber,
+    doesCalendarCustomWeekPatternBuildDailyNotePaths,
     ensureMarkdownFileName,
+    getCalendarCustomWeekPatternIssues,
     isCalendarCustomDatePatternValid,
     isCalendarCustomMonthPatternValid,
     isCalendarCustomQuarterPatternValid,
@@ -41,11 +42,11 @@ import {
     normalizeCalendarCustomRootFolder,
     normalizeCalendarVaultFolderPath,
     splitCalendarCustomPattern,
+    type CalendarCustomWeekPatternIssue,
     type CalendarCustomWeekRules
 } from '../../utils/calendarCustomNotePatterns';
 import { resolveCalendarCustomNotePathDate, type CalendarNoteKind } from '../../utils/calendarNotes';
 import { getMomentApi, type MomentApi } from '../../utils/moment';
-import { getTemplaterCreateNoteFromTemplate } from '../../utils/templaterIntegration';
 import { setElementVisible } from '../dependentSettings';
 import { createRenderDefinition } from '../nativeSettingControls';
 import { createInlineExternalLinkText } from './externalLink';
@@ -64,16 +65,9 @@ interface CalendarCustomPatternRenderersOptions {
     requestVisibilityRefresh: () => void;
 }
 
-interface CalendarCustomPatternSectionOptions extends CalendarCustomPatternRenderersOptions {
-    containerEl: HTMLElement;
-}
-
-export interface CalendarCustomPatternSectionController {
+export interface CalendarCustomPatternRenderers {
     refresh: () => void;
     hideMessages: () => void;
-}
-
-export interface CalendarCustomPatternRenderers extends CalendarCustomPatternSectionController {
     renderRootFolderSetting(setting: Setting): void | (() => void);
     renderDailyPatternSetting(setting: Setting): void | (() => void);
     renderWeeklyPatternSetting(setting: Setting): void | (() => void);
@@ -131,6 +125,44 @@ function setElementVisibleIfPresent(element: HTMLElement | null, visible: boolea
 function setElementTextIfPresent(element: HTMLElement | null, text: string): void {
     if (element) {
         element.setText(text);
+    }
+}
+
+/** Shows each message on its own line, and hides the element when there are no messages. */
+function setWarningMessagesIfPresent(element: HTMLElement | null, messages: string[]): void {
+    if (!element) {
+        return;
+    }
+
+    element.empty();
+    messages.forEach(message => element.createDiv({ cls: 'nn-setting-warning-message', text: message }));
+    setElementVisible(element, messages.length > 0);
+}
+
+/**
+ * Returns the message shown under a daily, monthly, quarterly or yearly pattern: the parse error when the pattern is
+ * invalid, the week year warning when a valid pattern takes its year from `gggg` or `GGGG`, and '' otherwise.
+ */
+function getPatternMessage(pattern: string, isInvalid: boolean, parsingError: string): string {
+    if (isInvalid) {
+        return parsingError;
+    }
+    return doesCalendarCustomPatternUseWeekYearWithoutWeekNumber(pattern)
+        ? strings.settings.items.calendarPeriodicNotePatterns.weekYearWarning
+        : '';
+}
+
+function getWeekPatternIssueMessage(issue: CalendarCustomWeekPatternIssue): string {
+    const weeklyStrings = strings.settings.items.calendarWeeklyNotePattern;
+    switch (issue) {
+        case 'iso-weeks':
+            return weeklyStrings.isoWeeksWarning;
+        case 'calendar-year':
+            return weeklyStrings.calendarYearWarning;
+        case 'mixed-week-tokens':
+            return weeklyStrings.mixedWeekTokensWarning;
+        case 'different-week-rules':
+            return weeklyStrings.weekPathMismatchWarning;
     }
 }
 
@@ -292,7 +324,7 @@ export function createCalendarCustomPatternRenderers(options: CalendarCustomPatt
                 }
 
                 const templateFolder = plugin.settings.calendarTemplateFolder;
-                new CalendarTemplateModal(context.app, templateFolder, async file => {
+                new TemplateFileModal(context.app, templateFolder, async file => {
                     params.setTemplatePath(file.path);
                     requestVisibilityRefresh();
                     await plugin.saveSettingsAndUpdate();
@@ -473,25 +505,9 @@ export function createCalendarCustomPatternRenderers(options: CalendarCustomPatt
             link: { text: strings.settings.items.calendarPeriodicNotePatterns.momentLinkText, href: MOMENT_FORMAT_DOCS_URL },
             suffix: strings.settings.items.calendarPeriodicNotePatterns.momentDescSuffix
         });
-        const templaterSupportText = getTemplaterCreateNoteFromTemplate(context.app)
-            ? strings.settings.items.templaterSupport.installed
-            : strings.settings.items.templaterSupport.missing;
-        // Built-in formats such as {{date}} are only applied when daily notes come from the Daily Notes core plugin,
-        // so this section leaves them literally. The setting name and option label are substituted from the dropdown
-        // strings so the notice keeps matching the control it refers to in every locale.
-        const tokenNoticeText = strings.settings.items.calendarPeriodicNotePatterns.templateTokenNotice
-            .replace('{source}', strings.settings.items.dailyNoteSource.name)
-            .replace('{option}', strings.settings.items.dailyNoteSource.options.dailyNotes);
-        description.append(
-            createEl('br'),
-            createEl('br'),
-            createEl('strong', { text: templaterSupportText }),
-            createEl('br'),
-            createEl('br'),
-            createEl('strong', { text: strings.settings.items.calendarPeriodicNotePatterns.templateTokenNoticeLabel }),
-            ` ${tokenNoticeText}`
-        );
+        description.append(createEl('br'), createEl('br'), strings.settings.items.templateEngine.usage);
         setting.descEl.append(description);
+        renderTemplateEngineStatus(setting, context, 'calendar-template-engine-status');
     };
 
     const renderCalendarTemplateIndicators = (): void => {
@@ -592,51 +608,40 @@ export function createCalendarCustomPatternRenderers(options: CalendarCustomPatt
         }
     };
 
-    const renderCalendarWeekCompatibilityWarnings = (): void => {
-        const calendarLocaleWarningEl = getCalendarLocaleWarningEl();
-        setElementTextIfPresent(calendarLocaleWarningEl, '');
-        setElementTextIfPresent(calendarCustomWeekPatternWarningEl, '');
-        setElementVisibleIfPresent(calendarLocaleWarningEl, false);
-        setElementVisibleIfPresent(calendarCustomWeekPatternWarningEl, false);
-
+    const getCalendarWeekPatternWarnings = (): string[] => {
         if (plugin.settings.calendarIntegrationMode !== 'notebook-navigator' || !isPatternTarget(calendarCustomWeekPattern)) {
-            return;
+            return [];
         }
 
         const momentApi = getMomentApi();
         if (!momentApi) {
-            return;
+            return [];
         }
 
         const weekPatternRaw = getInputValue(calendarCustomWeekPattern.inputEl, plugin.settings.calendarCustomWeekPattern);
         if (weekPatternRaw.trim() === '') {
-            return;
+            return [];
         }
 
         const weekCustomPattern = buildCustomPattern(weekPatternRaw, '');
         if (!isCalendarCustomWeekPatternValid(weekCustomPattern, momentApi)) {
-            return;
+            return [];
         }
 
         const { calendarRulesLocale, periodicNotesLocale } = resolveSelectedCalendarLocales(momentApi);
-        const showWarning = doesCalendarCustomWeekPatternUseDifferentWeekRules(
+        return getCalendarCustomWeekPatternIssues(
             weekCustomPattern,
             getLocaleWeekRules(momentApi, calendarRulesLocale),
             getLocaleWeekRules(momentApi, periodicNotesLocale)
-        );
-        if (!showWarning) {
-            return;
-        }
+        ).map(getWeekPatternIssueMessage);
+    };
 
-        setElementTextIfPresent(calendarLocaleWarningEl, strings.settings.items.calendarLocale.weekPathMismatchWarning);
-        setElementTextIfPresent(
-            calendarCustomWeekPatternWarningEl,
-            doesCalendarCustomWeekPatternMixWeekTokenTypes(weekCustomPattern)
-                ? strings.settings.items.calendarWeeklyNotePattern.mixedWeekTokensWarning
-                : strings.settings.items.calendarWeeklyNotePattern.weekPathMismatchWarning
-        );
-        setElementVisibleIfPresent(calendarLocaleWarningEl, true);
-        setElementVisibleIfPresent(calendarCustomWeekPatternWarningEl, true);
+    // The Locale setting and the Weekly notes setting are in different groups of the page, so both show the same
+    // warnings: a change to either setting updates the warnings next to it without scrolling to the other.
+    const renderCalendarWeekCompatibilityWarnings = (): void => {
+        const warnings = getCalendarWeekPatternWarnings();
+        setWarningMessagesIfPresent(getCalendarLocaleWarningEl(), warnings);
+        setWarningMessagesIfPresent(calendarCustomWeekPatternWarningEl, warnings);
     };
 
     const hideMessages = (): void => {
@@ -661,57 +666,64 @@ export function createCalendarCustomPatternRenderers(options: CalendarCustomPatt
         if (isPatternTarget(calendarCustomFilePattern)) {
             const dailyPatternRaw = getInputValue(calendarCustomFilePattern.inputEl, plugin.settings.calendarCustomFilePattern);
             const dailyCustomPattern = buildCustomPattern(dailyPatternRaw, DEFAULT_CALENDAR_CUSTOM_FILE_PATTERN);
-            const showDailyError = !isCalendarCustomDatePatternValid(dailyCustomPattern, momentApi);
-            setElementTextIfPresent(
-                calendarCustomFilePatternErrorEl,
-                showDailyError ? strings.settings.items.calendarDailyNotePattern.parsingError : ''
+            const dailyMessage = getPatternMessage(
+                dailyCustomPattern,
+                !isCalendarCustomDatePatternValid(dailyCustomPattern, momentApi),
+                strings.settings.items.calendarDailyNotePattern.parsingError
             );
-            setElementVisibleIfPresent(calendarCustomFilePatternErrorEl, showDailyError);
+            setElementTextIfPresent(calendarCustomFilePatternErrorEl, dailyMessage);
+            setElementVisibleIfPresent(calendarCustomFilePatternErrorEl, dailyMessage !== '');
         }
 
         if (isPatternTarget(calendarCustomWeekPattern)) {
             const weekPatternRaw = getInputValue(calendarCustomWeekPattern.inputEl, plugin.settings.calendarCustomWeekPattern);
             const weekCustomPattern = buildCustomPattern(weekPatternRaw, '');
-            const showWeekError = weekPatternRaw.trim() !== '' && !isCalendarCustomWeekPatternValid(weekCustomPattern, momentApi);
-            setElementTextIfPresent(
-                calendarCustomWeekPatternErrorEl,
-                showWeekError ? strings.settings.items.calendarWeeklyNotePattern.parsingError : ''
-            );
-            setElementVisibleIfPresent(calendarCustomWeekPatternErrorEl, showWeekError);
+            const dailyPatternRaw = getInputValue(calendarCustomFilePattern?.inputEl ?? null, plugin.settings.calendarCustomFilePattern);
+            const dailyCustomPattern = buildCustomPattern(dailyPatternRaw, DEFAULT_CALENDAR_CUSTOM_FILE_PATTERN);
+            let weekMessage = '';
+            if (weekPatternRaw.trim() !== '' && !isCalendarCustomWeekPatternValid(weekCustomPattern, momentApi)) {
+                weekMessage = strings.settings.items.calendarWeeklyNotePattern.parsingError;
+            } else if (doesCalendarCustomWeekPatternBuildDailyNotePaths(weekCustomPattern, dailyCustomPattern, momentApi)) {
+                weekMessage = strings.settings.items.calendarWeeklyNotePattern.dailyNotePathError;
+            }
+            setElementTextIfPresent(calendarCustomWeekPatternErrorEl, weekMessage);
+            setElementVisibleIfPresent(calendarCustomWeekPatternErrorEl, weekMessage !== '');
         }
 
         if (isPatternTarget(calendarCustomMonthPattern)) {
             const monthPatternRaw = getInputValue(calendarCustomMonthPattern.inputEl, plugin.settings.calendarCustomMonthPattern);
             const monthCustomPattern = buildCustomPattern(monthPatternRaw, '');
-            const showMonthError = monthPatternRaw.trim() !== '' && !isCalendarCustomMonthPatternValid(monthCustomPattern, momentApi);
-            setElementTextIfPresent(
-                calendarCustomMonthPatternErrorEl,
-                showMonthError ? strings.settings.items.calendarMonthlyNotePattern.parsingError : ''
+            const monthMessage = getPatternMessage(
+                monthCustomPattern,
+                monthPatternRaw.trim() !== '' && !isCalendarCustomMonthPatternValid(monthCustomPattern, momentApi),
+                strings.settings.items.calendarMonthlyNotePattern.parsingError
             );
-            setElementVisibleIfPresent(calendarCustomMonthPatternErrorEl, showMonthError);
+            setElementTextIfPresent(calendarCustomMonthPatternErrorEl, monthMessage);
+            setElementVisibleIfPresent(calendarCustomMonthPatternErrorEl, monthMessage !== '');
         }
 
         if (isPatternTarget(calendarCustomQuarterPattern)) {
             const quarterPatternRaw = getInputValue(calendarCustomQuarterPattern.inputEl, plugin.settings.calendarCustomQuarterPattern);
             const quarterCustomPattern = buildCustomPattern(quarterPatternRaw, '');
-            const showQuarterError =
-                quarterPatternRaw.trim() !== '' && !isCalendarCustomQuarterPatternValid(quarterCustomPattern, momentApi);
-            setElementTextIfPresent(
-                calendarCustomQuarterPatternErrorEl,
-                showQuarterError ? strings.settings.items.calendarQuarterlyNotePattern.parsingError : ''
+            const quarterMessage = getPatternMessage(
+                quarterCustomPattern,
+                quarterPatternRaw.trim() !== '' && !isCalendarCustomQuarterPatternValid(quarterCustomPattern, momentApi),
+                strings.settings.items.calendarQuarterlyNotePattern.parsingError
             );
-            setElementVisibleIfPresent(calendarCustomQuarterPatternErrorEl, showQuarterError);
+            setElementTextIfPresent(calendarCustomQuarterPatternErrorEl, quarterMessage);
+            setElementVisibleIfPresent(calendarCustomQuarterPatternErrorEl, quarterMessage !== '');
         }
 
         if (isPatternTarget(calendarCustomYearPattern)) {
             const yearPatternRaw = getInputValue(calendarCustomYearPattern.inputEl, plugin.settings.calendarCustomYearPattern);
             const yearCustomPattern = buildCustomPattern(yearPatternRaw, '');
-            const showYearError = yearPatternRaw.trim() !== '' && !isCalendarCustomYearPatternValid(yearCustomPattern, momentApi);
-            setElementTextIfPresent(
-                calendarCustomYearPatternErrorEl,
-                showYearError ? strings.settings.items.calendarYearlyNotePattern.parsingError : ''
+            const yearMessage = getPatternMessage(
+                yearCustomPattern,
+                yearPatternRaw.trim() !== '' && !isCalendarCustomYearPatternValid(yearCustomPattern, momentApi),
+                strings.settings.items.calendarYearlyNotePattern.parsingError
             );
-            setElementVisibleIfPresent(calendarCustomYearPatternErrorEl, showYearError);
+            setElementTextIfPresent(calendarCustomYearPatternErrorEl, yearMessage);
+            setElementVisibleIfPresent(calendarCustomYearPatternErrorEl, yearMessage !== '');
         }
 
         renderCalendarWeekCompatibilityWarnings();
@@ -730,19 +742,4 @@ export function createCalendarCustomPatternRenderers(options: CalendarCustomPatt
         refresh,
         hideMessages
     };
-}
-
-export function renderCalendarCustomPatternSection(options: CalendarCustomPatternSectionOptions): CalendarCustomPatternSectionController {
-    const renderers = createCalendarCustomPatternRenderers(options);
-    const { containerEl } = options;
-
-    renderers.renderRootFolderSetting(new Setting(containerEl));
-    renderers.renderDailyPatternSetting(new Setting(containerEl));
-    renderers.renderWeeklyPatternSetting(new Setting(containerEl));
-    renderers.renderMonthlyPatternSetting(new Setting(containerEl));
-    renderers.renderQuarterlyPatternSetting(new Setting(containerEl));
-    renderers.renderYearlyPatternSetting(new Setting(containerEl));
-    renderers.renderPatternInfoSetting(new Setting(containerEl));
-
-    return renderers;
 }

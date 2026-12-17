@@ -301,40 +301,51 @@ export const ListPaneGroupHeader = React.memo(function ListPaneGroupHeader({
         isClickableFolderGroupHeader ? 'nn-list-group-header-text--folder-note' : ''
     } ${header.applyFolderColorToLabel ? 'nn-list-group-header-text--custom-color' : ''}`;
     const folderPathClassName = `${textClassName} nn-list-group-header-path`;
+    const renderFolderPathSegment = (segment: FolderGroupHeaderSegment) => {
+        const segmentTarget = segment.target;
+        const segmentClassName = `nn-list-group-header-folder-segment ${segmentTarget ? 'nn-list-group-header-text--folder-note' : ''}`;
+        return (
+            <span
+                className={segmentClassName}
+                onClick={
+                    segmentTarget
+                        ? event => {
+                              // Folder-note navigation must not bubble to the row-level collapse toggle
+                              event.stopPropagation();
+                              onFolderGroupHeaderClick(event, segmentTarget);
+                          }
+                        : undefined
+                }
+                onMouseDown={segmentTarget ? event => onFolderGroupHeaderMouseDown(event, segmentTarget) : undefined}
+            >
+                {segment.label}
+            </span>
+        );
+    };
     const renderFolderGroupHeaderText = () => {
         if (hasFolderPathSegments) {
+            const segments = header.folderGroupHeaderSegments;
+            const parentSegments = segments.slice(0, -1);
+            const closestSegment = segments[segments.length - 1];
             return (
                 <span className={folderPathClassName} style={folderLabelStyle}>
-                    {header.folderGroupHeaderSegments.map((segment, index) => {
-                        const segmentTarget = segment.target;
-                        const segmentClassName = `nn-list-group-header-folder-segment ${
-                            segmentTarget ? 'nn-list-group-header-text--folder-note' : ''
-                        }`;
-                        return (
-                            <React.Fragment key={segment.path}>
-                                {index > 0 ? (
-                                    <span className="nn-list-group-header-path-separator" aria-hidden="true">
-                                        /
-                                    </span>
-                                ) : null}
-                                <span
-                                    className={segmentClassName}
-                                    onClick={
-                                        segmentTarget
-                                            ? event => {
-                                                  // Folder-note navigation must not bubble to the row-level collapse toggle
-                                                  event.stopPropagation();
-                                                  onFolderGroupHeaderClick(event, segmentTarget);
-                                              }
-                                            : undefined
-                                    }
-                                    onMouseDown={segmentTarget ? event => onFolderGroupHeaderMouseDown(event, segmentTarget) : undefined}
-                                >
-                                    {segment.label}
-                                </span>
-                            </React.Fragment>
-                        );
-                    })}
+                    {/* The parent folders share one shrinking span, separators included, so a narrow header cuts
+                        them from the start and the closest folder keeps its width (list-group-headers.css). */}
+                    {parentSegments.length > 0 ? (
+                        <span className="nn-list-group-header-path-parents">
+                            <span className="nn-list-group-header-path-parents-content">
+                                {parentSegments.map(segment => (
+                                    <React.Fragment key={segment.path}>
+                                        {renderFolderPathSegment(segment)}
+                                        <span className="nn-list-group-header-path-separator" aria-hidden="true">
+                                            /
+                                        </span>
+                                    </React.Fragment>
+                                ))}
+                            </span>
+                        </span>
+                    ) : null}
+                    {renderFolderPathSegment(closestSegment)}
                 </span>
             );
         }
@@ -596,7 +607,7 @@ function getHoveredFilePathFromTarget(target: EventTarget | null): string | null
     }
 
     const fileElement = target.closest('.nn-file');
-    return fileElement instanceof HTMLElement ? (fileElement.dataset.path ?? null) : null;
+    return fileElement?.instanceOf(HTMLElement) ? (fileElement.dataset.path ?? null) : null;
 }
 
 export function getHoveredFilePathAtPointer(
@@ -613,7 +624,7 @@ export function getHoveredFilePathAtPointer(
     }
 
     const target = ownerDocument.elementFromPoint(pointerClientPosition.clientX, pointerClientPosition.clientY);
-    if (!(target instanceof Element) || !scrollContainer.contains(target)) {
+    if (!target?.instanceOf(Element) || !scrollContainer.contains(target)) {
         return null;
     }
 
@@ -709,7 +720,8 @@ export function ListPaneVirtualContent({
                 settings.enableFolderNotes && settings.enableFolderNoteLinks
                     ? getFolderNote(folder, {
                           enableFolderNotes: settings.enableFolderNotes,
-                          folderNoteNamePattern: settings.folderNoteNamePattern
+                          folderNoteNamePattern: settings.folderNoteNamePattern,
+                          folderNoteType: settings.folderNoteType
                       })
                     : null;
 
@@ -728,7 +740,14 @@ export function ListPaneVirtualContent({
         });
 
         return targets;
-    }, [app.vault, listItems, settings.enableFolderNoteLinks, settings.enableFolderNotes, settings.folderNoteNamePattern]);
+    }, [
+        app.vault,
+        listItems,
+        settings.enableFolderNoteLinks,
+        settings.enableFolderNotes,
+        settings.folderNoteNamePattern,
+        settings.folderNoteType
+    ]);
 
     const { headerModels, headerModelByIndex } = useMemo<HeaderRenderModels>(() => {
         const models: HeaderRenderModel[] = [];
@@ -893,8 +912,10 @@ export function ListPaneVirtualContent({
                 return;
             }
 
+            // Prevents the default without stopping propagation: Obsidian's Linux window listener only blocks the
+            // primary-selection paste on mouseup after it sees a default-prevented mousedown, so stopping propagation
+            // here would paste the selection into the opened note.
             event.preventDefault();
-            event.stopPropagation();
             onNavigateToFolder(target.folder.path, { source: 'manual', suppressAutoSelect: true });
             revealFolderNoteInNavigator(selectionDispatch, folderNote);
 

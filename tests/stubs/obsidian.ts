@@ -127,6 +127,7 @@ export class TFile {
 
 export class TFolder {
     path = '';
+    children: Array<TFile | TFolder> = [];
 
     constructor(path = '') {
         this.path = path;
@@ -178,6 +179,32 @@ export class Modal {
 
     onClose(): void {}
 }
+
+/** Minimal suggest modal so modules that define fuzzy pickers can be imported in tests. */
+export class FuzzySuggestModal<T> {
+    inputEl = new StubElement();
+    scope = new Scope();
+
+    constructor(public app: App) {}
+
+    setPlaceholder(): void {}
+
+    setInstructions(): void {}
+
+    open(): void {}
+
+    close(): void {}
+
+    getSuggestions(): Array<{ item: T; match: { score: number; matches: number[][] } }> {
+        return [];
+    }
+}
+
+export function prepareSimpleSearch(): () => null {
+    return () => null;
+}
+
+export function renderMatches(): void {}
 
 export class Plugin {
     app: App;
@@ -240,6 +267,13 @@ export class SettingGroup {
 export class ButtonComponent {}
 export class SliderComponent {}
 export class WorkspaceLeaf {}
+export class FileSystemAdapter {}
+/** Minimal markdown view so cursor placement can locate editors in tests. */
+export class MarkdownView {
+    file: TFile | null = null;
+    editor: unknown = null;
+}
+
 export class FileView {
     file: TFile | null = null;
 }
@@ -355,6 +389,24 @@ function parseInlineArray(value: string): string[] | null {
         .map(entry => stripSurroundingQuotes(entry))
         .map(entry => entry.trim())
         .filter(Boolean);
+}
+
+/**
+ * Minimal `getFrontMatterInfo` implementation for Vitest: the YAML between a first line of `---` and the next one.
+ */
+export function getFrontMatterInfo(content: string): {
+    exists: boolean;
+    frontmatter: string;
+    from: number;
+    to: number;
+    contentStart: number;
+} {
+    const match = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/u.exec(content);
+    if (!match) {
+        return { exists: false, frontmatter: '', from: 0, to: 0, contentStart: 0 };
+    }
+    const from = match[0].indexOf('\n') + 1;
+    return { exists: true, frontmatter: match[1], from, to: from + match[1].length, contentStart: match[0].length };
 }
 
 /**

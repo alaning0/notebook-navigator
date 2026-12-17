@@ -170,7 +170,7 @@ spacers).
 - **Safe viewport adjustment**: `scrollToIndexSafely` runs `scrollToIndex`, then `ensureIndexNotCovered` applies a
   bottom-overlap correction when `scrollPaddingEnd` is non-zero. Top alignment is handled by `scrollMargin`.
 - **Selection handling**: The hook watches folder/tag/property selection, pane focus, and visibility. It suppresses auto-scroll
-  when a shortcut is active or when `skipAutoScroll` is enabled for shortcut reveals.
+  when a shortcut is active or when the selection comes from a shortcut.
 - **Hidden item toggles**: When `showHiddenItems` changes while a tag or property is selected, the selection is queued
   with intent `visibilityToggle` and `minIndexVersion = current + 1`.
 - **Tag/property selection**: Tag and property rows can load after folders, so selection scrolling for these types is handled in a dedicated effect.
@@ -235,7 +235,9 @@ spacers).
 ### Folder Navigation
 
 1. Selection context raises `isFolderNavigation` when the user picks a folder, tag, or property.
-2. `useListPaneScroll` queues a file or top scroll with reason `folder-navigation` and clears the flag.
+2. `useListPaneScroll` queues a file or top scroll with reason `folder-navigation` and clears the flag. With Auto-select
+   first note, `ListPane` passes the first visible file to `useListPaneScroll` before `useListPaneSelectionCoordinator`
+   selects it. Reselecting the same folder also scrolls to that file.
 3. `getListAlign` centers the selection on mobile and uses `auto` on desktop.
 4. The navigation pane independently scrolls to the selected folder/tag/property row when the pane becomes focused or visible.
 

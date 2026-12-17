@@ -21,6 +21,11 @@
  * Organized by feature/component for easy maintenance
  */
 export const STRINGS_FR = {
+    language: {
+        downloading: 'Téléchargement des langues…',
+        continueInEnglish: 'Continuer en anglais',
+        downloadFailed: 'Le téléchargement des langues a échoué. Notebook Navigator utilise l’anglais.'
+    },
     // Common UI elements
     common: {
         cancel: 'Annuler', // Button text for canceling dialogs and operations (English: Cancel)
@@ -30,7 +35,6 @@ export const STRINGS_FR = {
         restoreDefault: 'Restaurer la valeur par défaut', // Button text for restoring values to defaults (English: Restore default)
         submit: 'Soumettre', // Button text for submitting forms and dialogs (English: Submit)
         save: 'Enregistrer', // Button text for saving settings and dialogs (English: Save)
-        configure: 'Configurer', // Generic button label used when opening a configuration dialog (English: Configure)
         lightMode: 'Mode clair', // Label for light theme mode (English: Light mode)
         darkMode: 'Mode sombre', // Label for dark theme mode (English: Dark mode)
         noSelection: 'Aucune sélection', // Placeholder text when no folder or tag is selected (English: No selection)
@@ -59,6 +63,14 @@ export const STRINGS_FR = {
             "Glissez pour réorganiser. L'ordre est enregistré sous forme de valeurs numériques dans la propriété « {property} ».",
         manualSortNonMarkdownHint: 'Les fichiers non Markdown sont affichés en bas et ne peuvent pas être réorganisés.',
         unsortedSection: 'Non trié',
+        // MarkdownPoint presentation rows: the cover slide count and the presentation.mdpoint detail labels
+        presentation: {
+            slideCount: '{count} diapositives',
+            slideCountOne: '1 diapositive',
+            theme: 'Thème',
+            slides: 'Diapositives',
+            size: 'Taille'
+        },
         propertyGroupNoValue: 'Aucun',
         manualSortDone: 'Terminé',
         manualSortMultipleWriteFailure: '{count} fichiers ont échoué ; premier : {path} : {message}'
@@ -80,12 +92,14 @@ export const STRINGS_FR = {
         reorderRootFoldersTitle: 'Réorganiser la navigation',
         reorderRootFoldersHint: 'Utilisez les flèches ou glissez pour réorganiser',
         vaultRootLabel: 'Coffre',
-        resetRootToAlpha: "Réinitialiser l'ordre alphabétique",
-        resetRootToFrequency: 'Réinitialiser selon la fréquence',
+        resetAllFolders: 'Réinitialiser tous les dossiers',
+        resetAllTags: 'Réinitialiser tous les mots-clés',
+        resetAllProperties: 'Réinitialiser toutes les propriétés',
         pinShortcuts: 'Épingler les raccourcis',
         pinShortcutsAndRecentFiles: 'Épingler les raccourcis et fichiers récents',
         unpinShortcuts: 'Détacher les raccourcis',
         unpinShortcutsAndRecentFiles: 'Détacher les raccourcis et fichiers récents',
+        resizePinnedShortcuts: 'Redimensionner les raccourcis épinglés',
         profileMenuAria: 'Changer le profil du coffre'
     },
 
@@ -116,8 +130,19 @@ export const STRINGS_FR = {
     },
 
     dailyNotes: {
-        templateReadFailed: 'Échec de la lecture du modèle de note quotidienne.',
         createFailed: 'Impossible de créer la note quotidienne.'
+    },
+
+    templates: {
+        invalidTokens: 'Le modèle "{name}" contient des jetons non valides : {tokens}',
+        invalidFileNameTokens: 'Le format de nom de fichier de "{name}" contient des jetons non valides : {tokens}',
+        readFailed: 'Impossible de lire le modèle "{name}". La note a été créée sans lui.',
+        folderNotSet:
+            'Définissez le dossier des modèles dans Opérations sur les fichiers et modèles > Modèles avant de créer des notes depuis un modèle.',
+        templateNotFound: 'Le modèle "{name}" est introuvable.',
+        folderNotFound: 'Le dossier "{name}" est introuvable.',
+        templaterMissing:
+            "Le plugin Templater n'est pas installé. Modifiez le moteur de modèles dans Opérations sur les fichiers et modèles > Modèles."
     },
 
     shortcuts: {
@@ -136,7 +161,15 @@ export const STRINGS_FR = {
         remove: 'Retirer des raccourcis',
         removeAll: 'Supprimer tous les raccourcis',
         removeAllConfirm: 'Supprimer tous les raccourcis ?',
-        folderNotesPinned: '{count} notes de dossier épinglées'
+        folderNotesPinned: '{count} notes de dossier épinglées',
+        addPeriodicNote: 'Ajouter une note périodique',
+        periodicNotes: {
+            day: 'Note quotidienne',
+            week: 'Note hebdomadaire',
+            month: 'Note mensuelle',
+            quarter: 'Note trimestrielle',
+            year: 'Note annuelle'
+        }
     },
 
     // Pane header
@@ -234,10 +267,12 @@ export const STRINGS_FR = {
                     items: [
                         '`.key` Inclure les notes dont la clé de propriété commence par `key`.',
                         '`.key=value` Inclure les notes dont la valeur de propriété contient `value`.',
+                        '`.key=null` Inclure les notes où la propriété `key` existe sans valeur. `.key="null"` recherche le texte `null`.',
                         '`."Reading Status"` Inclure les notes avec une clé de propriété contenant des espaces.',
                         '`."Reading Status"="In Progress"` Les clés et valeurs contenant des espaces doivent être entre guillemets doubles.',
                         '`-.key` Exclure les notes dont la clé de propriété commence par `key`.',
                         '`-.key=value` Exclure les notes dont la valeur de propriété contient `value`.',
+                        '`-.key=null` Exclure les notes où la propriété `key` existe sans valeur.',
                         'Cmd/Ctrl+Clic sur une propriété pour ajouter avec AND. Cmd/Ctrl+Shift+Clic pour ajouter avec OR.'
                     ]
                 },
@@ -368,6 +403,9 @@ export const STRINGS_FR = {
             duplicateFolder: 'Dupliquer le dossier',
             searchInFolder: 'Rechercher dans le dossier',
             createFolderNote: 'Créer une note de dossier',
+            setFolderTemplate: 'Définir le modèle de dossier...',
+            changeFolderTemplate: 'Changer le modèle de dossier...',
+            removeFolderTemplate: 'Retirer le modèle de dossier',
             detachFolderNote: 'Détacher la note de dossier',
             deleteFolderNote: 'Supprimer la note de dossier',
             changeIcon: "Changer l'icône",
@@ -402,6 +440,7 @@ export const STRINGS_FR = {
         },
         copy: {
             title: 'Copier',
+            name: 'nom',
             noteLink: 'lien vers la note',
             fileLink: 'lien vers le fichier',
             noteLinkAsFootnote: 'lien vers la note en note de bas de page',
@@ -519,8 +558,59 @@ export const STRINGS_FR = {
             moveSourcesToTrash: 'Déplacer les notes sources vers la corbeille après la fusion',
             mergeButton: 'Fusionner'
         },
-        navRainbowSection: {
-            title: (section: string) => `Couleurs arc-en-ciel : ${section}`
+        navRainbowThemes: {
+            title: 'Thèmes arc-en-ciel',
+            builtInHeading: 'Thèmes intégrés',
+            customHeading: 'Thèmes personnalisés',
+            noCustomThemes: 'Dupliquez un thème intégré ou créez un nouveau thème.',
+            newTheme: 'Nouveau thème',
+            defaultName: 'Thème personnalisé',
+            copyName: (name: string) => `${name} (copie)`,
+            duplicate: 'Dupliquer',
+            edit: 'Modifier',
+            deleteTitle: 'Supprimer le thème arc-en-ciel',
+            deleteMessage: (name: string) => `Supprimer « ${name} » ? Les sections qui l'utilisent passent à « Aucun ».`,
+            builtInNames: {
+                rainbow: 'Arc-en-ciel',
+                'color-cycle': 'Cycle de couleurs',
+                pastel: 'Pastel',
+                fire: 'Feu',
+                ice: 'Glace',
+                ocean: 'Océan',
+                forest: 'Forêt',
+                sunset: 'Coucher de soleil',
+                '70s': 'Années 70',
+                '80s': 'Années 80'
+            }
+        },
+        navRainbowThemeEditor: {
+            newTitle: 'Nouveau thème arc-en-ciel',
+            editTitle: 'Modifier le thème arc-en-ciel',
+            name: 'Nom',
+            transitionStyle: {
+                name: 'Style de transition',
+                desc: 'Interpolation utilisée entre les couleurs.',
+                options: {
+                    hue: 'Teinte',
+                    rgb: 'RGB'
+                }
+            },
+            consistentBrightness: {
+                name: 'Luminosité uniforme entre les teintes',
+                desc: 'Interpole la luminosité entre les couleurs lors des transitions de teinte.'
+            },
+            separateDarkColors: {
+                name: 'Couleurs séparées pour les modes clair et sombre',
+                desc: 'Utiliser des couleurs différentes pour le mode clair et le mode sombre.'
+            },
+            colors: 'Couleurs',
+            addColor: 'Ajouter une couleur',
+            removeColor: 'Supprimer la couleur',
+            reverseColors: 'Inverser les couleurs',
+            colorStop: (index: number) => `Couleur ${index}`,
+            position: 'Position',
+            preview: 'Aperçu',
+            previewItem: (index: number) => `Dossier ${index}`
         },
         iconPicker: {
             searchPlaceholder: 'Rechercher des icônes...',
@@ -722,7 +812,28 @@ export const STRINGS_FR = {
                 dismiss: 'pour annuler'
             }
         },
-        calendarTemplate: {
+        templateCommand: {
+            titleAdd: 'Ajouter une commande',
+            titleEdit: 'Modifier la commande',
+            name: 'Nom de la commande',
+            namePlaceholder: 'Nouvelle note de réunion',
+            template: 'Modèle',
+            templateDesc: "Facultatif. Sans modèle, le modèle de dossier du dossier cible s'applique s'il est défini.",
+            templatePlaceholder: 'Modèles/Réunion.md',
+            fileNameFormat: 'Format du nom de fichier',
+            fileNameFormatDesc:
+                "Les jetons tels que {{date:YYYYMMDD}} et {{prompt:Titre}} sont remplacés à l'exécution de la commande. Chaque invite demande une valeur, et la même étiquette dans le modèle reçoit la même valeur. {{number}} vaut un de plus que le numéro le plus élevé utilisé par les notes du dossier ayant le même motif de nom, et {{number:00}} le complète avec des zéros. Le modèle peut aussi utiliser {{number}}, et {{title}} insère le nom de fichier généré.",
+            fileNameFormatPlaceholder: '{{date:YYYYMMDD}} {{prompt:Titre}}',
+            location: 'Emplacement',
+            folder: 'Dossier',
+            folderPlaceholder: 'Réunions',
+            icon: 'Icône',
+            placement: 'Bouton',
+            placementNone: 'Aucun',
+            placementRibbon: 'Ruban',
+            placementTabBar: "Barre d'onglets"
+        },
+        templateFile: {
             placeholder: 'Rechercher des modèles...',
             instructions: {
                 navigate: 'pour naviguer',
@@ -847,6 +958,7 @@ export const STRINGS_FR = {
             folderNoteConversionSuccess: 'Fichier converti en note de dossier dans « {name} »',
             folderMoved: 'Dossier « {name} » déplacé',
             deepLinkCopied: 'URL Obsidian copiée dans le presse-papiers',
+            nameCopied: 'Nom copié dans le presse-papiers',
             pathCopied: 'Chemin copié dans le presse-papiers',
             relativePathCopied: 'Chemin relatif copié dans le presse-papiers',
             linkCopied: 'Lien copié dans le presse-papiers',
@@ -890,6 +1002,7 @@ export const STRINGS_FR = {
             cannotMoveIntoSelf: 'Impossible de déplacer un dossier dans lui-même ou un sous-dossier.',
             itemAlreadyExists: 'Un élément nommé « {name} » existe déjà à cet emplacement.',
             failedToMove: 'Échec du déplacement : {error}',
+            failedToCopy: 'Échec de la copie de « {name} » : {error}',
             failedToAddTag: "Échec de l'ajout du mot-clé « {tag} »",
             failedToSetProperty: 'Échec de la mise à jour de la propriété : {error}',
             failedToClearTags: 'Échec de la suppression des mots-clés',
@@ -902,7 +1015,9 @@ export const STRINGS_FR = {
             filesAlreadyHaveProperty: '{count} fichiers possèdent déjà cette propriété',
             noTagsToClear: 'Aucun mot-clé à supprimer',
             fileImported: '1 fichier importé',
-            filesImported: '{count} fichiers importés'
+            filesImported: '{count} fichiers importés',
+            fileCopied: '1 fichier copié',
+            filesCopied: '{count} fichiers copiés'
         }
     },
 
@@ -925,6 +1040,9 @@ export const STRINGS_FR = {
         openMonthlyNote: 'Ouvrir la note mensuelle',
         openQuarterlyNote: 'Ouvrir la note trimestrielle',
         openYearlyNote: 'Ouvrir la note annuelle',
+        openNextPeriodicNote: 'Ouvrir la note périodique suivante',
+        openPreviousPeriodicNote: 'Ouvrir la note périodique précédente',
+        openParentPeriodicNote: 'Ouvrir la note périodique parente',
         revealFile: 'Révéler le fichier', // Command palette: Reveals and selects the currently active file in the navigator (English: Reveal file)
         search: 'Rechercher', // Command palette: Toggle search in the file list (English: Search)
         searchVaultRoot: 'Rechercher dans tout le coffre', // Command palette: Selects the vault root folder and focuses search with subfolders included (English: Search whole vault)
@@ -1025,8 +1143,6 @@ export const STRINGS_FR = {
             exportFailed: "Échec de l'exportation du rapport de métadonnées"
         },
         index: {
-            label: 'Général',
-            description: 'Notes de version, support, profil du coffre, types de fichiers et clés de propriétés.',
             groups: {
                 about: 'À propos'
             }
@@ -1044,11 +1160,13 @@ export const STRINGS_FR = {
             },
             appearanceAndBehavior: {
                 label: 'Apparence et comportement',
-                description: 'Comportement, navigation au clavier, boutons de souris, apparence et formatage.',
+                description: 'Comportement, navigation au clavier, boutons de souris, double panneau, apparence et formatage.',
                 groups: {
                     startup: 'Démarrage',
                     keyboardNavigation: 'Navigation au clavier',
+                    multiSelection: 'Sélection multiple',
                     mouseButtons: 'Boutons de souris',
+                    dualPane: 'Double panneau',
                     desktopAppearance: 'Apparence sur ordinateur',
                     mobileAppearance: 'Apparence mobile',
                     appearance: 'Apparence',
@@ -1107,11 +1225,12 @@ export const STRINGS_FR = {
                 }
             },
             fileOperations: {
-                label: 'Opérations sur les fichiers',
+                label: 'Opérations sur les fichiers et modèles',
                 description:
-                    'Modèles, confirmations de suppression, pièces jointes et comportement en cas de conflit de déplacement de fichiers.',
+                    'Modèles, commandes de création de notes, confirmations de suppression, pièces jointes et gestion des conflits lors du déplacement de fichiers.',
                 groups: {
-                    templates: 'Modèles'
+                    templates: 'Modèles',
+                    templateCommands: 'Commandes de création de notes'
                 }
             },
             frontmatterFields: {
@@ -1154,7 +1273,8 @@ export const STRINGS_FR = {
                 description: 'Diagnostics, nettoyage des métadonnées, import/export et réinitialisation.',
                 groups: {
                     maintenance: 'Maintenance',
-                    resetSettings: 'Réinitialiser les paramètres'
+                    resetSettings: 'Réinitialiser les paramètres',
+                    thirdPartyLicenses: 'Licences tierces'
                 }
             }
         },
@@ -1172,6 +1292,10 @@ export const STRINGS_FR = {
                     listPane: 'Afficher dans le panneau de liste',
                     hidden: 'Ne pas afficher'
                 }
+            },
+            colorListPaneTitle: {
+                name: 'Colorer le titre du panneau de liste',
+                desc: 'Applique la couleur du dossier, du mot-clé ou de la propriété sélectionné au titre du panneau de liste.'
             },
             defaultSortOrder: {
                 name: 'Ordre de tri par défaut',
@@ -1295,7 +1419,7 @@ export const STRINGS_FR = {
             },
             defaultGrouping: {
                 name: 'Regroupement par défaut',
-                desc: "Sans regroupement, la liste triée reste à plat. Les **en-têtes** annotent la liste triée sans changer son ordre : Personnalisé affiche les en-têtes définis dans le frontmatter et Date insère des en-têtes de date. Les **groupes** réordonnent la liste : les groupes de dossiers et de propriétés sont ordonnés séparément et les notes de chaque groupe suivent l'ordre de tri.",
+                desc: "Sans regroupement, la liste triée reste à plat. Les **en-têtes** annotent la liste triée sans changer son ordre : Personnalisé affiche les en-têtes définis dans le frontmatter et Date insère des en-têtes de date. Les **groupes** réordonnent la liste : les groupes de dossiers, de types de fichiers et de propriétés sont ordonnés séparément et les notes de chaque groupe suivent l'ordre de tri.",
                 families: {
                     headers: 'En-têtes',
                     groups: 'Groupes'
@@ -1304,7 +1428,8 @@ export const STRINGS_FR = {
                     none: 'Ne pas grouper',
                     custom: 'Personnalisé',
                     date: 'Date',
-                    folder: 'Dossier'
+                    folder: 'Dossier',
+                    'file-type': 'Type de fichier'
                 }
             },
             alwaysShowAllTagAndPropertyPills: {
@@ -1504,6 +1629,10 @@ export const STRINGS_FR = {
                 name: 'Ouvrir les nouvelles notes dans un nouvel onglet',
                 desc: "Lorsque activé, la commande Créer une nouvelle note ouvre les notes dans un nouvel onglet. Lorsque désactivé, les notes remplacent l'onglet actuel."
             },
+            inlineRename: {
+                name: 'Renommage sur place',
+                desc: 'Lorsque désactivé, renommer des fichiers, des dossiers, des mots-clés ou des clés de propriété ouvre une boîte de dialogue.'
+            },
             autoRevealActiveNote: {
                 name: 'Révéler automatiquement la note active',
                 desc: "Révéler automatiquement les notes lorsqu'elles sont ouvertes depuis le sélecteur rapide, les liens ou la recherche."
@@ -1528,10 +1657,6 @@ export const STRINGS_FR = {
             autoSelectFirstNote: {
                 name: 'Sélectionner automatiquement la première note',
                 desc: 'Ouvrir automatiquement la première note lors du changement de dossier, de mot-clé ou de propriété.'
-            },
-            disableShortcutAutoScroll: {
-                name: 'Désactiver le défilement automatique pour les raccourcis',
-                desc: 'Ne pas faire défiler le panneau de navigation lors du clic sur les éléments de raccourcis.'
             },
             expandOnSelection: {
                 name: 'Développer à la sélection',
@@ -1619,8 +1744,6 @@ export const STRINGS_FR = {
             calendarLocale: {
                 name: 'Langue',
                 desc: 'Contrôle le formatage des dates du calendrier, la numérotation des semaines et le premier jour de la semaine.',
-                weekPathMismatchWarning:
-                    'Le calendrier visible et les chemins des notes hebdomadaires utilisent des débuts de semaine ou une numérotation des semaines différents.',
                 options: {
                     systemDefault: 'Par défaut'
                 }
@@ -1721,11 +1844,11 @@ export const STRINGS_FR = {
                 name: 'Emplacement du dossier de modèles',
                 desc: 'Le sélecteur de fichiers de modèles affiche les notes de ce dossier.',
                 placeholder: 'Modèles',
-                usage: 'Utilisé par les notes de calendrier et les notes de dossier. Configurez les modèles dans Calendrier > Intégration du calendrier et Dossiers et notes de dossier > Fichiers de notes de dossier.'
+                usage: 'Les modèles du dossier de modèles sont utilisés par les notes de calendrier, les notes de dossier, les modèles de dossier et Nouvelle note depuis un modèle. Configurez les modèles de calendrier dans Calendrier > Intégration du calendrier et ceux des notes de dossier dans Dossiers et notes de dossier > Fichiers de notes de dossier.'
             },
             calendarDailyNotePattern: {
                 name: 'Notes quotidiennes',
-                desc: "Formater le chemin en utilisant le format de date Moment. Entourez les noms de sous-dossiers de crochets, par ex. [Work]/YYYY. Cliquez sur l'icône de modèle pour définir un modèle. Définir l'emplacement du dossier de modèles dans Opérations sur les fichiers > Modèles.",
+                desc: "Formater le chemin en utilisant le format de date Moment. Entourez les noms de sous-dossiers de crochets, par ex. [Work]/YYYY. Cliquez sur l'icône de modèle pour définir un modèle. Définir l'emplacement du dossier de modèles dans Opérations sur les fichiers et modèles > Modèles.",
                 placeholder: 'YYYY/YYYYMMDD',
                 parsingError: 'Le modèle doit pouvoir être formaté et ré-analysé comme une date complète (année, mois, jour).'
             },
@@ -1733,24 +1856,65 @@ export const STRINGS_FR = {
                 momentDescPrefix: 'Formater le chemin en utilisant le ',
                 momentLinkText: 'format de date Moment',
                 momentDescSuffix:
-                    ". Entourez les noms de sous-dossiers de crochets, par ex. [Work]/YYYY. Cliquez sur l'icône de modèle pour définir un modèle. Définir l'emplacement du dossier de modèles dans Opérations sur les fichiers > Modèles.",
-                templateTokenNoticeLabel: 'Important !',
-                templateTokenNotice:
-                    'La prise en charge des modèles nécessite le plugin Templater. Les formats intégrés comme {{date}} et {{title}} fonctionnent uniquement lorsque {source} est défini sur {option}.',
-                example: 'Syntaxe actuelle : {path}'
+                    ". Entourez les noms de sous-dossiers de crochets, par ex. [Work]/YYYY. Cliquez sur l'icône de modèle pour définir un modèle. Définir l'emplacement du dossier de modèles dans Opérations sur les fichiers et modèles > Modèles.",
+                example: 'Syntaxe actuelle : {path}',
+                weekYearWarning:
+                    '"gggg" et "GGGG" sont des années de semaine, donc les dates proches du Nouvel An peuvent recevoir une mauvaise année. Utilisez "YYYY".'
             },
-            templaterSupport: {
-                installed: '✅ Le plugin Templater est installé avec la prise en charge complète des modèles.',
-                missing: '⚠️ Installez le plugin Templater pour la prise en charge des modèles.'
+            templateEngine: {
+                name: 'Moteur de modèles',
+                desc: 'Moteur qui traite les fichiers de modèle lorsque Notebook Navigator crée des notes. Automatique utilise Templater pour les modèles contenant <% lorsque le plugin Templater est installé. Tous les autres modèles utilisent le moteur intégré.',
+                options: {
+                    automatic: 'Automatique',
+                    builtin: 'Notebook Navigator',
+                    templater: 'Templater'
+                },
+                templaterInstalled: 'Plugin Templater : installé',
+                templaterNotInstalled: 'Plugin Templater : non installé',
+                templaterAutomatic:
+                    'Les modèles contenant des commandes Templater (<%) sont traités par Templater. Tous les autres modèles sont traités par le moteur intégré.',
+                templaterUsage:
+                    'Tous les modèles sont traités par Templater. Les jetons intégrés des fichiers de modèle ne sont pas remplacés.',
+                templaterMissingWarning:
+                    'Impossible de créer des notes à partir de modèles. Dans {location}, réglez {setting} sur {automatic} ou {builtin}, ou installez et activez le plugin Templater.',
+                tokens: 'Jetons intégrés : {{title}}, {{folder}}, {{path}}, {{date}}, {{date:FORMAT}}, {{date+1d}}, {{time}}, {{today}}, {{now}}, {{yesterday}}, {{tomorrow}}, {{monday}} à {{sunday}}, {{cursor}}. Écrivez {{!date}} pour conserver {{date}} en texte.',
+                usage: 'Les jetons de modèle tels que {{title}} et {{date}} sont remplacés à la création de la note. Configurez le moteur de modèles dans Opérations sur les fichiers et modèles > Modèles.'
+            },
+            showFolderTemplateIcons: {
+                name: 'Afficher les icônes de modèle de dossier',
+                desc: 'Signale par une icône dans le volet de navigation les dossiers ayant leur propre modèle.'
+            },
+            templateCommands: {
+                name: 'Commandes',
+                desc: 'Chaque commande crée une note avec un nom de fichier généré, depuis son propre modèle ou le modèle de dossier. Lancez-la depuis la palette de commandes, ou associez-la à un raccourci ou à un bouton.',
+                empty: 'Aucune commande ajoutée.',
+                add: 'Ajouter une commande',
+                edit: 'Modifier',
+                unnamed: 'Commande sans nom',
+                locationCurrent: 'Dossier actuel',
+                locationFolder: 'Dossier spécifique'
+            },
+            folderTemplates: {
+                name: 'Modèles de dossier',
+                desc: 'Les nouvelles notes utilisent le modèle de leur dossier ou du dossier parent le plus proche. Définissez les modèles depuis le menu contextuel du dossier. Les modèles de calendrier, de notes quotidiennes et de notes de dossier sont prioritaires.',
+                empty: 'Aucun modèle de dossier défini.',
+                scopeSubfolders: 'Dossier et sous-dossiers',
+                scopeFolder: 'Ce dossier uniquement'
             },
             calendarWeeklyNotePattern: {
                 name: 'Notes hebdomadaires',
                 parsingError:
-                    'Le modèle doit pouvoir être formaté et ré-analysé comme une semaine complète (année de semaine, numéro de semaine).',
-                weekPathMismatchWarning:
-                    'Les chemins des notes hebdomadaires utilisent la langue des notes périodiques. Utilisez des langues correspondantes, ou utilisez "GGGG" avec "WW" pour des semaines basées sur le lundi.',
+                    'Le modèle doit pouvoir être formaté et ré-analysé comme une semaine complète (année et numéro de semaine, ou "YYYY", mois et jour).',
+                dailyNotePathError:
+                    'Le modèle crée les mêmes chemins que le modèle des notes quotidiennes. Utilisez un autre modèle pour les notes hebdomadaires.',
+                isoWeeksWarning:
+                    'Les notes hebdomadaires utilisent les semaines ISO ("W" ou "G"), donc le calendrier commence les semaines le lundi et affiche les numéros de semaine ISO. Utilisez "gggg" avec "ww" pour des semaines qui suivent la langue.',
+                calendarYearWarning:
+                    'Les notes hebdomadaires prennent l’année de "YYYY", donc une semaine 1 qui commence en décembre reçoit l’année précédente. Utilisez "GGGG" avec "WW", ou "gggg" avec "ww".',
                 mixedWeekTokensWarning:
-                    'Ce modèle mélange des jetons de semaine basés sur le lundi ("W" ou "G") avec des jetons de semaine basés sur la langue ("w" ou "g"). Utilisez un seul ensemble de manière cohérente : "GGGG" avec "WW" pour des semaines basées sur le lundi, ou "gggg" avec "ww" si les notes hebdomadaires doivent suivre la langue sélectionnée.'
+                    'Les notes hebdomadaires mélangent des jetons de semaine ISO ("W" ou "G") et des jetons de semaine de la langue ("w" ou "g"). Utilisez "GGGG" avec "WW" pour des semaines ISO, ou "gggg" avec "ww" pour des semaines qui suivent la langue.',
+                weekPathMismatchWarning:
+                    'La langue du calendrier et la langue des notes périodiques commencent ou numérotent les semaines différemment, donc les chemins des notes hebdomadaires ne correspondent pas aux semaines du calendrier. Utilisez la même langue pour les deux, ou utilisez "GGGG" avec "WW" pour des semaines ISO.'
             },
             calendarMonthlyNotePattern: {
                 name: 'Notes mensuelles',
@@ -1823,7 +1987,10 @@ export const STRINGS_FR = {
                     downloadButtonText: 'Télécharger',
                     copyNotice: 'Paramètres copiés dans le presse-papiers.',
                     downloadNotice: 'Paramètres exportés.',
-                    downloadError: 'Échec du téléchargement des paramètres : {message}'
+                    downloadError: 'Échec du téléchargement des paramètres : {message}',
+                    saveButtonText: 'Enregistrer dans le coffre',
+                    saveNotice: 'Paramètres enregistrés dans {path}.',
+                    saveError: 'Échec de l’enregistrement des paramètres : {message}'
                 }
             },
             resetAllSettings: {
@@ -1844,6 +2011,10 @@ export const STRINGS_FR = {
                     cmdCtrl: 'Cmd/Ctrl clic',
                     optionAlt: 'Option/Alt clic'
                 }
+            },
+            openFilesOnMultiSelect: {
+                name: 'Ouvrir les fichiers lors de la sélection multiple',
+                desc: 'Lorsque désactivé, sélectionner plusieurs fichiers ne les ouvre pas.'
             },
             enterToOpenFiles: {
                 name: 'Appuyer sur Entrée pour ouvrir',
@@ -1882,7 +2053,7 @@ export const STRINGS_FR = {
             },
             vaultProfiles: {
                 name: 'Profil du coffre',
-                desc: "Les profils stockent la visibilité des types de fichiers, les fichiers cachés, les dossiers cachés, les mots-clés cachés, les règles de propriétés pour les notes cachées, les raccourcis et la bannière de navigation. Changez de profil depuis l'en-tête du panneau de navigation.",
+                desc: 'Les profils stockent la visibilité des types de fichiers, les fichiers cachés, les dossiers cachés, les mots-clés cachés, les règles de propriétés pour les notes cachées, les raccourcis et la bannière de navigation. Changez de profil ici ou depuis le sélecteur de profil du coffre dans le panneau de navigation.',
                 defaultName: 'Par défaut',
                 addButton: 'Ajouter un profil',
                 editProfilesButton: 'Modifier les profils',
@@ -1902,9 +2073,9 @@ export const STRINGS_FR = {
                     duplicateName: 'Le nom du profil existe déjà'
                 }
             },
-            vaultTitlePlacement: {
-                name: 'Placement du titre du coffre',
-                desc: 'Choisissez où le titre du coffre est affiché.',
+            vaultProfileSwitcher: {
+                name: 'Sélecteur de profil du coffre',
+                desc: 'Choisissez où le sélecteur de profil du coffre est affiché.',
                 options: {
                     header: "Afficher dans l'en-tête",
                     navigation: 'Afficher dans le panneau de navigation'
@@ -1966,7 +2137,7 @@ export const STRINGS_FR = {
             },
             showFileTags: {
                 name: 'Afficher les mots-clés de fichier',
-                desc: 'Affiche les mots-clés cliquables dans les éléments de fichier.'
+                desc: 'Affiche les mots-clés dans les éléments de fichier.'
             },
             showFullTagPaths: {
                 name: 'Afficher les chemins complets des mots-clés',
@@ -1983,6 +2154,10 @@ export const STRINGS_FR = {
             showFileTagsInCompactMode: {
                 name: 'Afficher les mots-clés de fichier en mode compact',
                 desc: "Afficher les mots-clés lorsque la date, l'aperçu et l'image sont masqués."
+            },
+            selectTagsOnClick: {
+                name: 'Sélectionner les mots-clés au clic',
+                desc: 'Cliquer sur une pastille de mot-clé sélectionne le mot-clé dans le panneau de navigation.'
             },
             showFileProperties: {
                 name: 'Afficher les propriétés de fichier',
@@ -2061,13 +2236,17 @@ export const STRINGS_FR = {
                 name: 'Afficher les propriétés sur des lignes séparées',
                 desc: 'Afficher chaque propriété sur sa propre ligne.'
             },
-            linkPropertyPillsToNotes: {
-                name: 'Lier les pastilles de propriété aux notes',
-                desc: 'Cliquer sur une pastille de propriété pour ouvrir la note liée.'
+            selectPropertiesOnClick: {
+                name: 'Sélectionner les propriétés au clic',
+                desc: 'Cliquer sur une pastille de propriété sélectionne la propriété dans le panneau de navigation.'
             },
-            linkPropertyPillsToUrls: {
-                name: 'Lier les pastilles de propriété aux URLs',
-                desc: "Cliquer sur une pastille de propriété pour ouvrir l'URL liée."
+            openLinkedNotesOnClick: {
+                name: 'Ouvrir les notes liées au clic',
+                desc: 'Cliquer sur une pastille de propriété contenant un lien vers une note ouvre la note liée.'
+            },
+            openUrlsOnClick: {
+                name: 'Ouvrir les URL au clic',
+                desc: "Cliquer sur une pastille de propriété contenant une URL ouvre l'URL."
             },
             dateFormat: {
                 name: 'Format de date',
@@ -2242,78 +2421,45 @@ export const STRINGS_FR = {
                     backgroundColor: 'Couleur de fond'
                 }
             },
-            navRainbowFirstColor: {
-                name: 'Première couleur',
-                desc: 'Première couleur du dégradé arc-en-ciel.'
+            navRainbowIntensity: {
+                name: 'Intensité des couleurs (profil du coffre)',
+                desc: 'Avec la couleur de fond, définit l’opacité des couleurs arc-en-ciel. Avec la couleur du texte, définit la part de couleur arc-en-ciel mélangée à la couleur du texte.'
             },
-            navRainbowLastColor: {
-                name: 'Dernière couleur',
-                desc: 'Dernière couleur du dégradé arc-en-ciel.'
+            navRainbowShortcuts: {
+                name: 'Raccourcis',
+                desc: 'Colore les raccourcis avec le thème arc-en-ciel sélectionné.'
             },
-            navRainbowTransitionStyle: {
-                name: 'Style de transition',
-                desc: 'Interpolation utilisée entre la première et la dernière couleur.',
-                options: {
-                    hue: 'Teinte',
-                    rgb: 'RGB'
-                }
+            navRainbowRecentItems: {
+                name: 'Éléments récents',
+                desc: 'Colore les éléments récents avec le thème arc-en-ciel sélectionné.'
             },
-            navRainbowApplyToShortcuts: {
-                name: 'Appliquer aux raccourcis',
-                desc: 'Appliquer les couleurs arc-en-ciel aux raccourcis.'
+            navRainbowFolders: {
+                name: 'Dossiers',
+                desc: 'Colore les dossiers avec le thème arc-en-ciel sélectionné.'
             },
-            navRainbowApplyToRecentItems: {
-                name: 'Appliquer aux éléments récents',
-                desc: 'Appliquer les couleurs arc-en-ciel aux éléments récents.'
+            navRainbowFolderScope: 'Portée des dossiers',
+            navRainbowTags: {
+                name: 'Mots-clés',
+                desc: 'Colore les mots-clés avec le thème arc-en-ciel sélectionné.'
             },
-            navRainbowApplyToFolders: {
-                name: 'Appliquer aux dossiers',
-                desc: 'Appliquer les couleurs arc-en-ciel aux dossiers.'
+            navRainbowTagScope: 'Portée des mots-clés',
+            navRainbowProperties: {
+                name: 'Propriétés',
+                desc: 'Colore les propriétés avec le thème arc-en-ciel sélectionné.'
             },
-            navRainbowFolderScope: {
-                name: 'Portée des dossiers',
-                desc: 'Sélectionner les niveaux de dossier qui démarrent les attributions de couleur.',
-                options: {
-                    root: 'Niveau racine',
-                    child: 'Niveau enfant',
-                    all: 'Tous les niveaux'
-                }
+            navRainbowPropertyScope: 'Portée des propriétés',
+            navRainbowScopeOptions: {
+                root: 'Niveau racine',
+                child: 'Niveau enfant',
+                all: 'Tous les niveaux'
             },
-            navRainbowApplyToTags: {
-                name: 'Appliquer aux mots-clés',
-                desc: 'Appliquer les couleurs arc-en-ciel aux mots-clés.'
-            },
-            navRainbowTagScope: {
-                name: 'Portée des mots-clés',
-                desc: 'Sélectionner les niveaux de mot-clé qui démarrent les attributions de couleur.',
-                options: {
-                    root: 'Niveau racine',
-                    child: 'Niveau enfant',
-                    all: 'Tous les niveaux'
-                }
-            },
-            navRainbowApplyToProperties: {
-                name: 'Appliquer aux propriétés',
-                desc: 'Appliquer les couleurs arc-en-ciel aux propriétés.'
-            },
-            navRainbowConsistentBrightness: {
-                name: 'Luminosité uniforme entre les teintes', // (English: Consistent brightness across hues)
-                desc: 'Interpole la luminosité entre les couleurs de début et de fin lors des transitions de teinte.' // (English: Interpolates brightness between the start and end colors during hue transitions.)
-            },
-            navRainbowSeparateThemeColors: {
-                name: 'Couleurs séparées pour les modes clair et sombre', // (English: Separate light and dark mode colors)
-                desc: 'Utiliser des couleurs arc-en-ciel différentes pour le mode clair et le mode sombre.' // (English: Use different rainbow colors for light mode and dark mode.)
+            navRainbowNoTheme: 'Aucun',
+            navRainbowThemes: {
+                name: 'Thèmes arc-en-ciel',
+                desc: 'Créer, modifier et supprimer des thèmes arc-en-ciel personnalisés.',
+                buttonText: 'Gérer les thèmes'
             },
             navRainbowCopyLightToDark: 'Copier la couleur du mode clair vers le mode sombre', // (English: Copy light mode color to dark mode)
-            navRainbowPropertyScope: {
-                name: 'Portée des propriétés',
-                desc: 'Sélectionner les niveaux de propriété qui démarrent les attributions de couleur.',
-                options: {
-                    root: 'Niveau racine',
-                    child: 'Niveau enfant',
-                    all: 'Tous les niveaux'
-                }
-            },
             collapseItems: {
                 name: 'Replier les éléments',
                 desc: 'Choisissez ce que le bouton déplier/replier tout affecte.',
@@ -2365,6 +2511,14 @@ export const STRINGS_FR = {
             showTags: {
                 name: 'Afficher les mots-clés',
                 desc: 'Afficher la section des mots-clés dans le navigateur.'
+            },
+            tagSource: {
+                name: 'Source des mots-clés',
+                desc: 'Avec le frontmatter seul, les mots-clés du corps de la note sont masqués et restent inchangés lorsque des mots-clés sont renommés, retirés ou supprimés.',
+                options: {
+                    all: 'Frontmatter et corps de la note',
+                    frontmatter: 'Frontmatter uniquement'
+                }
             },
             showTagIcons: {
                 name: 'Afficher les icônes de mots-clés',
@@ -2451,7 +2605,7 @@ export const STRINGS_FR = {
             },
             folderNoteType: {
                 name: 'Type de note de dossier par défaut',
-                desc: 'Type de note de dossier créé depuis le menu contextuel.',
+                desc: "Type de note de dossier créé depuis le menu contextuel et privilégié lorsqu'un dossier contient des notes de dossier de plusieurs types.",
                 options: {
                     ask: 'Demander lors de la création',
                     markdown: 'Markdown',
@@ -2465,7 +2619,7 @@ export const STRINGS_FR = {
             },
             folderNoteTemplate: {
                 name: 'Modèle de note de dossier',
-                desc: "Fichier modèle utilisé lors de la création de notes de dossier. Les modèles Markdown peuvent utiliser Templater. Les modèles Canvas et Base sont copiés comme contenu de fichier. Définir l'emplacement du dossier de modèles dans Opérations sur les fichiers > Modèles.",
+                desc: "Fichier modèle utilisé lors de la création de notes de dossier. Les modèles Markdown peuvent utiliser Templater. Les modèles Canvas et Base sont copiés comme contenu de fichier. Définir l'emplacement du dossier de modèles dans Opérations sur les fichiers et modèles > Modèles.",
                 formatWarning: 'Le format du modèle doit correspondre au type de note de dossier sélectionné : .md, .canvas ou .base.'
             },
             folderNamesOpenFolderNotes: {
@@ -2553,6 +2707,11 @@ export const STRINGS_FR = {
                 desc: 'Liste de champs frontmatter séparés par des virgules. La première valeur non vide est utilisée. Retombe sur le nom du fichier.',
                 placeholder: 'title, name'
             },
+            frontmatterNameFormat: {
+                name: 'Format du nom de note',
+                desc: "Nom affiché pour les notes qui ont un nom dans le frontmatter. {{name}} est le nom du frontmatter, {{filename}} le nom du fichier et {{date}} ou {{date:FORMAT}} la date d'une note quotidienne. Si le format contient {{date}}, les notes qui ne sont pas des notes quotidiennes affichent seulement le nom du frontmatter.",
+                placeholder: '{{name}}'
+            },
             frontmatterIconField: {
                 name: "Champ d'icône",
                 desc: 'Champ frontmatter pour les icônes de fichier. Laisser vide pour utiliser les icônes enregistrées dans les paramètres.',
@@ -2601,10 +2760,14 @@ export const STRINGS_FR = {
                 buttonText: '❤️ Sponsoriser',
                 coffeeButton: '☕️ Offrez-moi un café'
             },
-            otherPlugins: {
-                name: 'Découvrez mes autres plugins',
-                betterPaste: 'Nettoie le texte, les liens et les images collés',
-                pixelPerfectImage: 'Redimensionnement exact des images et plus'
+            markdownPointBanner: {
+                atTop: {
+                    name: 'Afficher la bannière MarkdownPoint en haut des paramètres',
+                    desc: 'Désactivez pour afficher la bannière sous les paramètres.'
+                },
+                notes: '{app} pour vos notes.',
+                slides: '{app} pour vos diapos.',
+                platforms: 'Gratuit sur Linux, Mac et Windows.'
             },
             checkForNewVersionOnStart: {
                 name: 'Vérifier les nouvelles versions au démarrage',

@@ -32,12 +32,21 @@ import {
     isFolderInExcludedFolder
 } from './fileFilters';
 import { shouldDisplayFile, FILE_VISIBILITY } from './fileTypeUtils';
-import { getEffectiveListSort, getPropertySortValueFromRecord, isPropertySortOption, sortFiles, type EffectiveListSort } from './sortUtils';
+import {
+    getEffectiveListSort,
+    getPropertySortValueFromRecord,
+    isManualSortPropertyKey,
+    isPropertySortOption,
+    sortFiles,
+    type EffectiveListSort,
+    type PropertySortValue
+} from './sortUtils';
+import { getManualSortPropertyValue } from './manualSort';
 import { getDBInstanceOrNull } from '../storage/fileOperations';
 import { extractMetadata, type ProcessedMetadata } from '../utils/metadataExtractor';
 import { extractCurrentFrontmatterMetadataFromFileData } from './frontmatterMetadataCache';
 import { METADATA_SENTINEL } from '../storage/IndexedDBStorage';
-import { getFileDisplayName as getDisplayName } from './fileNameUtils';
+import { getNoteDisplayName } from './noteNameFormat';
 import { getFolderNote, getFolderNoteDetectionSettings } from './folderNoteLookup';
 import { createHiddenTagVisibility, normalizeTagPathValue } from './tagPrefixMatcher';
 import {
@@ -105,20 +114,56 @@ function getFilteredMarkdownFilesForSelection(
     return baseFiles.filter(file => file.extension === 'md');
 }
 
-function isFileVisibleForScopedSelection(
-    file: TFile,
-    options: {
-        showHiddenItems: boolean;
-        excludedFolderPatterns: string[];
-        excludedFilePropertyMatcher: ReturnType<typeof createFrontmatterPropertyExclusionMatcher>;
-        fileNameMatcher: ReturnType<typeof createHiddenFileNameMatcherForVisibility>;
-        shouldFilterHiddenFileTags: boolean;
-        hiddenFileTagVisibility: ReturnType<typeof createHiddenTagVisibility>;
-        hideDrawingPreviewImages: boolean;
-        app: App;
-        db: ReturnType<typeof getDBInstanceOrNull>;
-    }
-): boolean {
+interface ScopedSelectionVisibilityOptions {
+    showHiddenItems: boolean;
+    excludedFolderPatterns: string[];
+    excludedFilePropertyMatcher: ReturnType<typeof createFrontmatterPropertyExclusionMatcher>;
+    fileNameMatcher: ReturnType<typeof createHiddenFileNameMatcherForVisibility>;
+    shouldFilterHiddenFileTags: boolean;
+    hiddenFileTagVisibility: ReturnType<typeof createHiddenTagVisibility>;
+    hideDrawingPreviewImages: boolean;
+    app: App;
+    db: ReturnType<typeof getDBInstanceOrNull>;
+}
+
+/** Builds the per-file visibility rules shared by tag and property lists from the active settings. */
+function createScopedSelectionVisibilityOptions(
+    settings: NotebookNavigatorSettings,
+    visibility: VisibilityPreferences,
+    app: App
+): ScopedSelectionVisibilityOptions {
+    const excludedFileProperties = getActiveHiddenFileProperties(settings);
+    const excludedFileNamePatterns = getActiveHiddenFileNames(settings);
+    const hiddenFileTags = getActiveHiddenFileTags(settings);
+    const hiddenFileTagVisibility = createHiddenTagVisibility(hiddenFileTags, visibility.showHiddenItems);
+    return {
+        showHiddenItems: visibility.showHiddenItems,
+        excludedFolderPatterns: getActiveHiddenFolders(settings),
+        excludedFilePropertyMatcher: createFrontmatterPropertyExclusionMatcher(excludedFileProperties),
+        fileNameMatcher: createHiddenFileNameMatcherForVisibility(excludedFileNamePatterns, visibility.showHiddenItems),
+        shouldFilterHiddenFileTags: hiddenFileTagVisibility.hasHiddenRules && !visibility.showHiddenItems,
+        hiddenFileTagVisibility,
+        hideDrawingPreviewImages: settings.hideDrawingPreviewImages,
+        app,
+        db: getDBInstanceOrNull()
+    };
+}
+
+/**
+ * Returns the per-file visibility check that tag and property lists apply to their candidates: hidden
+ * folders, hidden file names and paths, hidden file properties, companion drawing images, and hidden
+ * file tags. It does not check whether the file carries the selected tag or property.
+ */
+export function createScopedSelectionVisibilityCheck(
+    settings: NotebookNavigatorSettings,
+    visibility: VisibilityPreferences,
+    app: App
+): (file: TFile) => boolean {
+    const options = createScopedSelectionVisibilityOptions(settings, visibility, app);
+    return file => isFileVisibleForScopedSelection(file, options);
+}
+
+function isFileVisibleForScopedSelection(file: TFile, options: ScopedSelectionVisibilityOptions): boolean {
     const {
         showHiddenItems,
         excludedFolderPatterns,
@@ -177,11 +222,19 @@ function collectVisibleMarkdownFilesFromPaths(paths: Iterable<string>, app: App,
     return files;
 }
 
-function createPropertySortValueGetter(app: App, propertySortKey: string): (file: TFile) => string | null {
+function createPropertySortValueGetter(
+    app: App,
+    settings: NotebookNavigatorSettings,
+    propertySortKey: string
+): (file: TFile) => PropertySortValue | null {
     const trimmedKey = propertySortKey.trim();
-    const cache = new Map<string, string | null>();
+    // Manual sort ranks are positive integers stored as numbers or as digit strings. Reading them
+    // through the rank parser orders 2000 and "1000" by rank, as manual-sort planning does; the
+    // general property rule reads "1000" as text and compares it with 2000 as text.
+    const isManualSortKey = isManualSortPropertyKey(settings, trimmedKey);
+    const cache = new Map<string, PropertySortValue | null>();
 
-    return (file: TFile): string | null => {
+    return (file: TFile): PropertySortValue | null => {
         if (trimmedKey.length === 0) {
             return null;
         }
@@ -193,8 +246,9 @@ function createPropertySortValueGetter(app: App, propertySortKey: string): (file
             return cache.get(file.path) ?? null;
         }
 
-        const fileCache = app.metadataCache.getFileCache(file);
-        const extracted = getPropertySortValueFromRecord(fileCache?.frontmatter, trimmedKey);
+        const extracted = isManualSortKey
+            ? getManualSortPropertyValue(app, file, trimmedKey)
+            : getPropertySortValueFromRecord(app.metadataCache.getFileCache(file)?.frontmatter, trimmedKey);
         cache.set(file.path, extracted);
         return extracted;
     };
@@ -205,7 +259,7 @@ function sortNavigationFiles(files: TFile[], settings: NotebookNavigatorSettings
     const isPropertySort = isPropertySortOption(sortOption);
     const propertySortKey = sortSpec.propertyKey.trim();
     const getPropertySortValue =
-        isPropertySort && propertySortKey.length > 0 ? createPropertySortValueGetter(app, propertySortKey) : undefined;
+        isPropertySort && propertySortKey.length > 0 ? createPropertySortValueGetter(app, settings, propertySortKey) : undefined;
 
     if (settings.useFrontmatterMetadata) {
         const db = getDBInstanceOrNull();
@@ -249,9 +303,16 @@ function sortNavigationFiles(files: TFile[], settings: NotebookNavigatorSettings
             return metadata.fm;
         };
 
+        // Sorting compares each file many times and a formatted name can parse the path as a daily note, so each
+        // file's name is resolved once per sort.
+        const titleCache = new Map<string, string>();
         const getTitle = (file: TFile) => {
-            const metadata = getCached(file);
-            return getDisplayName(file, { fn: metadata.fn }, settings);
+            let title = titleCache.get(file.path);
+            if (title === undefined) {
+                title = getNoteDisplayName(app, settings, file, getCached(file).fn);
+                titleCache.set(file.path, title);
+            }
+            return title;
         };
 
         sortFiles(files, sortOption, getCreatedTime, getModifiedTime, getTitle, getPropertySortValue, sortSpec.propertySortSecondary);
@@ -478,17 +539,10 @@ export function getFilesForTag(
     options?: NavigationFileQueryOptions
 ): TFile[] {
     const hiddenTags = getActiveHiddenTags(settings);
-    const hiddenFileTags = getActiveHiddenFileTags(settings);
-    const excludedFolderPatterns = getActiveHiddenFolders(settings);
-    const excludedFileProperties = getActiveHiddenFileProperties(settings);
-    const excludedFilePropertyMatcher = createFrontmatterPropertyExclusionMatcher(excludedFileProperties);
-    const excludedFileNamePatterns = getActiveHiddenFileNames(settings);
-    const fileNameMatcher = createHiddenFileNameMatcherForVisibility(excludedFileNamePatterns, visibility.showHiddenItems);
     const hiddenTagVisibility = createHiddenTagVisibility(hiddenTags, visibility.showHiddenItems);
     const shouldFilterHiddenTags = hiddenTagVisibility.shouldFilterHiddenTags;
-    const hiddenFileTagVisibility = createHiddenTagVisibility(hiddenFileTags, visibility.showHiddenItems);
-    const shouldFilterHiddenFileTags = hiddenFileTagVisibility.hasHiddenRules && !visibility.showHiddenItems;
-    const db = getDBInstanceOrNull();
+    const visibilityOptions = createScopedSelectionVisibilityOptions(settings, visibility, app);
+    const { db, excludedFolderPatterns, hiddenFileTagVisibility, shouldFilterHiddenFileTags } = visibilityOptions;
     let markdownFilesCache: TFile[] | null = null;
 
     const getMarkdownFiles = (): TFile[] => {
@@ -500,19 +554,7 @@ export function getFilesForTag(
         return markdownFilesCache;
     };
 
-    const matchesCurrentVisibility = (file: TFile): boolean => {
-        return isFileVisibleForScopedSelection(file, {
-            showHiddenItems: visibility.showHiddenItems,
-            excludedFolderPatterns,
-            excludedFilePropertyMatcher,
-            fileNameMatcher,
-            shouldFilterHiddenFileTags,
-            hiddenFileTagVisibility,
-            hideDrawingPreviewImages: settings.hideDrawingPreviewImages,
-            app,
-            db
-        });
-    };
+    const matchesCurrentVisibility = (file: TFile): boolean => isFileVisibleForScopedSelection(file, visibilityOptions);
 
     let filteredFiles: TFile[];
 
@@ -646,16 +688,8 @@ export function getFilesForProperty(
     }
 
     const selectedPropertyKey = normalizedKey ?? '';
-    const excludedFolderPatterns = getActiveHiddenFolders(settings);
-    const excludedFileProperties = getActiveHiddenFileProperties(settings);
-    const excludedFilePropertyMatcher = createFrontmatterPropertyExclusionMatcher(excludedFileProperties);
-    const excludedFileNamePatterns = getActiveHiddenFileNames(settings);
-    const fileNameMatcher = createHiddenFileNameMatcherForVisibility(excludedFileNamePatterns, visibility.showHiddenItems);
-
-    const hiddenFileTags = getActiveHiddenFileTags(settings);
-    const hiddenFileTagVisibility = createHiddenTagVisibility(hiddenFileTags, visibility.showHiddenItems);
-    const shouldFilterHiddenFileTags = hiddenFileTagVisibility.hasHiddenRules && !visibility.showHiddenItems;
-    const db = getDBInstanceOrNull();
+    const visibilityOptions = createScopedSelectionVisibilityOptions(settings, visibility, app);
+    const { db, excludedFolderPatterns, hiddenFileTagVisibility, shouldFilterHiddenFileTags } = visibilityOptions;
     const candidatePaths = (() => {
         if (includesAnyProperty && !visibility.includeDescendantNotes) {
             return new Set<string>();
@@ -683,19 +717,7 @@ export function getFilesForProperty(
         return propertyTreeService.collectFilePaths(valueNodeId, visibility.includeDescendantNotes);
     })();
 
-    const matchesCurrentVisibility = (file: TFile): boolean => {
-        return isFileVisibleForScopedSelection(file, {
-            showHiddenItems: visibility.showHiddenItems,
-            excludedFolderPatterns,
-            excludedFilePropertyMatcher,
-            fileNameMatcher,
-            shouldFilterHiddenFileTags,
-            hiddenFileTagVisibility,
-            hideDrawingPreviewImages: settings.hideDrawingPreviewImages,
-            app,
-            db
-        });
-    };
+    const matchesCurrentVisibility = (file: TFile): boolean => isFileVisibleForScopedSelection(file, visibilityOptions);
 
     const matchedFiles = (() => {
         if (candidatePaths) {

@@ -21,6 +21,11 @@
  * Organized by feature/component for easy maintenance
  */
 export const STRINGS_TH = {
+    language: {
+        downloading: 'กำลังดาวน์โหลดภาษา…',
+        continueInEnglish: 'ดำเนินการต่อเป็นภาษาอังกฤษ',
+        downloadFailed: 'ดาวน์โหลดภาษาไม่สำเร็จ Notebook Navigator กำลังใช้ภาษาอังกฤษ'
+    },
     // Common UI elements
     common: {
         cancel: 'ยกเลิก',
@@ -30,7 +35,6 @@ export const STRINGS_TH = {
         restoreDefault: 'คืนค่าเริ่มต้น', // Button text for restoring values to defaults (English: Restore default)
         submit: 'ส่ง',
         save: 'บันทึก', // Button text for saving settings and dialogs (English: Save)
-        configure: 'กำหนดค่า', // Generic button label used when opening a configuration dialog (English: Configure)
         lightMode: 'โหมดสว่าง', // Label for light theme mode (English: Light mode)
         darkMode: 'โหมดมืด', // Label for dark theme mode (English: Dark mode)
         noSelection: 'ไม่มีการเลือก',
@@ -58,6 +62,14 @@ export const STRINGS_TH = {
         manualSortHint: 'ลากเพื่อจัดเรียงใหม่ ลำดับจะถูกบันทึกเป็นค่าดัชนีตัวเลขในคุณสมบัติ "{property}"',
         manualSortNonMarkdownHint: 'ไฟล์ที่ไม่ใช่ Markdown จะแสดงด้านล่างและไม่สามารถจัดเรียงใหม่ได้',
         unsortedSection: 'ยังไม่จัดเรียง',
+        // MarkdownPoint presentation rows: the cover slide count and the presentation.mdpoint detail labels
+        presentation: {
+            slideCount: '{count} สไลด์',
+            slideCountOne: '1 สไลด์',
+            theme: 'ธีม',
+            slides: 'สไลด์',
+            size: 'ขนาด'
+        },
         propertyGroupNoValue: 'ไม่มี',
         manualSortDone: 'เสร็จ',
         manualSortMultipleWriteFailure: '{count} ไฟล์ล้มเหลว ไฟล์แรก: {path}: {message}'
@@ -80,12 +92,14 @@ export const STRINGS_TH = {
         reorderRootFoldersTitle: 'จัดเรียงการนำทางใหม่',
         reorderRootFoldersHint: 'ใช้ลูกศรหรือลากเพื่อจัดเรียงใหม่',
         vaultRootLabel: 'ห้องนิรภัย',
-        resetRootToAlpha: 'รีเซ็ตเป็นลำดับตัวอักษร',
-        resetRootToFrequency: 'รีเซ็ตเป็นลำดับความถี่',
+        resetAllFolders: 'รีเซ็ตโฟลเดอร์ทั้งหมด',
+        resetAllTags: 'รีเซ็ตแท็กทั้งหมด',
+        resetAllProperties: 'รีเซ็ตคุณสมบัติทั้งหมด',
         pinShortcuts: 'ปักหมุดทางลัด',
         pinShortcutsAndRecentFiles: 'ปักหมุดทางลัดและไฟล์ล่าสุด',
         unpinShortcuts: 'เลิกปักหมุดทางลัด',
         unpinShortcutsAndRecentFiles: 'เลิกปักหมุดทางลัดและไฟล์ล่าสุด',
+        resizePinnedShortcuts: 'ปรับขนาดทางลัดที่ปักหมุด',
         profileMenuAria: 'เปลี่ยนโปรไฟล์ห้องนิรภัย'
     },
 
@@ -116,8 +130,17 @@ export const STRINGS_TH = {
     },
 
     dailyNotes: {
-        templateReadFailed: 'ไม่สามารถอ่านเทมเพลตโน้ตรายวันได้',
         createFailed: 'ไม่สามารถสร้างโน้ตรายวันได้'
+    },
+
+    templates: {
+        invalidTokens: 'เทมเพลต "{name}" มีโทเค็นที่ไม่ถูกต้อง: {tokens}',
+        invalidFileNameTokens: 'รูปแบบชื่อไฟล์ของ "{name}" มีโทเค็นที่ไม่ถูกต้อง: {tokens}',
+        readFailed: 'ไม่สามารถอ่านเทมเพลต "{name}" ได้ สร้างโน้ตโดยไม่ใช้เทมเพลต',
+        folderNotSet: 'ตั้งค่าโฟลเดอร์เทมเพลตใน การดำเนินการกับไฟล์และเทมเพลต > เทมเพลต ก่อนสร้างโน้ตจากเทมเพลต',
+        templateNotFound: 'ไม่พบเทมเพลต "{name}"',
+        folderNotFound: 'ไม่พบโฟลเดอร์ "{name}"',
+        templaterMissing: 'ยังไม่ได้ติดตั้งปลั๊กอิน Templater เปลี่ยนเอนจินเทมเพลตได้ใน การดำเนินการกับไฟล์และเทมเพลต > เทมเพลต'
     },
 
     shortcuts: {
@@ -136,7 +159,15 @@ export const STRINGS_TH = {
         remove: 'นำออกจากทางลัด',
         removeAll: 'ลบทางลัดทั้งหมด',
         removeAllConfirm: 'ลบทางลัดทั้งหมด?',
-        folderNotesPinned: 'ปักหมุด {count} โน้ตโฟลเดอร์แล้ว'
+        folderNotesPinned: 'ปักหมุด {count} โน้ตโฟลเดอร์แล้ว',
+        addPeriodicNote: 'เพิ่มโน้ตตามรอบ',
+        periodicNotes: {
+            day: 'โน้ตรายวัน',
+            week: 'โน้ตรายสัปดาห์',
+            month: 'โน้ตรายเดือน',
+            quarter: 'โน้ตรายไตรมาส',
+            year: 'โน้ตรายปี'
+        }
     },
 
     // Pane header
@@ -233,10 +264,12 @@ export const STRINGS_TH = {
                     items: [
                         '`.key` รวมโน้ตที่มีคีย์คุณสมบัติขึ้นต้นด้วย `key`',
                         '`.key=value` รวมโน้ตที่ค่าคุณสมบัติมี `value` อยู่',
+                        '`.key=null` รวมโน้ตที่มีคุณสมบัติ `key` แต่ไม่มีค่า `.key="null"` ค้นหาข้อความ `null`',
                         '`."Reading Status"` รวมโน้ตที่มีคีย์คุณสมบัติที่มีช่องว่าง',
                         '`."Reading Status"="In Progress"` คีย์และค่าที่มีช่องว่างต้องอยู่ในเครื่องหมายคำพูดคู่',
                         '`-.key` ไม่รวมโน้ตที่มีคีย์คุณสมบัติขึ้นต้นด้วย `key`',
                         '`-.key=value` ไม่รวมโน้ตที่ค่าคุณสมบัติมี `value` อยู่',
+                        '`-.key=null` ไม่รวมโน้ตที่มีคุณสมบัติ `key` แต่ไม่มีค่า',
                         'Cmd/Ctrl+คลิกคุณสมบัติเพื่อเพิ่มด้วย AND Cmd/Ctrl+Shift+คลิกเพื่อเพิ่มด้วย OR'
                     ]
                 },
@@ -366,6 +399,9 @@ export const STRINGS_TH = {
             duplicateFolder: 'ทำซ้ำโฟลเดอร์',
             searchInFolder: 'ค้นหาในโฟลเดอร์',
             createFolderNote: 'สร้างโน้ตโฟลเดอร์',
+            setFolderTemplate: 'ตั้งเทมเพลตโฟลเดอร์...',
+            changeFolderTemplate: 'เปลี่ยนเทมเพลตโฟลเดอร์...',
+            removeFolderTemplate: 'นำเทมเพลตโฟลเดอร์ออก',
             detachFolderNote: 'แยกโน้ตโฟลเดอร์',
             deleteFolderNote: 'ลบโน้ตโฟลเดอร์',
             changeIcon: 'เปลี่ยนไอคอน',
@@ -400,6 +436,7 @@ export const STRINGS_TH = {
         },
         copy: {
             title: 'คัดลอก',
+            name: 'ชื่อ',
             noteLink: 'ลิงก์โน้ต',
             fileLink: 'ลิงก์ไฟล์',
             noteLinkAsFootnote: 'ลิงก์โน้ตเป็นเชิงอรรถ',
@@ -515,8 +552,59 @@ export const STRINGS_TH = {
             moveSourcesToTrash: 'ย้ายโน้ตต้นทางไปที่ถังขยะหลังจากรวม',
             mergeButton: 'รวม'
         },
-        navRainbowSection: {
-            title: (section: string) => `สีรุ้ง: ${section}`
+        navRainbowThemes: {
+            title: 'ธีมสีรุ้ง',
+            builtInHeading: 'ธีมในตัว',
+            customHeading: 'ธีมที่กำหนดเอง',
+            noCustomThemes: 'ทำซ้ำธีมในตัวหรือสร้างธีมใหม่',
+            newTheme: 'ธีมใหม่',
+            defaultName: 'ธีมที่กำหนดเอง',
+            copyName: (name: string) => `${name} (สำเนา)`,
+            duplicate: 'ทำซ้ำ',
+            edit: 'แก้ไข',
+            deleteTitle: 'ลบธีมสีรุ้ง',
+            deleteMessage: (name: string) => `ลบ "${name}"? ส่วนที่ใช้ธีมนี้จะถูกตั้งเป็น "ไม่มี"`,
+            builtInNames: {
+                rainbow: 'สายรุ้ง',
+                'color-cycle': 'วงจรสี',
+                pastel: 'พาสเทล',
+                fire: 'ไฟ',
+                ice: 'น้ำแข็ง',
+                ocean: 'มหาสมุทร',
+                forest: 'ป่าไม้',
+                sunset: 'พระอาทิตย์ตก',
+                '70s': 'ยุค 70',
+                '80s': 'ยุค 80'
+            }
+        },
+        navRainbowThemeEditor: {
+            newTitle: 'ธีมสีรุ้งใหม่',
+            editTitle: 'แก้ไขธีมสีรุ้ง',
+            name: 'ชื่อ',
+            transitionStyle: {
+                name: 'รูปแบบการเปลี่ยน',
+                desc: 'การประมาณค่าที่ใช้ระหว่างสี',
+                options: {
+                    hue: 'เฉดสี',
+                    rgb: 'RGB'
+                }
+            },
+            consistentBrightness: {
+                name: 'ความสว่างสม่ำเสมอข้ามเฉดสี',
+                desc: 'ประมาณค่าความสว่างระหว่างสีต่างๆ ระหว่างการเปลี่ยนเฉดสี'
+            },
+            separateDarkColors: {
+                name: 'แยกสีโหมดสว่างและโหมดมืด',
+                desc: 'ใช้สีที่แตกต่างกันสำหรับโหมดสว่างและโหมดมืด'
+            },
+            colors: 'สี',
+            addColor: 'เพิ่มสี',
+            removeColor: 'ลบสี',
+            reverseColors: 'กลับลำดับสี',
+            colorStop: (index: number) => `สี ${index}`,
+            position: 'ตำแหน่ง',
+            preview: 'ตัวอย่าง',
+            previewItem: (index: number) => `โฟลเดอร์ ${index}`
         },
         iconPicker: {
             searchPlaceholder: 'ค้นหาไอคอน...',
@@ -649,8 +737,7 @@ export const STRINGS_TH = {
             newKeyPrompt: 'ชื่อคุณสมบัติใหม่',
             newKeyPlaceholder: 'ป้อนชื่อคุณสมบัติใหม่',
             renameWarning: 'การเปลี่ยนชื่อคุณสมบัติ {property} จะแก้ไข {count} {files}',
-            renameConflictWarning:
-                'คุณสมบัติ {newKey} มีอยู่แล้วใน {count} {files} การเปลี่ยนชื่อ {oldKey} จะแทนที่ค่าที่มีอยู่ของ {newKey}',
+            renameConflictWarning: 'คุณสมบัติ {newKey} มีอยู่แล้วใน {count} {files} การเปลี่ยนชื่อ {oldKey} จะแทนที่ค่าที่มีอยู่ของ {newKey}',
             deleteWarning: 'การลบคุณสมบัติ {property} จะแก้ไข {count} {files}',
             confirmRename: 'เปลี่ยนชื่อคุณสมบัติ',
             confirmDelete: 'ลบคุณสมบัติ',
@@ -714,7 +801,28 @@ export const STRINGS_TH = {
                 dismiss: 'เพื่อปิด'
             }
         },
-        calendarTemplate: {
+        templateCommand: {
+            titleAdd: 'เพิ่มคำสั่ง',
+            titleEdit: 'แก้ไขคำสั่ง',
+            name: 'ชื่อคำสั่ง',
+            namePlaceholder: 'โน้ตการประชุมใหม่',
+            template: 'เทมเพลต',
+            templateDesc: 'ไม่บังคับ หากไม่มีเทมเพลต จะใช้เทมเพลตโฟลเดอร์ของโฟลเดอร์ปลายทางหากตั้งไว้',
+            templatePlaceholder: 'Templates/Meeting.md',
+            fileNameFormat: 'รูปแบบชื่อไฟล์',
+            fileNameFormatDesc:
+                'โทเค็นเช่น {{date:YYYYMMDD}} และ {{prompt:Title}} จะถูกแทนที่เมื่อเรียกใช้คำสั่ง แต่ละพรอมต์จะถามค่า และป้ายชื่อเดียวกันในเทมเพลตจะได้รับค่าเดียวกัน {{number}} คือค่าที่มากกว่าหมายเลขสูงสุดที่โน้ตในโฟลเดอร์ซึ่งมีรูปแบบชื่อเดียวกันใช้อยู่หนึ่ง และ {{number:00}} จะเติมศูนย์ข้างหน้า เทมเพลตก็ใช้ {{number}} ได้เช่นกัน และ {{title}} จะแทรกชื่อไฟล์ที่สร้างขึ้น',
+            fileNameFormatPlaceholder: '{{date:YYYYMMDD}} {{prompt:Title}}',
+            location: 'ตำแหน่ง',
+            folder: 'โฟลเดอร์',
+            folderPlaceholder: 'Meetings',
+            icon: 'ไอคอน',
+            placement: 'ปุ่ม',
+            placementNone: 'ไม่มี',
+            placementRibbon: 'ริบบอน',
+            placementTabBar: 'แถบแท็บ'
+        },
+        templateFile: {
             placeholder: 'ค้นหาเทมเพลต...',
             instructions: {
                 navigate: 'เพื่อนำทาง',
@@ -755,8 +863,7 @@ export const STRINGS_TH = {
         },
         propertyKeyVisibility: {
             title: 'การแสดงผลคีย์คุณสมบัติ',
-            description:
-                'ควบคุมตำแหน่งที่แสดงค่าคุณสมบัติ คอลัมน์ตรงกับแผงนำทาง แผงรายการ และเมนูบริบทของไฟล์ ใช้แถวล่างสุดเพื่อสลับทุกแถวในคอลัมน์',
+            description: 'ควบคุมตำแหน่งที่แสดงค่าคุณสมบัติ คอลัมน์ตรงกับแผงนำทาง แผงรายการ และเมนูบริบทของไฟล์ ใช้แถวล่างสุดเพื่อสลับทุกแถวในคอลัมน์',
             searchPlaceholder: 'ค้นหาคีย์คุณสมบัติ...',
             propertyColumnLabel: 'คุณสมบัติ',
             showInNavigation: 'แสดงในการนำทาง',
@@ -837,6 +944,7 @@ export const STRINGS_TH = {
             folderNoteConversionSuccess: 'แปลงไฟล์เป็นโน้ตโฟลเดอร์ใน "{name}"',
             folderMoved: 'ย้ายโฟลเดอร์ "{name}" แล้ว',
             deepLinkCopied: 'คัดลอก URL Obsidian ไปคลิปบอร์ดแล้ว',
+            nameCopied: 'คัดลอกชื่อไปคลิปบอร์ดแล้ว',
             pathCopied: 'คัดลอกเส้นทางไปคลิปบอร์ดแล้ว',
             relativePathCopied: 'คัดลอกเส้นทางสัมพัทธ์ไปคลิปบอร์ดแล้ว',
             linkCopied: 'คัดลอกลิงก์ไปคลิปบอร์ดแล้ว',
@@ -880,6 +988,7 @@ export const STRINGS_TH = {
             cannotMoveIntoSelf: 'ไม่สามารถย้ายโฟลเดอร์ไปยังตัวเองหรือโฟลเดอร์ย่อยได้',
             itemAlreadyExists: 'รายการชื่อ "{name}" มีอยู่ในตำแหน่งนี้แล้ว',
             failedToMove: 'ย้ายล้มเหลว: {error}',
+            failedToCopy: 'คัดลอก "{name}" ล้มเหลว: {error}',
             failedToAddTag: 'เพิ่มแท็ก "{tag}" ล้มเหลว',
             failedToSetProperty: 'ไม่สามารถอัปเดตคุณสมบัติได้: {error}',
             failedToClearTags: 'ล้างแท็กล้มเหลว',
@@ -892,7 +1001,9 @@ export const STRINGS_TH = {
             filesAlreadyHaveProperty: '{count} ไฟล์มีคุณสมบัตินี้อยู่แล้ว',
             noTagsToClear: 'ไม่มีแท็กให้ล้าง',
             fileImported: 'นำเข้า 1 ไฟล์แล้ว',
-            filesImported: 'นำเข้า {count} ไฟล์แล้ว'
+            filesImported: 'นำเข้า {count} ไฟล์แล้ว',
+            fileCopied: 'คัดลอก 1 ไฟล์แล้ว',
+            filesCopied: 'คัดลอก {count} ไฟล์แล้ว'
         }
     },
 
@@ -915,6 +1026,9 @@ export const STRINGS_TH = {
         openMonthlyNote: 'เปิดโน้ตรายเดือน',
         openQuarterlyNote: 'เปิดโน้ตรายไตรมาส',
         openYearlyNote: 'เปิดโน้ตรายปี',
+        openNextPeriodicNote: 'เปิดโน้ตตามรอบถัดไป',
+        openPreviousPeriodicNote: 'เปิดโน้ตตามรอบก่อนหน้า',
+        openParentPeriodicNote: 'เปิดโน้ตตามรอบระดับบน',
         revealFile: 'แสดงไฟล์',
         search: 'ค้นหา',
         searchVaultRoot: 'ค้นหาทั้งห้องนิรภัย',
@@ -1015,8 +1129,6 @@ export const STRINGS_TH = {
             exportFailed: 'ส่งออกรายงานเมตาดาต้าล้มเหลว'
         },
         index: {
-            label: 'ทั่วไป',
-            description: 'บันทึกประจำรุ่น การสนับสนุน โปรไฟล์ห้องนิรภัย ประเภทไฟล์ และคีย์คุณสมบัติ',
             groups: {
                 about: 'เกี่ยวกับ'
             }
@@ -1034,11 +1146,13 @@ export const STRINGS_TH = {
             },
             appearanceAndBehavior: {
                 label: 'ลักษณะและพฤติกรรม',
-                description: 'พฤติกรรม การนำทางด้วยแป้นพิมพ์ ปุ่มเมาส์ ลักษณะ และการจัดรูปแบบ',
+                description: 'พฤติกรรม การนำทางด้วยแป้นพิมพ์ ปุ่มเมาส์ แผงคู่ ลักษณะ และการจัดรูปแบบ',
                 groups: {
                     startup: 'การเริ่มต้น',
                     keyboardNavigation: 'การนำทางด้วยแป้นพิมพ์',
+                    multiSelection: 'การเลือกหลายรายการ',
                     mouseButtons: 'ปุ่มเมาส์',
+                    dualPane: 'แผงคู่',
                     desktopAppearance: 'ลักษณะเดสก์ท็อป',
                     mobileAppearance: 'ลักษณะบนมือถือ',
                     appearance: 'ลักษณะ',
@@ -1097,10 +1211,11 @@ export const STRINGS_TH = {
                 }
             },
             fileOperations: {
-                label: 'การดำเนินการกับไฟล์',
-                description: 'เทมเพลต การยืนยันการลบ ไฟล์แนบ และพฤติกรรมความขัดแย้งเมื่อย้ายไฟล์',
+                label: 'การดำเนินการกับไฟล์และเทมเพลต',
+                description: 'เทมเพลต คำสั่งสร้างโน้ต การยืนยันการลบ ไฟล์แนบ และพฤติกรรมเมื่อเกิดข้อขัดแย้งในการย้ายไฟล์',
                 groups: {
-                    templates: 'เทมเพลต'
+                    templates: 'เทมเพลต',
+                    templateCommands: 'คำสั่งสร้างโน้ต'
                 }
             },
             frontmatterFields: {
@@ -1142,7 +1257,8 @@ export const STRINGS_TH = {
                 description: 'การวินิจฉัย การล้างข้อมูลเมตา การนำเข้า/ส่งออก และการรีเซ็ต',
                 groups: {
                     maintenance: 'การบำรุงรักษา',
-                    resetSettings: 'รีเซ็ตการตั้งค่า'
+                    resetSettings: 'รีเซ็ตการตั้งค่า',
+                    thirdPartyLicenses: 'สัญญาอนุญาตของบุคคลที่สาม'
                 }
             }
         },
@@ -1160,6 +1276,10 @@ export const STRINGS_TH = {
                     listPane: 'แสดงในแผงรายการ',
                     hidden: 'ไม่แสดง'
                 }
+            },
+            colorListPaneTitle: {
+                name: 'ใส่สีชื่อแผงรายการ',
+                desc: 'ใช้สีของโฟลเดอร์ แท็ก หรือคุณสมบัติที่เลือกกับชื่อแผงรายการ'
             },
             defaultSortOrder: {
                 name: 'ลำดับการเรียงเริ่มต้น',
@@ -1238,10 +1358,7 @@ export const STRINGS_TH = {
             },
             groupHeadersInstructions: {
                 intro: 'ส่วนหัวกลุ่มกำหนดเองจะแสดงเหนือโน้ตในแผงรายการ',
-                items: [
-                    'จากเมนูจัดเรียงในแผงรายการ ตั้งค่าการจัดกลุ่มเป็น **กำหนดเอง**',
-                    'คลิกขวาที่โน้ตและเลือก **ตั้งค่าส่วนหัวกลุ่ม** เพื่อเพิ่มส่วนหัวเหนือโน้ตนั้น'
-                ]
+                items: ['จากเมนูจัดเรียงในแผงรายการ ตั้งค่าการจัดกลุ่มเป็น **กำหนดเอง**', 'คลิกขวาที่โน้ตและเลือก **ตั้งค่าส่วนหัวกลุ่ม** เพื่อเพิ่มส่วนหัวเหนือโน้ตนั้น']
             },
             manualSortNewNotePlacement: {
                 name: 'ตำแหน่งโน้ตใหม่',
@@ -1283,7 +1400,7 @@ export const STRINGS_TH = {
             },
             defaultGrouping: {
                 name: 'การจัดกลุ่มเริ่มต้น',
-                desc: 'เมื่อเลือกไม่จัดกลุ่ม รายการที่เรียงแล้วจะคงเป็นรายการเดียวโดยไม่แบ่งกลุ่ม **ส่วนหัว**ใส่หัวข้อให้รายการดังกล่าวโดยไม่เปลี่ยนลำดับ: กำหนดเองแสดงส่วนหัวที่กำหนดไว้ใน frontmatter และวันที่แทรกส่วนหัววันที่ **กลุ่ม**จะจัดเรียงรายการใหม่: กลุ่มโฟลเดอร์และคุณสมบัติเรียงลำดับของตัวเอง และโน้ตในแต่ละกลุ่มเรียงตามลำดับการเรียง',
+                desc: 'เมื่อเลือกไม่จัดกลุ่ม รายการที่เรียงแล้วจะคงเป็นรายการเดียวโดยไม่แบ่งกลุ่ม **ส่วนหัว**ใส่หัวข้อให้รายการดังกล่าวโดยไม่เปลี่ยนลำดับ: กำหนดเองแสดงส่วนหัวที่กำหนดไว้ใน frontmatter และวันที่แทรกส่วนหัววันที่ **กลุ่ม**จะจัดเรียงรายการใหม่: กลุ่มโฟลเดอร์ ประเภทไฟล์ และคุณสมบัติเรียงลำดับของตัวเอง และโน้ตในแต่ละกลุ่มเรียงตามลำดับการเรียง',
                 families: {
                     headers: 'ส่วนหัว',
                     groups: 'กลุ่ม'
@@ -1292,7 +1409,8 @@ export const STRINGS_TH = {
                     none: 'ไม่จัดกลุ่ม',
                     custom: 'กำหนดเอง',
                     date: 'วันที่',
-                    folder: 'โฟลเดอร์'
+                    folder: 'โฟลเดอร์',
+                    'file-type': 'ประเภทไฟล์'
                 }
             },
             alwaysShowAllTagAndPropertyPills: {
@@ -1492,6 +1610,10 @@ export const STRINGS_TH = {
                 name: 'เปิดโน้ตใหม่ในแท็บใหม่',
                 desc: 'เมื่อเปิดใช้งาน คำสั่งสร้างโน้ตใหม่จะเปิดโน้ตในแท็บใหม่ เมื่อปิดใช้งาน โน้ตจะแทนที่แท็บปัจจุบัน'
             },
+            inlineRename: {
+                name: 'เปลี่ยนชื่อในบรรทัด',
+                desc: 'เมื่อปิดใช้งาน การเปลี่ยนชื่อไฟล์ โฟลเดอร์ แท็ก หรือคีย์คุณสมบัติจะเปิดกล่องโต้ตอบ'
+            },
             autoRevealActiveNote: {
                 name: 'แสดงโน้ตที่ใช้งานอัตโนมัติ',
                 desc: 'แสดงโน้ตอัตโนมัติเมื่อเปิดจาก Quick Switcher, ลิงก์, หรือการค้นหา'
@@ -1516,10 +1638,6 @@ export const STRINGS_TH = {
             autoSelectFirstNote: {
                 name: 'เลือกโน้ตแรกอัตโนมัติ',
                 desc: 'เปิดโน้ตแรกอัตโนมัติเมื่อสลับโฟลเดอร์ แท็ก หรือคุณสมบัติ'
-            },
-            disableShortcutAutoScroll: {
-                name: 'ปิดการเลื่อนอัตโนมัติสำหรับทางลัด',
-                desc: 'อย่าเลื่อนแผงนำทางเมื่อคลิกรายการในทางลัด'
             },
             expandOnSelection: {
                 name: 'ขยายเมื่อเลือก',
@@ -1607,8 +1725,6 @@ export const STRINGS_TH = {
             calendarLocale: {
                 name: 'ภาษา',
                 desc: 'ควบคุมการจัดรูปแบบวันที่ในปฏิทิน การนับสัปดาห์ และวันแรกของสัปดาห์',
-                weekPathMismatchWarning:
-                    'ปฏิทินที่มองเห็นได้และเส้นทางโน้ตรายสัปดาห์ใช้วันเริ่มต้นของสัปดาห์หรือการนับสัปดาห์ที่แตกต่างกัน',
                 options: {
                     systemDefault: 'ค่าเริ่มต้น'
                 }
@@ -1709,11 +1825,11 @@ export const STRINGS_TH = {
                 name: 'ตำแหน่งโฟลเดอร์เทมเพลต',
                 desc: 'ตัวเลือกไฟล์เทมเพลตแสดงโน้ตจากโฟลเดอร์นี้',
                 placeholder: 'เทมเพลต',
-                usage: 'ใช้โดยโน้ตปฏิทินและโน้ตโฟลเดอร์ กำหนดค่าเทมเพลตใน ปฏิทิน > การรวมปฏิทิน และ โฟลเดอร์และโน้ตโฟลเดอร์ > ไฟล์โน้ตโฟลเดอร์'
+                usage: 'เทมเพลตในโฟลเดอร์เทมเพลตใช้โดยโน้ตปฏิทิน โน้ตโฟลเดอร์ เทมเพลตโฟลเดอร์ และโน้ตใหม่จากเทมเพลต กำหนดค่าเทมเพลตปฏิทินใน ปฏิทิน > การรวมปฏิทิน และเทมเพลตโน้ตโฟลเดอร์ใน โฟลเดอร์และโน้ตโฟลเดอร์ > ไฟล์โน้ตโฟลเดอร์'
             },
             calendarDailyNotePattern: {
                 name: 'โน้ตรายวัน',
-                desc: 'กำหนดเส้นทางโดยใช้รูปแบบวันที่ Moment ใส่ชื่อโฟลเดอร์ย่อยในวงเล็บเหลี่ยม เช่น [Work]/YYYY คลิกไอคอนเทมเพลตเพื่อตั้งค่าเทมเพลต ตั้งค่าตำแหน่งโฟลเดอร์เทมเพลตในการดำเนินการกับไฟล์ > เทมเพลต',
+                desc: 'กำหนดเส้นทางโดยใช้รูปแบบวันที่ Moment ใส่ชื่อโฟลเดอร์ย่อยในวงเล็บเหลี่ยม เช่น [Work]/YYYY คลิกไอคอนเทมเพลตเพื่อตั้งค่าเทมเพลต ตั้งค่าตำแหน่งโฟลเดอร์เทมเพลตในการดำเนินการกับไฟล์และเทมเพลต > เทมเพลต',
                 placeholder: 'YYYY/YYYYMMDD',
                 parsingError: 'รูปแบบต้องสามารถจัดรูปแบบและแยกวิเคราะห์กลับเป็นวันที่แบบเต็ม (ปี เดือน วัน) ได้'
             },
@@ -1721,23 +1837,59 @@ export const STRINGS_TH = {
                 momentDescPrefix: 'กำหนดเส้นทางโดยใช้ ',
                 momentLinkText: 'รูปแบบวันที่ Moment',
                 momentDescSuffix:
-                    ' ใส่ชื่อโฟลเดอร์ย่อยในวงเล็บเหลี่ยม เช่น [Work]/YYYY คลิกไอคอนเทมเพลตเพื่อตั้งค่าเทมเพลต ตั้งค่าตำแหน่งโฟลเดอร์เทมเพลตในการดำเนินการกับไฟล์ > เทมเพลต',
-                templateTokenNoticeLabel: 'สำคัญ!',
-                templateTokenNotice:
-                    'การรองรับเทมเพลตต้องใช้ปลั๊กอิน Templater รูปแบบในตัว เช่น {{date}} และ {{title}} ใช้ได้เฉพาะเมื่อตั้ง {source} เป็น {option}',
-                example: 'รูปแบบปัจจุบัน: {path}'
+                    ' ใส่ชื่อโฟลเดอร์ย่อยในวงเล็บเหลี่ยม เช่น [Work]/YYYY คลิกไอคอนเทมเพลตเพื่อตั้งค่าเทมเพลต ตั้งค่าตำแหน่งโฟลเดอร์เทมเพลตในการดำเนินการกับไฟล์และเทมเพลต > เทมเพลต',
+                example: 'รูปแบบปัจจุบัน: {path}',
+                weekYearWarning: '"gggg" และ "GGGG" เป็นปีตามสัปดาห์ วันที่ใกล้ปีใหม่จึงอาจได้ปีที่ผิด ใช้ "YYYY"'
             },
-            templaterSupport: {
-                installed: '✅ ติดตั้งปลั๊กอิน Templater พร้อมการรองรับเทมเพลตเต็มรูปแบบแล้ว',
-                missing: '⚠️ ติดตั้งปลั๊กอิน Templater เพื่อใช้การรองรับเทมเพลต'
+            templateEngine: {
+                name: 'เอนจินเทมเพลต',
+                desc: 'เอนจินที่ประมวลผลไฟล์เทมเพลตเมื่อ Notebook Navigator สร้างโน้ต อัตโนมัติจะใช้ Templater กับเทมเพลตที่มี <% เมื่อติดตั้งปลั๊กอิน Templater ไว้ เทมเพลตอื่นทั้งหมดใช้เอนจินในตัว',
+                options: {
+                    automatic: 'อัตโนมัติ',
+                    builtin: 'Notebook Navigator',
+                    templater: 'Templater'
+                },
+                templaterInstalled: 'ปลั๊กอิน Templater: ติดตั้งแล้ว',
+                templaterNotInstalled: 'ปลั๊กอิน Templater: ยังไม่ได้ติดตั้ง',
+                templaterAutomatic: 'เทมเพลตที่มีคำสั่ง Templater (<%) จะประมวลผลด้วย Templater ส่วนเทมเพลตอื่นทั้งหมดจะประมวลผลด้วยเอนจินในตัว',
+                templaterUsage: 'เทมเพลตทั้งหมดจะประมวลผลด้วย Templater โทเค็นในตัวในไฟล์เทมเพลตจะไม่ถูกแทนที่',
+                templaterMissingWarning:
+                    'ไม่สามารถสร้างโน้ตจากเทมเพลตได้ เปลี่ยน {setting} เป็น {automatic} หรือ {builtin} ใน {location} หรือติดตั้งและเปิดใช้งานปลั๊กอิน Templater',
+                tokens: 'โทเค็นในตัว: {{title}}, {{folder}}, {{path}}, {{date}}, {{date:FORMAT}}, {{date+1d}}, {{time}}, {{today}}, {{now}}, {{yesterday}}, {{tomorrow}}, {{monday}} ถึง {{sunday}}, {{cursor}} เขียน {{!date}} เพื่อคง {{date}} ไว้เป็นข้อความ',
+                usage: 'โทเค็นเทมเพลต เช่น {{title}} และ {{date}} จะถูกแทนที่เมื่อสร้างโน้ต กำหนดค่าเอนจินเทมเพลตได้ใน การดำเนินการกับไฟล์และเทมเพลต > เทมเพลต'
+            },
+            showFolderTemplateIcons: {
+                name: 'แสดงไอคอนเทมเพลตโฟลเดอร์',
+                desc: 'ทำเครื่องหมายโฟลเดอร์ที่มีเทมเพลตของตัวเองด้วยไอคอนในบานหน้าต่างนำทาง'
+            },
+            templateCommands: {
+                name: 'คำสั่ง',
+                desc: 'แต่ละคำสั่งจะสร้างโน้ตพร้อมชื่อไฟล์ที่สร้างให้ จากเทมเพลตของคำสั่งเองหรือเทมเพลตโฟลเดอร์ เรียกใช้จากแผงคำสั่ง หรือผูกกับปุ่มลัดหรือปุ่มบนแถบเครื่องมือ',
+                empty: 'ยังไม่ได้เพิ่มคำสั่ง',
+                add: 'เพิ่มคำสั่ง',
+                edit: 'แก้ไข',
+                unnamed: 'คำสั่งไม่มีชื่อ',
+                locationCurrent: 'โฟลเดอร์ปัจจุบัน',
+                locationFolder: 'โฟลเดอร์ที่กำหนด'
+            },
+            folderTemplates: {
+                name: 'เทมเพลตโฟลเดอร์',
+                desc: 'โน้ตใหม่ใช้เทมเพลตของโฟลเดอร์นั้นหรือของโฟลเดอร์แม่ที่ใกล้ที่สุด ตั้งเทมเพลตจากเมนูบริบทของโฟลเดอร์ เทมเพลตปฏิทิน โน้ตประจำวัน และโน้ตโฟลเดอร์มีความสำคัญกว่า',
+                empty: 'ยังไม่ได้ตั้งเทมเพลตโฟลเดอร์',
+                scopeSubfolders: 'โฟลเดอร์และโฟลเดอร์ย่อย',
+                scopeFolder: 'เฉพาะโฟลเดอร์นี้'
             },
             calendarWeeklyNotePattern: {
                 name: 'โน้ตรายสัปดาห์',
-                parsingError: 'รูปแบบต้องสามารถจัดรูปแบบและแยกวิเคราะห์กลับเป็นสัปดาห์แบบเต็ม (ปีของสัปดาห์ หมายเลขสัปดาห์) ได้',
-                weekPathMismatchWarning:
-                    'เส้นทางโน้ตรายสัปดาห์ใช้ภาษาของโน้ตตามรอบ ใช้ภาษาที่ตรงกัน หรือใช้ "GGGG" กับ "WW" สำหรับสัปดาห์ที่เริ่มจากวันจันทร์',
+                parsingError: 'รูปแบบต้องสามารถจัดรูปแบบและแยกวิเคราะห์กลับเป็นสัปดาห์แบบเต็ม (ปีและหมายเลขสัปดาห์ หรือ "YYYY" เดือน และวัน) ได้',
+                dailyNotePathError: 'รูปแบบนี้สร้างพาธเดียวกับรูปแบบโน้ตรายวัน ใช้รูปแบบอื่นสำหรับโน้ตรายสัปดาห์',
+                isoWeeksWarning:
+                    'โน้ตรายสัปดาห์ใช้สัปดาห์แบบ ISO ("W" หรือ "G") ปฏิทินจึงเริ่มสัปดาห์ในวันจันทร์และแสดงหมายเลขสัปดาห์แบบ ISO ใช้ "gggg" กับ "ww" สำหรับสัปดาห์ที่เป็นไปตามภาษา',
+                calendarYearWarning: 'โน้ตรายสัปดาห์ใช้ปีจาก "YYYY" สัปดาห์ที่ 1 ที่เริ่มในเดือนธันวาคมจึงได้ปีก่อนหน้า ใช้ "GGGG" กับ "WW" หรือ "gggg" กับ "ww"',
                 mixedWeekTokensWarning:
-                    'รูปแบบนี้ผสมโทเค็นสัปดาห์ที่เริ่มจากวันจันทร์ ("W" หรือ "G") กับโทเค็นสัปดาห์ที่อิงตามภาษา ("w" หรือ "g") ใช้ชุดเดียวอย่างสม่ำเสมอ: "GGGG" กับ "WW" สำหรับสัปดาห์ที่เริ่มจากวันจันทร์ หรือ "gggg" กับ "ww" หากโน้ตรายสัปดาห์ควรเป็นไปตามภาษาที่เลือก'
+                    'โน้ตรายสัปดาห์ผสมโทเค็นสัปดาห์แบบ ISO ("W" หรือ "G") กับโทเค็นสัปดาห์ตามภาษา ("w" หรือ "g") ใช้ "GGGG" กับ "WW" สำหรับสัปดาห์แบบ ISO หรือ "gggg" กับ "ww" สำหรับสัปดาห์ที่เป็นไปตามภาษา',
+                weekPathMismatchWarning:
+                    'ภาษาของปฏิทินและภาษาของโน้ตตามรอบเริ่มหรือนับสัปดาห์ต่างกัน เส้นทางโน้ตรายสัปดาห์จึงไม่ตรงกับสัปดาห์ในปฏิทิน ตั้งค่าทั้งสองให้เป็นภาษาเดียวกัน หรือใช้ "GGGG" กับ "WW" สำหรับสัปดาห์แบบ ISO'
             },
             calendarMonthlyNotePattern: {
                 name: 'โน้ตรายเดือน',
@@ -1809,7 +1961,10 @@ export const STRINGS_TH = {
                     downloadButtonText: 'ดาวน์โหลด',
                     copyNotice: 'คัดลอกการตั้งค่าไปยังคลิปบอร์ดแล้ว',
                     downloadNotice: 'ส่งออกการตั้งค่าแล้ว',
-                    downloadError: 'ส่งออกการตั้งค่าล้มเหลว: {message}'
+                    downloadError: 'ส่งออกการตั้งค่าล้มเหลว: {message}',
+                    saveButtonText: 'บันทึกลงห้องนิรภัย',
+                    saveNotice: 'บันทึกการตั้งค่าไว้ที่ {path}',
+                    saveError: 'บันทึกการตั้งค่าล้มเหลว: {message}'
                 }
             },
             resetAllSettings: {
@@ -1829,6 +1984,10 @@ export const STRINGS_TH = {
                     cmdCtrl: 'คลิก Cmd/Ctrl',
                     optionAlt: 'คลิก Option/Alt'
                 }
+            },
+            openFilesOnMultiSelect: {
+                name: 'เปิดไฟล์เมื่อเลือกหลายรายการ',
+                desc: 'เมื่อปิดใช้งาน การเลือกหลายไฟล์จะไม่เปิดไฟล์เหล่านั้น'
             },
             enterToOpenFiles: {
                 name: 'กด Enter เพื่อเปิดไฟล์',
@@ -1899,7 +2058,7 @@ export const STRINGS_TH = {
             },
             vaultProfiles: {
                 name: 'โปรไฟล์ห้องนิรภัย',
-                desc: 'โปรไฟล์เก็บการมองเห็นประเภทไฟล์ ไฟล์ที่ซ่อน โฟลเดอร์ที่ซ่อน แท็กที่ซ่อน กฎคุณสมบัติสำหรับโน้ตที่ซ่อน ทางลัด และแบนเนอร์นำทาง สลับโปรไฟล์จากส่วนหัวแผงนำทาง',
+                desc: 'โปรไฟล์เก็บการมองเห็นประเภทไฟล์ ไฟล์ที่ซ่อน โฟลเดอร์ที่ซ่อน แท็กที่ซ่อน กฎคุณสมบัติสำหรับโน้ตที่ซ่อน ทางลัด และแบนเนอร์นำทาง สลับโปรไฟล์ที่นี่หรือจากตัวสลับโปรไฟล์ห้องนิรภัยในแผงนำทาง',
                 defaultName: 'ค่าเริ่มต้น',
                 addButton: 'เพิ่มโปรไฟล์',
                 editProfilesButton: 'แก้ไขโปรไฟล์',
@@ -1918,9 +2077,9 @@ export const STRINGS_TH = {
                     duplicateName: 'ชื่อโปรไฟล์มีอยู่แล้ว'
                 }
             },
-            vaultTitlePlacement: {
-                name: 'ตำแหน่งชื่อห้องนิรภัย',
-                desc: 'เลือกตำแหน่งที่จะแสดงชื่อห้องนิรภัย',
+            vaultProfileSwitcher: {
+                name: 'ตัวสลับโปรไฟล์ห้องนิรภัย',
+                desc: 'เลือกตำแหน่งที่จะแสดงตัวสลับโปรไฟล์ห้องนิรภัย',
                 options: {
                     header: 'แสดงในส่วนหัว',
                     navigation: 'แสดงในแผงนำทาง'
@@ -1950,7 +2109,7 @@ export const STRINGS_TH = {
             },
             showFileTags: {
                 name: 'แสดงแท็กไฟล์',
-                desc: 'แสดงแท็กที่คลิกได้ในรายการไฟล์'
+                desc: 'แสดงแท็กในรายการไฟล์'
             },
             showFullTagPaths: {
                 name: 'แสดงเส้นทางแท็กเต็ม',
@@ -1967,6 +2126,10 @@ export const STRINGS_TH = {
             showFileTagsInCompactMode: {
                 name: 'แสดงแท็กไฟล์ในโหมดกะทัดรัด',
                 desc: 'แสดงแท็กเมื่อวันที่ ตัวอย่าง และรูปภาพถูกซ่อน'
+            },
+            selectTagsOnClick: {
+                name: 'เลือกแท็กเมื่อคลิก',
+                desc: 'การคลิกป้ายแท็กจะเลือกแท็กในแผงนำทาง'
             },
             showFileProperties: {
                 name: 'แสดงคุณสมบัติไฟล์',
@@ -2044,13 +2207,17 @@ export const STRINGS_TH = {
                 name: 'แสดงคุณสมบัติแยกเป็นบรรทัด',
                 desc: 'แสดงแต่ละคุณสมบัติในบรรทัดของตัวเอง'
             },
-            linkPropertyPillsToNotes: {
-                name: 'เชื่อมโยงป้ายคุณสมบัติไปยังโน้ต',
-                desc: 'คลิกป้ายคุณสมบัติเพื่อเปิดโน้ตที่เชื่อมโยง'
+            selectPropertiesOnClick: {
+                name: 'เลือกคุณสมบัติเมื่อคลิก',
+                desc: 'การคลิกป้ายคุณสมบัติจะเลือกคุณสมบัติในแผงนำทาง'
             },
-            linkPropertyPillsToUrls: {
-                name: 'เชื่อมโยงป้ายคุณสมบัติไปยัง URL',
-                desc: 'คลิกป้ายคุณสมบัติเพื่อเปิด URL ที่เชื่อมโยง'
+            openLinkedNotesOnClick: {
+                name: 'เปิดโน้ตที่เชื่อมโยงเมื่อคลิก',
+                desc: 'การคลิกป้ายคุณสมบัติที่มีลิงก์โน้ตจะเปิดโน้ตที่เชื่อมโยง'
+            },
+            openUrlsOnClick: {
+                name: 'เปิด URL เมื่อคลิก',
+                desc: 'การคลิกป้ายคุณสมบัติที่มี URL จะเปิด URL นั้น'
             },
             dateFormat: {
                 name: 'รูปแบบวันที่',
@@ -2225,78 +2392,45 @@ export const STRINGS_TH = {
                     backgroundColor: 'สีพื้นหลัง'
                 }
             },
-            navRainbowFirstColor: {
-                name: 'สีแรก',
-                desc: 'สีแรกในไล่ระดับสีรุ้ง'
+            navRainbowIntensity: {
+                name: 'ความเข้มของสี (โปรไฟล์ห้องนิรภัย)',
+                desc: 'เมื่อใช้สีพื้นหลัง จะกำหนดความทึบของสีรุ้ง เมื่อใช้สีข้อความ จะกำหนดปริมาณสีรุ้งที่ผสมเข้ากับสีข้อความ'
             },
-            navRainbowLastColor: {
-                name: 'สีสุดท้าย',
-                desc: 'สีสุดท้ายในไล่ระดับสีรุ้ง'
+            navRainbowShortcuts: {
+                name: 'ทางลัด',
+                desc: 'ใส่สีทางลัดด้วยธีมสีรุ้งที่เลือก'
             },
-            navRainbowTransitionStyle: {
-                name: 'รูปแบบการเปลี่ยน',
-                desc: 'การประมาณค่าที่ใช้ระหว่างสีแรกและสีสุดท้าย',
-                options: {
-                    hue: 'เฉดสี',
-                    rgb: 'RGB'
-                }
+            navRainbowRecentItems: {
+                name: 'รายการล่าสุด',
+                desc: 'ใส่สีรายการล่าสุดด้วยธีมสีรุ้งที่เลือก'
             },
-            navRainbowApplyToShortcuts: {
-                name: 'ใช้กับทางลัด',
-                desc: 'ใช้สีรุ้งกับทางลัด'
+            navRainbowFolders: {
+                name: 'โฟลเดอร์',
+                desc: 'ใส่สีโฟลเดอร์ด้วยธีมสีรุ้งที่เลือก'
             },
-            navRainbowApplyToRecentItems: {
-                name: 'ใช้กับรายการล่าสุด',
-                desc: 'ใช้สีรุ้งกับรายการล่าสุด'
+            navRainbowFolderScope: 'ขอบเขตโฟลเดอร์',
+            navRainbowTags: {
+                name: 'แท็ก',
+                desc: 'ใส่สีแท็กด้วยธีมสีรุ้งที่เลือก'
             },
-            navRainbowApplyToFolders: {
-                name: 'ใช้กับโฟลเดอร์',
-                desc: 'ใช้สีรุ้งกับโฟลเดอร์'
+            navRainbowTagScope: 'ขอบเขตแท็ก',
+            navRainbowProperties: {
+                name: 'คุณสมบัติ',
+                desc: 'ใส่สีคุณสมบัติด้วยธีมสีรุ้งที่เลือก'
             },
-            navRainbowFolderScope: {
-                name: 'ขอบเขตโฟลเดอร์',
-                desc: 'เลือกระดับโฟลเดอร์ที่เริ่มกำหนดสี',
-                options: {
-                    root: 'ระดับราก',
-                    child: 'ระดับย่อย',
-                    all: 'ทุกระดับ'
-                }
+            navRainbowPropertyScope: 'ขอบเขตคุณสมบัติ',
+            navRainbowScopeOptions: {
+                root: 'ระดับราก',
+                child: 'ระดับย่อย',
+                all: 'ทุกระดับ'
             },
-            navRainbowApplyToTags: {
-                name: 'ใช้กับแท็ก',
-                desc: 'ใช้สีรุ้งกับแท็ก'
-            },
-            navRainbowTagScope: {
-                name: 'ขอบเขตแท็ก',
-                desc: 'เลือกระดับแท็กที่เริ่มกำหนดสี',
-                options: {
-                    root: 'ระดับราก',
-                    child: 'ระดับย่อย',
-                    all: 'ทุกระดับ'
-                }
-            },
-            navRainbowApplyToProperties: {
-                name: 'ใช้กับคุณสมบัติ',
-                desc: 'ใช้สีรุ้งกับคุณสมบัติ'
-            },
-            navRainbowConsistentBrightness: {
-                name: 'ความสว่างสม่ำเสมอข้ามเฉดสี', // (English: Consistent brightness across hues)
-                desc: 'ประมาณค่าความสว่างระหว่างสีเริ่มต้นและสีสุดท้ายระหว่างการเปลี่ยนเฉดสี' // (English: Interpolates brightness between the start and end colors during hue transitions.)
-            },
-            navRainbowSeparateThemeColors: {
-                name: 'แยกสีโหมดสว่างและโหมดมืด', // (English: Separate light and dark mode colors)
-                desc: 'ใช้สีรุ้งที่แตกต่างกันสำหรับโหมดสว่างและโหมดมืด' // (English: Use different rainbow colors for light mode and dark mode.)
+            navRainbowNoTheme: 'ไม่มี',
+            navRainbowThemes: {
+                name: 'ธีมสีรุ้ง',
+                desc: 'สร้าง แก้ไข และลบธีมสีรุ้งที่กำหนดเอง',
+                buttonText: 'จัดการธีม'
             },
             navRainbowCopyLightToDark: 'คัดลอกสีโหมดสว่างไปยังโหมดมืด', // (English: Copy light mode color to dark mode)
-            navRainbowPropertyScope: {
-                name: 'ขอบเขตคุณสมบัติ',
-                desc: 'เลือกระดับคุณสมบัติที่เริ่มกำหนดสี',
-                options: {
-                    root: 'ระดับราก',
-                    child: 'ระดับย่อย',
-                    all: 'ทุกระดับ'
-                }
-            },
             collapseItems: {
                 name: 'ยุบรายการ',
                 desc: 'เลือกว่าปุ่มขยาย/ยุบทั้งหมดจะมีผลกับอะไร',
@@ -2348,6 +2482,14 @@ export const STRINGS_TH = {
             showTags: {
                 name: 'แสดงแท็ก',
                 desc: 'แสดงส่วนแท็กในตัวนำทาง'
+            },
+            tagSource: {
+                name: 'แหล่งที่มาของแท็ก',
+                desc: 'เมื่อใช้ frontmatter เท่านั้น แท็กในเนื้อหาโน้ตจะถูกซ่อนและไม่เปลี่ยนแปลงเมื่อเปลี่ยนชื่อ นำออก หรือลบแท็ก',
+                options: {
+                    all: 'Frontmatter และเนื้อหาโน้ต',
+                    frontmatter: 'Frontmatter เท่านั้น'
+                }
             },
             showTagIcons: {
                 name: 'แสดงไอคอนแท็ก',
@@ -2434,7 +2576,7 @@ export const STRINGS_TH = {
             },
             folderNoteType: {
                 name: 'ประเภทโน้ตโฟลเดอร์เริ่มต้น',
-                desc: 'ประเภทโน้ตโฟลเดอร์ที่สร้างจากเมนูบริบท',
+                desc: 'ประเภทโน้ตโฟลเดอร์ที่สร้างจากเมนูบริบท และเป็นประเภทที่ใช้ก่อนเมื่อโฟลเดอร์มีโน้ตโฟลเดอร์หลายประเภท',
                 options: {
                     ask: 'ถามเมื่อสร้าง',
                     markdown: 'Markdown',
@@ -2448,7 +2590,7 @@ export const STRINGS_TH = {
             },
             folderNoteTemplate: {
                 name: 'เทมเพลตโน้ตโฟลเดอร์',
-                desc: 'ไฟล์เทมเพลตที่ใช้เมื่อสร้างโน้ตโฟลเดอร์ เทมเพลต Markdown สามารถใช้ Templater ได้ เทมเพลต Canvas และ Base จะถูกคัดลอกเป็นเนื้อหาไฟล์ ตั้งค่าตำแหน่งโฟลเดอร์เทมเพลตในการดำเนินการกับไฟล์ > เทมเพลต',
+                desc: 'ไฟล์เทมเพลตที่ใช้เมื่อสร้างโน้ตโฟลเดอร์ เทมเพลต Markdown สามารถใช้ Templater ได้ เทมเพลต Canvas และ Base จะถูกคัดลอกเป็นเนื้อหาไฟล์ ตั้งค่าตำแหน่งโฟลเดอร์เทมเพลตในการดำเนินการกับไฟล์และเทมเพลต > เทมเพลต',
                 formatWarning: 'รูปแบบเทมเพลตต้องตรงกับประเภทโน้ตโฟลเดอร์ที่เลือก: .md, .canvas หรือ .base'
             },
             folderNamesOpenFolderNotes: {
@@ -2561,6 +2703,11 @@ export const STRINGS_TH = {
                 desc: 'รายการฟิลด์ frontmatter คั่นด้วยเครื่องหมายจุลภาค ใช้ค่าแรกที่ไม่ว่าง กลับไปใช้ชื่อไฟล์',
                 placeholder: 'title, name'
             },
+            frontmatterNameFormat: {
+                name: 'รูปแบบชื่อโน้ต',
+                desc: 'ชื่อที่แสดงสำหรับโน้ตที่มีชื่อใน frontmatter {{name}} คือชื่อจาก frontmatter, {{filename}} คือชื่อไฟล์ และ {{date}} หรือ {{date:FORMAT}} คือวันที่ของโน้ตรายวัน เมื่อรูปแบบมี {{date}} โน้ตที่ไม่ใช่โน้ตรายวันจะแสดงเฉพาะชื่อจาก frontmatter',
+                placeholder: '{{name}}'
+            },
             frontmatterCreatedField: {
                 name: 'ฟิลด์การประทับเวลาที่สร้าง',
                 desc: 'ชื่อฟิลด์ frontmatter สำหรับการประทับเวลาที่สร้าง เว้นว่างเพื่อใช้เฉพาะวันที่ระบบไฟล์',
@@ -2584,10 +2731,14 @@ export const STRINGS_TH = {
                 buttonText: '❤️ สปอนเซอร์',
                 coffeeButton: '☕️ เลี้ยงกาแฟ'
             },
-            otherPlugins: {
-                name: 'ดูปลั๊กอินอื่นของฉัน',
-                betterPaste: 'จัดระเบียบข้อความ ลิงก์ และรูปภาพที่วาง',
-                pixelPerfectImage: 'ปรับขนาดภาพได้แม่นยำและอื่น ๆ'
+            markdownPointBanner: {
+                atTop: {
+                    name: 'แสดงแบนเนอร์ MarkdownPoint ที่ด้านบนของการตั้งค่า',
+                    desc: 'ปิดเพื่อแสดงแบนเนอร์ไว้ด้านล่างการตั้งค่า'
+                },
+                notes: '{app} สำหรับโน้ตของคุณ',
+                slides: '{app} สำหรับสไลด์ของคุณ',
+                platforms: 'ใช้ฟรีบน Linux, Mac และ Windows'
             },
             checkForNewVersionOnStart: {
                 name: 'ตรวจสอบเวอร์ชันใหม่เมื่อเริ่ม',

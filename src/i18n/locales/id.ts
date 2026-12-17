@@ -21,6 +21,11 @@
  * Organized by feature/component for easy maintenance
  */
 export const STRINGS_ID = {
+    language: {
+        downloading: 'Mengunduh bahasa…',
+        continueInEnglish: 'Lanjutkan dalam bahasa Inggris',
+        downloadFailed: 'Unduhan bahasa gagal. Notebook Navigator menggunakan bahasa Inggris.'
+    },
     // Common UI elements
     common: {
         cancel: 'Batal',
@@ -30,7 +35,6 @@ export const STRINGS_ID = {
         restoreDefault: 'Pulihkan default', // Button text for restoring values to defaults (English: Restore default)
         submit: 'Kirim',
         save: 'Simpan', // Button text for saving settings and dialogs (English: Save)
-        configure: 'Konfigurasi', // Generic button label used when opening a configuration dialog (English: Configure)
         lightMode: 'Mode terang', // Label for light theme mode (English: Light mode)
         darkMode: 'Mode gelap', // Label for dark theme mode (English: Dark mode)
         noSelection: 'Tidak ada pilihan',
@@ -58,6 +62,14 @@ export const STRINGS_ID = {
         manualSortHint: 'Seret untuk mengatur ulang. Urutan disimpan sebagai nilai indeks numerik di properti "{property}".',
         manualSortNonMarkdownHint: 'File non-Markdown ditampilkan di bawah dan tidak dapat diatur ulang.',
         unsortedSection: 'Belum diurutkan',
+        // MarkdownPoint presentation rows: the cover slide count and the presentation.mdpoint detail labels
+        presentation: {
+            slideCount: '{count} slide',
+            slideCountOne: '1 slide',
+            theme: 'Tema',
+            slides: 'Slide',
+            size: 'Ukuran'
+        },
         propertyGroupNoValue: 'Tidak ada',
         manualSortDone: 'Selesai',
         manualSortMultipleWriteFailure: '{count} file gagal; pertama: {path}: {message}'
@@ -80,12 +92,14 @@ export const STRINGS_ID = {
         reorderRootFoldersTitle: 'Atur ulang navigasi',
         reorderRootFoldersHint: 'Gunakan panah atau seret untuk mengatur ulang',
         vaultRootLabel: 'Vault',
-        resetRootToAlpha: 'Atur ulang ke urutan abjad',
-        resetRootToFrequency: 'Atur ulang ke urutan frekuensi',
+        resetAllFolders: 'Atur ulang semua folder',
+        resetAllTags: 'Atur ulang semua tag',
+        resetAllProperties: 'Atur ulang semua properti',
         pinShortcuts: 'Sematkan pintasan',
         pinShortcutsAndRecentFiles: 'Sematkan pintasan dan file terbaru',
         unpinShortcuts: 'Lepas sematan pintasan',
         unpinShortcutsAndRecentFiles: 'Lepas sematan pintasan dan file terbaru',
+        resizePinnedShortcuts: 'Ubah ukuran pintasan yang disematkan',
         profileMenuAria: 'Ubah profil vault'
     },
 
@@ -116,8 +130,17 @@ export const STRINGS_ID = {
     },
 
     dailyNotes: {
-        templateReadFailed: 'Gagal membaca template catatan harian.',
         createFailed: 'Tidak dapat membuat catatan harian.'
+    },
+
+    templates: {
+        invalidTokens: 'Template "{name}" berisi token yang tidak valid: {tokens}',
+        invalidFileNameTokens: 'Format nama file "{name}" berisi token yang tidak valid: {tokens}',
+        readFailed: 'Template "{name}" tidak dapat dibaca. Catatan dibuat tanpa template.',
+        folderNotSet: 'Atur folder template di Operasi file & template > Template sebelum membuat catatan dari template.',
+        templateNotFound: 'Template "{name}" tidak ditemukan.',
+        folderNotFound: 'Folder "{name}" tidak ditemukan.',
+        templaterMissing: 'Plugin Templater tidak terpasang. Ubah mesin template di Operasi file & template > Template.'
     },
 
     shortcuts: {
@@ -136,7 +159,15 @@ export const STRINGS_ID = {
         remove: 'Hapus dari pintasan',
         removeAll: 'Hapus semua pintasan',
         removeAllConfirm: 'Hapus semua pintasan?',
-        folderNotesPinned: 'Menyematkan {count} catatan folder'
+        folderNotesPinned: 'Menyematkan {count} catatan folder',
+        addPeriodicNote: 'Tambahkan catatan berkala',
+        periodicNotes: {
+            day: 'Catatan harian',
+            week: 'Catatan mingguan',
+            month: 'Catatan bulanan',
+            quarter: 'Catatan kuartalan',
+            year: 'Catatan tahunan'
+        }
     },
 
     // Pane header
@@ -234,10 +265,12 @@ export const STRINGS_ID = {
                     items: [
                         '`.key` Sertakan catatan dengan kunci properti yang dimulai dengan `key`.',
                         '`.key=value` Sertakan catatan yang nilai propertinya mengandung `value`.',
+                        '`.key=null` Sertakan catatan yang memiliki properti `key` tanpa nilai. `.key="null"` mencari teks `null`.',
                         '`."Reading Status"` Sertakan catatan dengan kunci properti yang mengandung spasi.',
                         '`."Reading Status"="In Progress"` Kunci dan nilai yang mengandung spasi harus diapit tanda kutip ganda.',
                         '`-.key` Kecualikan catatan dengan kunci properti yang dimulai dengan `key`.',
                         '`-.key=value` Kecualikan catatan yang nilai propertinya mengandung `value`.',
+                        '`-.key=null` Kecualikan catatan yang memiliki properti `key` tanpa nilai.',
                         'Cmd/Ctrl+Klik properti untuk menambahkan dengan AND. Cmd/Ctrl+Shift+Klik untuk menambahkan dengan OR.'
                     ]
                 },
@@ -367,6 +400,9 @@ export const STRINGS_ID = {
             duplicateFolder: 'Duplikat folder',
             searchInFolder: 'Cari di folder',
             createFolderNote: 'Buat catatan folder',
+            setFolderTemplate: 'Atur template folder...',
+            changeFolderTemplate: 'Ubah template folder...',
+            removeFolderTemplate: 'Hapus template folder',
             detachFolderNote: 'Lepaskan catatan folder',
             deleteFolderNote: 'Hapus catatan folder',
             changeIcon: 'Ubah ikon',
@@ -401,6 +437,7 @@ export const STRINGS_ID = {
         },
         copy: {
             title: 'Salin',
+            name: 'nama',
             noteLink: 'tautan catatan',
             fileLink: 'tautan file',
             noteLinkAsFootnote: 'tautan catatan sebagai catatan kaki',
@@ -518,8 +555,59 @@ export const STRINGS_ID = {
             moveSourcesToTrash: 'Pindahkan catatan sumber ke sampah setelah digabung',
             mergeButton: 'Gabungkan'
         },
-        navRainbowSection: {
-            title: (section: string) => `Warna pelangi: ${section}`
+        navRainbowThemes: {
+            title: 'Tema pelangi',
+            builtInHeading: 'Tema bawaan',
+            customHeading: 'Tema kustom',
+            noCustomThemes: 'Duplikat tema bawaan atau buat tema baru.',
+            newTheme: 'Tema baru',
+            defaultName: 'Tema kustom',
+            copyName: (name: string) => `${name} (salinan)`,
+            duplicate: 'Duplikat',
+            edit: 'Edit',
+            deleteTitle: 'Hapus tema pelangi',
+            deleteMessage: (name: string) => `Hapus "${name}"? Bagian yang menggunakannya diatur ke "Tidak ada".`,
+            builtInNames: {
+                rainbow: 'Pelangi',
+                'color-cycle': 'Siklus warna',
+                pastel: 'Pastel',
+                fire: 'Api',
+                ice: 'Es',
+                ocean: 'Samudra',
+                forest: 'Hutan',
+                sunset: 'Senja',
+                '70s': '70-an',
+                '80s': '80-an'
+            }
+        },
+        navRainbowThemeEditor: {
+            newTitle: 'Tema pelangi baru',
+            editTitle: 'Edit tema pelangi',
+            name: 'Nama',
+            transitionStyle: {
+                name: 'Gaya transisi',
+                desc: 'Interpolasi yang digunakan di antara warna.',
+                options: {
+                    hue: 'Rona',
+                    rgb: 'RGB'
+                }
+            },
+            consistentBrightness: {
+                name: 'Kecerahan konsisten di seluruh warna',
+                desc: 'Menginterpolasi kecerahan di antara warna selama transisi rona.'
+            },
+            separateDarkColors: {
+                name: 'Pisahkan warna mode terang dan gelap',
+                desc: 'Gunakan warna yang berbeda untuk mode terang dan mode gelap.'
+            },
+            colors: 'Warna',
+            addColor: 'Tambahkan warna',
+            removeColor: 'Hapus warna',
+            reverseColors: 'Balik urutan warna',
+            colorStop: (index: number) => `Warna ${index}`,
+            position: 'Posisi',
+            preview: 'Pratinjau',
+            previewItem: (index: number) => `Folder ${index}`
         },
         iconPicker: {
             searchPlaceholder: 'Cari ikon...',
@@ -720,7 +808,28 @@ export const STRINGS_ID = {
                 dismiss: 'untuk menutup'
             }
         },
-        calendarTemplate: {
+        templateCommand: {
+            titleAdd: 'Tambah perintah',
+            titleEdit: 'Edit perintah',
+            name: 'Nama perintah',
+            namePlaceholder: 'Catatan rapat baru',
+            template: 'Template',
+            templateDesc: 'Opsional. Tanpa template, template folder dari folder tujuan diterapkan jika ada.',
+            templatePlaceholder: 'Template/Rapat.md',
+            fileNameFormat: 'Format nama file',
+            fileNameFormatDesc:
+                'Token seperti {{date:YYYYMMDD}} dan {{prompt:Judul}} diganti saat perintah dijalankan. Setiap prompt meminta nilai, dan label yang sama di template menerima nilai yang sama. {{number}} satu lebih besar dari nomor tertinggi yang dipakai catatan di folder dengan pola nama yang sama, dan {{number:00}} mengisinya dengan nol di depan. Template juga dapat memakai {{number}}, dan {{title}} menyisipkan nama file yang dihasilkan.',
+            fileNameFormatPlaceholder: '{{date:YYYYMMDD}} {{prompt:Judul}}',
+            location: 'Lokasi',
+            folder: 'Folder',
+            folderPlaceholder: 'Rapat',
+            icon: 'Ikon',
+            placement: 'Tombol',
+            placementNone: 'Tidak ada',
+            placementRibbon: 'Ribbon',
+            placementTabBar: 'Bilah tab'
+        },
+        templateFile: {
             placeholder: 'Cari template...',
             instructions: {
                 navigate: 'untuk navigasi',
@@ -844,6 +953,7 @@ export const STRINGS_ID = {
             folderNoteConversionSuccess: 'Mengonversi file ke catatan folder di "{name}"',
             folderMoved: 'Memindahkan folder "{name}"',
             deepLinkCopied: 'URL Obsidian disalin ke papan klip',
+            nameCopied: 'Nama disalin ke papan klip',
             pathCopied: 'Path disalin ke papan klip',
             relativePathCopied: 'Path relatif disalin ke papan klip',
             linkCopied: 'Tautan disalin ke papan klip',
@@ -887,6 +997,7 @@ export const STRINGS_ID = {
             cannotMoveIntoSelf: 'Tidak dapat memindahkan folder ke dirinya sendiri atau subfolder.',
             itemAlreadyExists: 'Item bernama "{name}" sudah ada di lokasi ini.',
             failedToMove: 'Gagal memindahkan: {error}',
+            failedToCopy: 'Gagal menyalin "{name}": {error}',
             failedToAddTag: 'Gagal menambahkan tag "{tag}"',
             failedToSetProperty: 'Gagal memperbarui properti: {error}',
             failedToClearTags: 'Gagal menghapus tag',
@@ -899,7 +1010,9 @@ export const STRINGS_ID = {
             filesAlreadyHaveProperty: '{count} file sudah memiliki properti ini',
             noTagsToClear: 'Tidak ada tag untuk dihapus',
             fileImported: 'Mengimpor 1 file',
-            filesImported: 'Mengimpor {count} file'
+            filesImported: 'Mengimpor {count} file',
+            fileCopied: '1 file disalin',
+            filesCopied: '{count} file disalin'
         }
     },
 
@@ -922,6 +1035,9 @@ export const STRINGS_ID = {
         openMonthlyNote: 'Buka catatan bulanan',
         openQuarterlyNote: 'Buka catatan kuartalan',
         openYearlyNote: 'Buka catatan tahunan',
+        openNextPeriodicNote: 'Buka catatan berkala berikutnya',
+        openPreviousPeriodicNote: 'Buka catatan berkala sebelumnya',
+        openParentPeriodicNote: 'Buka catatan berkala induk',
         revealFile: 'Tampilkan file',
         search: 'Cari',
         searchVaultRoot: 'Cari di seluruh vault',
@@ -1022,8 +1138,6 @@ export const STRINGS_ID = {
             exportFailed: 'Gagal mengekspor laporan metadata'
         },
         index: {
-            label: 'Umum',
-            description: 'Catatan rilis, dukungan, profil vault, tipe file, dan kunci properti.',
             groups: {
                 about: 'Tentang'
             }
@@ -1041,11 +1155,13 @@ export const STRINGS_ID = {
             },
             appearanceAndBehavior: {
                 label: 'Tampilan & perilaku',
-                description: 'Perilaku, navigasi keyboard, tombol mouse, tampilan, dan pemformatan.',
+                description: 'Perilaku, navigasi keyboard, tombol mouse, panel ganda, tampilan, dan pemformatan.',
                 groups: {
                     startup: 'Startup',
                     keyboardNavigation: 'Navigasi keyboard',
+                    multiSelection: 'Multi-pilih',
                     mouseButtons: 'Tombol mouse',
+                    dualPane: 'Panel ganda',
                     desktopAppearance: 'Tampilan desktop',
                     mobileAppearance: 'Tampilan seluler',
                     appearance: 'Tampilan',
@@ -1104,10 +1220,12 @@ export const STRINGS_ID = {
                 }
             },
             fileOperations: {
-                label: 'Operasi file',
-                description: 'Folder template, konfirmasi hapus, lampiran, dan perilaku konflik saat memindahkan file.',
+                label: 'Operasi file & template',
+                description:
+                    'Template, perintah pembuatan catatan, konfirmasi hapus, lampiran, dan perilaku konflik saat memindahkan file.',
                 groups: {
-                    templates: 'Template'
+                    templates: 'Template',
+                    templateCommands: 'Perintah pembuatan catatan'
                 }
             },
             frontmatterFields: {
@@ -1149,7 +1267,8 @@ export const STRINGS_ID = {
                 description: 'Diagnostik, pembersihan metadata, impor/ekspor, dan pengaturan ulang.',
                 groups: {
                     maintenance: 'Pemeliharaan',
-                    resetSettings: 'Atur ulang pengaturan'
+                    resetSettings: 'Atur ulang pengaturan',
+                    thirdPartyLicenses: 'Lisensi pihak ketiga'
                 }
             }
         },
@@ -1167,6 +1286,10 @@ export const STRINGS_ID = {
                     listPane: 'Tampilkan di panel daftar',
                     hidden: 'Jangan tampilkan'
                 }
+            },
+            colorListPaneTitle: {
+                name: 'Warnai judul panel daftar',
+                desc: 'Menerapkan warna folder, tag, atau properti yang dipilih ke judul panel daftar.'
             },
             defaultSortOrder: {
                 name: 'Urutan default',
@@ -1290,7 +1413,7 @@ export const STRINGS_ID = {
             },
             defaultGrouping: {
                 name: 'Pengelompokan default',
-                desc: 'Tanpa pengelompokan mempertahankan daftar yang diurutkan tetap datar. **Header** memberi anotasi pada daftar tersebut tanpa mengubah urutannya: Kustom menampilkan header yang didefinisikan dalam frontmatter dan Tanggal menyisipkan header tanggal. **Grup** mengurutkan ulang daftar: grup folder dan properti diurutkan sendiri, dan catatan di dalam setiap grup mengikuti urutan yang dipilih.',
+                desc: 'Tanpa pengelompokan mempertahankan daftar yang diurutkan tetap datar. **Header** memberi anotasi pada daftar tersebut tanpa mengubah urutannya: Kustom menampilkan header yang didefinisikan dalam frontmatter dan Tanggal menyisipkan header tanggal. **Grup** mengurutkan ulang daftar: grup folder, jenis file, dan properti diurutkan sendiri, dan catatan di dalam setiap grup mengikuti urutan yang dipilih.',
                 families: {
                     headers: 'Header',
                     groups: 'Grup'
@@ -1299,7 +1422,8 @@ export const STRINGS_ID = {
                     none: 'Tanpa pengelompokan',
                     custom: 'Kustom',
                     date: 'Tanggal',
-                    folder: 'Folder'
+                    folder: 'Folder',
+                    'file-type': 'Jenis file'
                 }
             },
             alwaysShowAllTagAndPropertyPills: {
@@ -1499,6 +1623,10 @@ export const STRINGS_ID = {
                 name: 'Buka catatan baru di tab baru',
                 desc: 'Jika diaktifkan, perintah Buat catatan baru membuka catatan di tab baru. Jika dinonaktifkan, catatan menggantikan tab saat ini.'
             },
+            inlineRename: {
+                name: 'Ubah nama langsung',
+                desc: 'Jika dinonaktifkan, mengubah nama file, folder, tag, atau kunci properti membuka dialog.'
+            },
             autoRevealActiveNote: {
                 name: 'Auto-tampilkan catatan aktif',
                 desc: 'Secara otomatis menampilkan catatan saat dibuka dari Quick Switcher, tautan, atau pencarian.'
@@ -1523,10 +1651,6 @@ export const STRINGS_ID = {
             autoSelectFirstNote: {
                 name: 'Auto-pilih catatan pertama',
                 desc: 'Secara otomatis membuka catatan pertama saat beralih folder, tag, atau properti.'
-            },
-            disableShortcutAutoScroll: {
-                name: 'Nonaktifkan auto-gulir untuk pintasan',
-                desc: 'Jangan gulir panel navigasi saat mengklik item di pintasan.'
             },
             expandOnSelection: {
                 name: 'Luaskan saat dipilih',
@@ -1614,8 +1738,6 @@ export const STRINGS_ID = {
             calendarLocale: {
                 name: 'Bahasa',
                 desc: 'Mengontrol format tanggal kalender, penomoran minggu, dan hari pertama dalam seminggu.',
-                weekPathMismatchWarning:
-                    'Kalender yang terlihat dan jalur catatan mingguan menggunakan awal minggu atau penomoran minggu yang berbeda.',
                 options: {
                     systemDefault: 'Default'
                 }
@@ -1716,11 +1838,11 @@ export const STRINGS_ID = {
                 name: 'Lokasi folder template',
                 desc: 'Pemilih file template menampilkan catatan dari folder ini.',
                 placeholder: 'Template',
-                usage: 'Digunakan oleh catatan kalender dan catatan folder. Konfigurasi template di Kalender > Integrasi kalender dan Folder & catatan folder > File catatan folder.'
+                usage: 'Template di folder template digunakan oleh catatan kalender, catatan folder, template folder, dan Catatan baru dari template. Konfigurasi template kalender di Kalender > Integrasi kalender dan template catatan folder di Folder & catatan folder > File catatan folder.'
             },
             calendarDailyNotePattern: {
                 name: 'Catatan harian',
-                desc: 'Format jalur menggunakan format tanggal Moment. Bungkus nama subfolder dalam tanda kurung, misal [Work]/YYYY. Klik ikon template untuk mengatur template. Atur lokasi folder template di Operasi file > Template.',
+                desc: 'Format jalur menggunakan format tanggal Moment. Bungkus nama subfolder dalam tanda kurung, misal [Work]/YYYY. Klik ikon template untuk mengatur template. Atur lokasi folder template di Operasi file & template > Template.',
                 placeholder: 'YYYY/YYYYMMDD',
                 parsingError: 'Pola harus dapat diformat dan diparse kembali sebagai tanggal lengkap (tahun, bulan, hari).'
             },
@@ -1728,23 +1850,63 @@ export const STRINGS_ID = {
                 momentDescPrefix: 'Format jalur menggunakan ',
                 momentLinkText: 'format tanggal Moment',
                 momentDescSuffix:
-                    '. Bungkus nama subfolder dalam tanda kurung, misal [Work]/YYYY. Klik ikon template untuk mengatur template. Atur lokasi folder template di Operasi file > Template.',
-                templateTokenNoticeLabel: 'Penting!',
-                templateTokenNotice:
-                    'Dukungan template memerlukan plugin Templater. Format bawaan seperti {{date}} dan {{title}} hanya berfungsi jika {source} disetel ke {option}.',
-                example: 'Sintaks saat ini: {path}'
+                    '. Bungkus nama subfolder dalam tanda kurung, misal [Work]/YYYY. Klik ikon template untuk mengatur template. Atur lokasi folder template di Operasi file & template > Template.',
+                example: 'Sintaks saat ini: {path}',
+                weekYearWarning:
+                    '"gggg" dan "GGGG" adalah tahun minggu, sehingga tanggal di sekitar Tahun Baru bisa mendapat tahun yang salah. Gunakan "YYYY".'
             },
-            templaterSupport: {
-                installed: '✅ Plugin Templater terpasang dengan dukungan template penuh.',
-                missing: '⚠️ Pasang plugin Templater untuk dukungan template.'
+            templateEngine: {
+                name: 'Mesin template',
+                desc: 'Mesin yang memproses file template saat Notebook Navigator membuat catatan. Otomatis menggunakan Templater untuk template yang berisi <% saat plugin Templater terpasang. Semua template lainnya menggunakan mesin bawaan.',
+                options: {
+                    automatic: 'Otomatis',
+                    builtin: 'Notebook Navigator',
+                    templater: 'Templater'
+                },
+                templaterInstalled: 'Plugin Templater: terpasang',
+                templaterNotInstalled: 'Plugin Templater: tidak terpasang',
+                templaterAutomatic:
+                    'Template yang berisi perintah Templater (<%) diproses oleh Templater. Semua template lainnya diproses oleh mesin bawaan.',
+                templaterUsage: 'Semua template diproses oleh Templater. Token bawaan di file template tidak diganti.',
+                templaterMissingWarning:
+                    'Catatan tidak dapat dibuat dari template. Ubah {setting} ke {automatic} atau {builtin} di {location}, atau pasang dan aktifkan plugin Templater.',
+                tokens: 'Token bawaan: {{title}}, {{folder}}, {{path}}, {{date}}, {{date:FORMAT}}, {{date+1d}}, {{time}}, {{today}}, {{now}}, {{yesterday}}, {{tomorrow}}, {{monday}} hingga {{sunday}}, {{cursor}}. Tulis {{!date}} untuk mempertahankan {{date}} sebagai teks.',
+                usage: 'Token template seperti {{title}} dan {{date}} diganti saat catatan dibuat. Konfigurasi mesin template di Operasi file & template > Template.'
+            },
+            showFolderTemplateIcons: {
+                name: 'Tampilkan ikon template folder',
+                desc: 'Menandai folder yang memiliki template sendiri dengan ikon di panel navigasi.'
+            },
+            templateCommands: {
+                name: 'Perintah',
+                desc: 'Setiap perintah membuat catatan dengan nama file yang dihasilkan, dari templatenya sendiri atau template folder. Jalankan dari palet perintah, atau kaitkan dengan pintasan atau tombol.',
+                empty: 'Belum ada perintah.',
+                add: 'Tambah perintah',
+                edit: 'Edit',
+                unnamed: 'Perintah tanpa nama',
+                locationCurrent: 'Folder saat ini',
+                locationFolder: 'Folder tertentu'
+            },
+            folderTemplates: {
+                name: 'Template folder',
+                desc: 'Catatan baru menggunakan template foldernya atau folder induk terdekat. Atur template dari menu konteks folder. Template kalender, catatan harian, dan catatan folder lebih diutamakan.',
+                empty: 'Belum ada template folder.',
+                scopeSubfolders: 'Folder dan subfolder',
+                scopeFolder: 'Hanya folder ini'
             },
             calendarWeeklyNotePattern: {
                 name: 'Catatan mingguan',
-                parsingError: 'Pola harus dapat diformat dan diparse kembali sebagai minggu lengkap (tahun minggu, nomor minggu).',
-                weekPathMismatchWarning:
-                    'Jalur catatan mingguan menggunakan bahasa catatan berkala. Gunakan bahasa yang cocok, atau gunakan "GGGG" dengan "WW" untuk minggu berbasis Senin.',
+                parsingError:
+                    'Pola harus dapat diformat dan diparse kembali sebagai minggu lengkap (tahun dan nomor minggu, atau "YYYY", bulan dan tanggal).',
+                dailyNotePathError: 'Pola membuat jalur yang sama dengan pola catatan harian. Gunakan pola lain untuk catatan mingguan.',
+                isoWeeksWarning:
+                    'Catatan mingguan menggunakan minggu ISO ("W" atau "G"), sehingga kalender memulai minggu pada hari Senin dan menampilkan nomor minggu ISO. Gunakan "gggg" dengan "ww" untuk minggu yang mengikuti bahasa.',
+                calendarYearWarning:
+                    'Catatan mingguan mengambil tahun dari "YYYY", sehingga minggu 1 yang dimulai pada bulan Desember mendapat tahun sebelumnya. Gunakan "GGGG" dengan "WW", atau "gggg" dengan "ww".',
                 mixedWeekTokensWarning:
-                    'Pola ini menggabungkan token minggu berbasis Senin ("W" atau "G") dengan token minggu berbasis bahasa ("w" atau "g"). Gunakan satu set secara konsisten: "GGGG" dengan "WW" untuk minggu berbasis Senin, atau "gggg" dengan "ww" jika catatan mingguan harus mengikuti bahasa yang dipilih.'
+                    'Catatan mingguan mencampur token minggu ISO ("W" atau "G") dengan token minggu bahasa ("w" atau "g"). Gunakan "GGGG" dengan "WW" untuk minggu ISO, atau "gggg" dengan "ww" untuk minggu yang mengikuti bahasa.',
+                weekPathMismatchWarning:
+                    'Bahasa kalender dan bahasa catatan berkala memulai atau menomori minggu secara berbeda, sehingga jalur catatan mingguan tidak cocok dengan minggu di kalender. Atur keduanya ke bahasa yang sama, atau gunakan "GGGG" dengan "WW" untuk minggu ISO.'
             },
             calendarMonthlyNotePattern: {
                 name: 'Catatan bulanan',
@@ -1816,7 +1978,10 @@ export const STRINGS_ID = {
                     downloadButtonText: 'Unduh',
                     copyNotice: 'Pengaturan disalin ke papan klip.',
                     downloadNotice: 'Pengaturan diekspor.',
-                    downloadError: 'Gagal mengekspor pengaturan: {message}'
+                    downloadError: 'Gagal mengekspor pengaturan: {message}',
+                    saveButtonText: 'Simpan ke vault',
+                    saveNotice: 'Pengaturan disimpan ke {path}.',
+                    saveError: 'Gagal menyimpan pengaturan: {message}'
                 }
             },
             resetAllSettings: {
@@ -1836,6 +2001,10 @@ export const STRINGS_ID = {
                     cmdCtrl: 'Klik Cmd/Ctrl',
                     optionAlt: 'Klik Option/Alt'
                 }
+            },
+            openFilesOnMultiSelect: {
+                name: 'Buka file saat multi-pilih',
+                desc: 'Jika dinonaktifkan, memilih beberapa file tidak membukanya.'
             },
             enterToOpenFiles: {
                 name: 'Tekan Enter untuk membuka file',
@@ -1906,7 +2075,7 @@ export const STRINGS_ID = {
             },
             vaultProfiles: {
                 name: 'Profil vault',
-                desc: 'Profil menyimpan visibilitas jenis file, file tersembunyi, folder tersembunyi, tag tersembunyi, aturan properti untuk catatan tersembunyi, pintasan, dan banner navigasi. Beralih profil dari header panel navigasi.',
+                desc: 'Profil menyimpan visibilitas jenis file, file tersembunyi, folder tersembunyi, tag tersembunyi, aturan properti untuk catatan tersembunyi, pintasan, dan banner navigasi. Beralih profil di sini atau dari pengalih profil vault di panel navigasi.',
                 defaultName: 'Default',
                 addButton: 'Tambah profil',
                 editProfilesButton: 'Edit profil',
@@ -1926,9 +2095,9 @@ export const STRINGS_ID = {
                     duplicateName: 'Nama profil sudah ada'
                 }
             },
-            vaultTitlePlacement: {
-                name: 'Penempatan judul vault',
-                desc: 'Pilih di mana judul vault ditampilkan.',
+            vaultProfileSwitcher: {
+                name: 'Pengalih profil vault',
+                desc: 'Pilih di mana pengalih profil vault ditampilkan.',
                 options: {
                     header: 'Tampilkan di header',
                     navigation: 'Tampilkan di panel navigasi'
@@ -1958,7 +2127,7 @@ export const STRINGS_ID = {
             },
             showFileTags: {
                 name: 'Tampilkan tag file',
-                desc: 'Tampilkan tag yang dapat diklik di item file.'
+                desc: 'Tampilkan tag di item file.'
             },
             showFullTagPaths: {
                 name: 'Tampilkan path tag lengkap',
@@ -1975,6 +2144,10 @@ export const STRINGS_ID = {
             showFileTagsInCompactMode: {
                 name: 'Tampilkan tag file dalam mode kompak',
                 desc: 'Tampilkan tag saat tanggal, pratinjau, dan gambar disembunyikan.'
+            },
+            selectTagsOnClick: {
+                name: 'Pilih tag saat diklik',
+                desc: 'Mengklik pil tag memilih tag di panel navigasi.'
             },
             showFileProperties: {
                 name: 'Tampilkan properti file',
@@ -2052,13 +2225,17 @@ export const STRINGS_ID = {
                 name: 'Tampilkan properti pada baris terpisah',
                 desc: 'Tampilkan setiap properti pada barisnya sendiri.'
             },
-            linkPropertyPillsToNotes: {
-                name: 'Tautkan pil properti ke catatan',
-                desc: 'Klik pil properti untuk membuka catatan yang ditautkan.'
+            selectPropertiesOnClick: {
+                name: 'Pilih properti saat diklik',
+                desc: 'Mengklik pil properti memilih properti di panel navigasi.'
             },
-            linkPropertyPillsToUrls: {
-                name: 'Tautkan pil properti ke URL',
-                desc: 'Klik pil properti untuk membuka URL yang ditautkan.'
+            openLinkedNotesOnClick: {
+                name: 'Buka catatan tertaut saat diklik',
+                desc: 'Mengklik pil properti dengan tautan catatan membuka catatan yang ditautkan.'
+            },
+            openUrlsOnClick: {
+                name: 'Buka URL saat diklik',
+                desc: 'Mengklik pil properti dengan URL membuka URL tersebut.'
             },
             dateFormat: {
                 name: 'Format tanggal',
@@ -2233,78 +2410,45 @@ export const STRINGS_ID = {
                     backgroundColor: 'Warna latar'
                 }
             },
-            navRainbowFirstColor: {
-                name: 'Warna pertama',
-                desc: 'Warna pertama dalam gradien pelangi.'
+            navRainbowIntensity: {
+                name: 'Intensitas warna (profil vault)',
+                desc: 'Dengan warna latar, mengatur opasitas warna pelangi. Dengan warna teks, mengatur seberapa banyak warna pelangi dicampurkan ke warna teks.'
             },
-            navRainbowLastColor: {
-                name: 'Warna terakhir',
-                desc: 'Warna terakhir dalam gradien pelangi.'
+            navRainbowShortcuts: {
+                name: 'Pintasan',
+                desc: 'Mewarnai pintasan dengan tema pelangi yang dipilih.'
             },
-            navRainbowTransitionStyle: {
-                name: 'Gaya transisi',
-                desc: 'Interpolasi yang digunakan antara warna pertama dan terakhir.',
-                options: {
-                    hue: 'Rona',
-                    rgb: 'RGB'
-                }
+            navRainbowRecentItems: {
+                name: 'Item terbaru',
+                desc: 'Mewarnai item terbaru dengan tema pelangi yang dipilih.'
             },
-            navRainbowApplyToShortcuts: {
-                name: 'Terapkan ke pintasan',
-                desc: 'Terapkan warna pelangi ke pintasan.'
+            navRainbowFolders: {
+                name: 'Folder',
+                desc: 'Mewarnai folder dengan tema pelangi yang dipilih.'
             },
-            navRainbowApplyToRecentItems: {
-                name: 'Terapkan ke item terbaru',
-                desc: 'Terapkan warna pelangi ke item terbaru.'
+            navRainbowFolderScope: 'Cakupan folder',
+            navRainbowTags: {
+                name: 'Tag',
+                desc: 'Mewarnai tag dengan tema pelangi yang dipilih.'
             },
-            navRainbowApplyToFolders: {
-                name: 'Terapkan ke folder',
-                desc: 'Terapkan warna pelangi ke folder.'
+            navRainbowTagScope: 'Cakupan tag',
+            navRainbowProperties: {
+                name: 'Properti',
+                desc: 'Mewarnai properti dengan tema pelangi yang dipilih.'
             },
-            navRainbowFolderScope: {
-                name: 'Cakupan folder',
-                desc: 'Pilih level folder mana yang memulai penetapan warna.',
-                options: {
-                    root: 'Level akar',
-                    child: 'Level anak',
-                    all: 'Setiap level'
-                }
+            navRainbowPropertyScope: 'Cakupan properti',
+            navRainbowScopeOptions: {
+                root: 'Level akar',
+                child: 'Level anak',
+                all: 'Setiap level'
             },
-            navRainbowApplyToTags: {
-                name: 'Terapkan ke tag',
-                desc: 'Terapkan warna pelangi ke tag.'
-            },
-            navRainbowTagScope: {
-                name: 'Cakupan tag',
-                desc: 'Pilih level tag mana yang memulai penetapan warna.',
-                options: {
-                    root: 'Level akar',
-                    child: 'Level anak',
-                    all: 'Setiap level'
-                }
-            },
-            navRainbowApplyToProperties: {
-                name: 'Terapkan ke properti',
-                desc: 'Terapkan warna pelangi ke properti.'
-            },
-            navRainbowConsistentBrightness: {
-                name: 'Kecerahan konsisten di seluruh warna', // (English: Consistent brightness across hues)
-                desc: 'Menginterpolasi kecerahan antara warna awal dan akhir selama transisi warna.' // (English: Interpolates brightness between the start and end colors during hue transitions.)
-            },
-            navRainbowSeparateThemeColors: {
-                name: 'Pisahkan warna mode terang dan gelap', // (English: Separate light and dark mode colors)
-                desc: 'Gunakan warna pelangi yang berbeda untuk mode terang dan mode gelap.' // (English: Use different rainbow colors for light mode and dark mode.)
+            navRainbowNoTheme: 'Tidak ada',
+            navRainbowThemes: {
+                name: 'Tema pelangi',
+                desc: 'Buat, edit, dan hapus tema pelangi kustom.',
+                buttonText: 'Kelola tema'
             },
             navRainbowCopyLightToDark: 'Salin warna mode terang ke mode gelap', // (English: Copy light mode color to dark mode)
-            navRainbowPropertyScope: {
-                name: 'Cakupan properti',
-                desc: 'Pilih level properti mana yang memulai penetapan warna.',
-                options: {
-                    root: 'Level akar',
-                    child: 'Level anak',
-                    all: 'Setiap level'
-                }
-            },
             collapseItems: {
                 name: 'Ciutkan item',
                 desc: 'Pilih apa yang dipengaruhi tombol luaskan/ciutkan semua.',
@@ -2356,6 +2500,14 @@ export const STRINGS_ID = {
             showTags: {
                 name: 'Tampilkan tag',
                 desc: 'Tampilkan bagian tag di navigator.'
+            },
+            tagSource: {
+                name: 'Sumber tag',
+                desc: 'Jika opsi Hanya frontmatter dipilih, tag dalam isi catatan disembunyikan dan tidak berubah saat tag diubah namanya atau dihapus.',
+                options: {
+                    all: 'Frontmatter dan isi catatan',
+                    frontmatter: 'Hanya frontmatter'
+                }
             },
             showTagIcons: {
                 name: 'Tampilkan ikon tag',
@@ -2442,7 +2594,7 @@ export const STRINGS_ID = {
             },
             folderNoteType: {
                 name: 'Jenis catatan folder default',
-                desc: 'Jenis catatan folder yang dibuat dari menu konteks.',
+                desc: 'Jenis catatan folder yang dibuat dari menu konteks dan diutamakan saat folder memiliki catatan folder dari beberapa jenis.',
                 options: {
                     ask: 'Tanyakan saat membuat',
                     markdown: 'Markdown',
@@ -2456,7 +2608,7 @@ export const STRINGS_ID = {
             },
             folderNoteTemplate: {
                 name: 'Template catatan folder',
-                desc: 'File template yang digunakan saat membuat catatan folder. Template Markdown dapat menggunakan Templater. Template Canvas dan Base disalin sebagai isi file. Atur lokasi folder template di Operasi file > Template.',
+                desc: 'File template yang digunakan saat membuat catatan folder. Template Markdown dapat menggunakan Templater. Template Canvas dan Base disalin sebagai isi file. Atur lokasi folder template di Operasi file & template > Template.',
                 formatWarning: 'Format template harus cocok dengan jenis catatan folder yang dipilih: .md, .canvas, atau .base.'
             },
             folderNamesOpenFolderNotes: {
@@ -2569,6 +2721,11 @@ export const STRINGS_ID = {
                 desc: 'Daftar field frontmatter dipisahkan koma. Nilai tidak kosong pertama digunakan. Jika kosong, nama file digunakan.',
                 placeholder: 'title, name'
             },
+            frontmatterNameFormat: {
+                name: 'Format nama catatan',
+                desc: 'Nama yang ditampilkan untuk catatan yang memiliki nama frontmatter. {{name}} adalah nama frontmatter, {{filename}} nama file, dan {{date}} atau {{date:FORMAT}} tanggal catatan harian. Jika format berisi {{date}}, catatan yang bukan catatan harian hanya menampilkan nama frontmatter.',
+                placeholder: '{{name}}'
+            },
             frontmatterCreatedField: {
                 name: 'Field timestamp dibuat',
                 desc: 'Nama field frontmatter untuk timestamp dibuat. Biarkan kosong untuk hanya menggunakan tanggal sistem file.',
@@ -2592,10 +2749,14 @@ export const STRINGS_ID = {
                 buttonText: '❤️ Sponsor',
                 coffeeButton: '☕️ Traktir saya kopi'
             },
-            otherPlugins: {
-                name: 'Lihat plugin saya yang lain',
-                betterPaste: 'Membersihkan teks, tautan, dan gambar yang ditempel',
-                pixelPerfectImage: 'Pengubahan ukuran gambar yang presisi dan lainnya'
+            markdownPointBanner: {
+                atTop: {
+                    name: 'Tampilkan banner MarkdownPoint di atas pengaturan',
+                    desc: 'Matikan untuk menampilkan banner di bawah pengaturan.'
+                },
+                notes: '{app} untuk catatan Anda.',
+                slides: '{app} untuk slide Anda.',
+                platforms: 'Gratis untuk Linux, Mac, dan Windows.'
             },
             checkForNewVersionOnStart: {
                 name: 'Periksa versi baru saat mulai',

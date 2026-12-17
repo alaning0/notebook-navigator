@@ -49,6 +49,7 @@ import { openFileInContext } from '../utils/openFileInContext';
 import { isEnterKey, resolveKeyboardEnterAction } from '../utils/keyboardOpenContext';
 import { supportsKeyboardInteractions } from '../utils/paneLayout';
 import type { Align } from '../types/scroll';
+import type { SearchResultMeta } from '../types/search';
 
 /**
  * Check if a list item is selectable (file, not header or spacer)
@@ -86,6 +87,8 @@ interface UseListPaneKeyboardProps {
     onReorderPropertySort?: (direction: 'up' | 'down') => boolean;
     /** Starts inline rename for the current file when available */
     onStartRename?: () => boolean;
+    /** Search results shown in the list, keyed by file path. A file with an entry is opened at its first match. */
+    searchMeta: ReadonlyMap<string, SearchResultMeta>;
 }
 
 /**
@@ -106,10 +109,11 @@ export function useListPaneKeyboard({
     onScheduleKeyboardOpenForFile,
     onCommitKeyboardOpen,
     onReorderPropertySort,
-    onStartRename
+    onStartRename,
+    searchMeta
 }: UseListPaneKeyboardProps) {
     const { app, commandQueue, tagTreeService, propertyTreeService } = useServices();
-    const openFileInWorkspace = useFileOpener();
+    const openFileInWorkspace = useFileOpener(searchMeta);
     const fileSystemOps = useFileSystemOps();
     const settings = useSettingsState();
     const uxPreferences = useUXPreferences();
@@ -123,7 +127,7 @@ export function useListPaneKeyboard({
     navigationSelectionRef.current = navigationSelection;
     const selectionDispatch = useSelectionDispatch();
     const uiDispatch = useUIDispatch();
-    const { handleShiftArrowSelection, selectAll } = useMultiSelection();
+    const { handleShiftArrowSelection, selectAll } = useMultiSelection(searchMeta);
 
     /**
      * Get current selection index
@@ -183,7 +187,7 @@ export function useListPaneKeyboard({
             });
 
             // Open the file without changing focus
-            if (!settings.enterToOpenFiles) {
+            if (settings.openFilesOnMultiSelect && !settings.enterToOpenFiles) {
                 openFileInWorkspace(targetFile);
             }
 
@@ -197,7 +201,16 @@ export function useListPaneKeyboard({
                 scrollToIndexSafely(targetListIndex, 'auto');
             }
         },
-        [orderedFiles, selectionDispatch, settings.enterToOpenFiles, openFileInWorkspace, virtualizer, pathToIndex, scrollToIndexSafely]
+        [
+            orderedFiles,
+            selectionDispatch,
+            settings.enterToOpenFiles,
+            settings.openFilesOnMultiSelect,
+            openFileInWorkspace,
+            virtualizer,
+            pathToIndex,
+            scrollToIndexSafely
+        ]
     );
 
     /**
@@ -351,7 +364,7 @@ export function useListPaneKeyboard({
                         const finalFileIndex = handleShiftArrowSelection('down', currentFileIndex, orderedFiles, {
                             openFile: file => openFileFromShiftSelection(file, shouldDebounceOpen)
                         });
-                        if (finalFileIndex === -1 && shouldDebounceOpen) {
+                        if (finalFileIndex === -1 && shouldDebounceOpen && settings.openFilesOnMultiSelect) {
                             // No movement possible (end of list). Keep the pending debounced open aligned with the current selection.
                             onScheduleKeyboardOpen?.();
                         }
@@ -377,7 +390,7 @@ export function useListPaneKeyboard({
                         const finalFileIndex = handleShiftArrowSelection('up', currentFileIndex, orderedFiles, {
                             openFile: file => openFileFromShiftSelection(file, shouldDebounceOpen)
                         });
-                        if (finalFileIndex === -1 && shouldDebounceOpen) {
+                        if (finalFileIndex === -1 && shouldDebounceOpen && settings.openFilesOnMultiSelect) {
                             // No movement possible (top of list). Keep the pending debounced open aligned with the current selection.
                             onScheduleKeyboardOpen?.();
                         }

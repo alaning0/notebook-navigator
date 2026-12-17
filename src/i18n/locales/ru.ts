@@ -21,6 +21,11 @@
  * Organized by feature/component for easy maintenance
  */
 export const STRINGS_RU = {
+    language: {
+        downloading: 'Загрузка языков…',
+        continueInEnglish: 'Продолжить на английском',
+        downloadFailed: 'Не удалось загрузить языки. Notebook Navigator использует английский.'
+    },
     // Common UI elements
     common: {
         cancel: 'Отмена', // Button text for canceling dialogs and operations (English: Cancel)
@@ -30,7 +35,6 @@ export const STRINGS_RU = {
         restoreDefault: 'Восстановить значение по умолчанию', // Button text for restoring values to defaults (English: Restore default)
         submit: 'Отправить', // Button text for submitting forms and dialogs (English: Submit)
         save: 'Сохранить', // Button text for saving settings and dialogs (English: Save)
-        configure: 'Настроить', // Generic button label used when opening a configuration dialog (English: Configure)
         lightMode: 'Светлый режим', // Label for light theme mode (English: Light mode)
         darkMode: 'Тёмный режим', // Label for dark theme mode (English: Dark mode)
         noSelection: 'Ничего не выбрано', // Placeholder text when no folder or tag is selected (English: No selection)
@@ -58,6 +62,14 @@ export const STRINGS_RU = {
         manualSortHint: 'Перетащите для изменения порядка. Порядок сохраняется как числовые значения индекса в свойстве «{property}».',
         manualSortNonMarkdownHint: 'Файлы, отличные от Markdown, показаны внизу и их порядок изменить нельзя.',
         unsortedSection: 'Без сортировки',
+        // MarkdownPoint presentation rows: the cover slide count and the presentation.mdpoint detail labels
+        presentation: {
+            slideCount: 'Слайдов: {count}',
+            slideCountOne: '1 слайд',
+            theme: 'Тема',
+            slides: 'Слайды',
+            size: 'Размер'
+        },
         propertyGroupNoValue: 'Нет',
         manualSortDone: 'Готово',
         manualSortMultipleWriteFailure: 'Не удалось обработать файлов: {count}; первый: {path}: {message}'
@@ -80,12 +92,14 @@ export const STRINGS_RU = {
         reorderRootFoldersTitle: 'Изменить порядок навигации',
         reorderRootFoldersHint: 'Используйте стрелки или перетаскивание',
         vaultRootLabel: 'Хранилище',
-        resetRootToAlpha: 'Сбросить в алфавитный порядок',
-        resetRootToFrequency: 'Сбросить по частоте',
+        resetAllFolders: 'Сбросить все папки',
+        resetAllTags: 'Сбросить все теги',
+        resetAllProperties: 'Сбросить все свойства',
         pinShortcuts: 'Закрепить ярлыки',
         pinShortcutsAndRecentFiles: 'Закрепить ярлыки и недавние файлы',
         unpinShortcuts: 'Открепить ярлыки',
         unpinShortcutsAndRecentFiles: 'Открепить ярлыки и недавние файлы',
+        resizePinnedShortcuts: 'Изменить размер закреплённых ярлыков',
         profileMenuAria: 'Сменить профиль хранилища'
     },
 
@@ -116,8 +130,17 @@ export const STRINGS_RU = {
     },
 
     dailyNotes: {
-        templateReadFailed: 'Не удалось прочитать шаблон ежедневной заметки.',
         createFailed: 'Невозможно создать ежедневную заметку.'
+    },
+
+    templates: {
+        invalidTokens: 'Шаблон «{name}» содержит недопустимые токены: {tokens}',
+        invalidFileNameTokens: 'Формат имени файла команды «{name}» содержит недопустимые токены: {tokens}',
+        readFailed: 'Не удалось прочитать шаблон «{name}». Заметка создана без него.',
+        folderNotSet: 'Укажите папку шаблонов в разделе Операции с файлами и шаблоны > Шаблоны, прежде чем создавать заметки из шаблонов.',
+        templateNotFound: 'Шаблон «{name}» не найден.',
+        folderNotFound: 'Папка «{name}» не найдена.',
+        templaterMissing: 'Плагин Templater не установлен. Измените движок шаблонов в разделе Операции с файлами и шаблоны > Шаблоны.'
     },
 
     shortcuts: {
@@ -136,7 +159,15 @@ export const STRINGS_RU = {
         remove: 'Убрать из ярлыков',
         removeAll: 'Удалить все ярлыки',
         removeAllConfirm: 'Удалить все ярлыки?',
-        folderNotesPinned: 'Закреплено заметок папок: {count}'
+        folderNotesPinned: 'Закреплено заметок папок: {count}',
+        addPeriodicNote: 'Добавить периодическую заметку',
+        periodicNotes: {
+            day: 'Ежедневная заметка',
+            week: 'Еженедельная заметка',
+            month: 'Ежемесячная заметка',
+            quarter: 'Ежеквартальная заметка',
+            year: 'Ежегодная заметка'
+        }
     },
 
     // Pane header
@@ -234,10 +265,12 @@ export const STRINGS_RU = {
                     items: [
                         '`.key` Включить заметки с ключом свойства, который начинается с `key`.',
                         '`.key=value` Включить заметки, у которых значение свойства содержит `value`.',
+                        '`.key=null` Включить заметки, в которых свойство `key` есть, но не имеет значения. `.key="null"` ищет текст `null`.',
                         '`."Reading Status"` Включить заметки с ключом свойства, содержащим пробелы.',
                         '`."Reading Status"="In Progress"` Ключи и значения с пробелами должны быть заключены в двойные кавычки.',
                         '`-.key` Исключить заметки с ключом свойства, который начинается с `key`.',
                         '`-.key=value` Исключить заметки, у которых значение свойства содержит `value`.',
+                        '`-.key=null` Исключить заметки, в которых свойство `key` есть, но не имеет значения.',
                         'Cmd/Ctrl+Клик по свойству для добавления с AND. Cmd/Ctrl+Shift+Клик для добавления с OR.'
                     ]
                 },
@@ -367,6 +400,9 @@ export const STRINGS_RU = {
             duplicateFolder: 'Дублировать папку',
             searchInFolder: 'Искать в папке',
             createFolderNote: 'Создать заметку папки',
+            setFolderTemplate: 'Задать шаблон папки...',
+            changeFolderTemplate: 'Изменить шаблон папки...',
+            removeFolderTemplate: 'Убрать шаблон папки',
             detachFolderNote: 'Отвязать заметку папки',
             deleteFolderNote: 'Удалить заметку папки',
             changeIcon: 'Изменить иконку',
@@ -401,6 +437,7 @@ export const STRINGS_RU = {
         },
         copy: {
             title: 'Копировать',
+            name: 'название',
             noteLink: 'ссылку на заметку',
             fileLink: 'ссылку на файл',
             noteLinkAsFootnote: 'ссылку на заметку как сноску',
@@ -518,8 +555,59 @@ export const STRINGS_RU = {
             moveSourcesToTrash: 'Переместить исходные заметки в корзину после объединения',
             mergeButton: 'Объединить'
         },
-        navRainbowSection: {
-            title: (section: string) => `Цвета радуги: ${section}`
+        navRainbowThemes: {
+            title: 'Радужные темы',
+            builtInHeading: 'Встроенные темы',
+            customHeading: 'Пользовательские темы',
+            noCustomThemes: 'Дублируйте встроенную тему или создайте новую.',
+            newTheme: 'Новая тема',
+            defaultName: 'Пользовательская тема',
+            copyName: (name: string) => `${name} (копия)`,
+            duplicate: 'Дублировать',
+            edit: 'Редактировать',
+            deleteTitle: 'Удалить радужную тему',
+            deleteMessage: (name: string) => `Удалить «${name}»? Разделы с этой темой получат значение «Нет».`,
+            builtInNames: {
+                rainbow: 'Радуга',
+                'color-cycle': 'Цветовой цикл',
+                pastel: 'Пастель',
+                fire: 'Огонь',
+                ice: 'Лёд',
+                ocean: 'Океан',
+                forest: 'Лес',
+                sunset: 'Закат',
+                '70s': '70-е',
+                '80s': '80-е'
+            }
+        },
+        navRainbowThemeEditor: {
+            newTitle: 'Новая радужная тема',
+            editTitle: 'Редактировать радужную тему',
+            name: 'Название',
+            transitionStyle: {
+                name: 'Стиль перехода',
+                desc: 'Интерполяция между цветами.',
+                options: {
+                    hue: 'Оттенок',
+                    rgb: 'RGB'
+                }
+            },
+            consistentBrightness: {
+                name: 'Равномерная яркость между оттенками',
+                desc: 'Интерполирует яркость между цветами при переходах оттенков.'
+            },
+            separateDarkColors: {
+                name: 'Раздельные цвета для светлого и тёмного режимов',
+                desc: 'Использовать разные цвета для светлого и тёмного режимов.'
+            },
+            colors: 'Цвета',
+            addColor: 'Добавить цвет',
+            removeColor: 'Удалить цвет',
+            reverseColors: 'Обратить порядок цветов',
+            colorStop: (index: number) => `Цвет ${index}`,
+            position: 'Позиция',
+            preview: 'Предпросмотр',
+            previewItem: (index: number) => `Папка ${index}`
         },
         iconPicker: {
             searchPlaceholder: 'Поиск иконок...',
@@ -718,7 +806,28 @@ export const STRINGS_RU = {
                 dismiss: 'для закрытия'
             }
         },
-        calendarTemplate: {
+        templateCommand: {
+            titleAdd: 'Добавить команду',
+            titleEdit: 'Изменить команду',
+            name: 'Название команды',
+            namePlaceholder: 'Новая заметка о встрече',
+            template: 'Шаблон',
+            templateDesc: 'Необязательно. Без шаблона применяется шаблон папки целевой папки, если он задан.',
+            templatePlaceholder: 'Шаблоны/Встреча.md',
+            fileNameFormat: 'Формат имени файла',
+            fileNameFormatDesc:
+                'Токены вроде {{date:YYYYMMDD}} и {{prompt:Название}} заменяются при запуске команды. Каждый запрос спрашивает значение, и та же метка в шаблоне получает то же значение. {{number}} на единицу больше наибольшего номера, который используют заметки в папке с тем же шаблоном имени, а {{number:00}} дополняет его нулями. Шаблон тоже может использовать {{number}}, а {{title}} вставляет сформированное имя файла.',
+            fileNameFormatPlaceholder: '{{date:YYYYMMDD}} {{prompt:Название}}',
+            location: 'Расположение',
+            folder: 'Папка',
+            folderPlaceholder: 'Встречи',
+            icon: 'Значок',
+            placement: 'Кнопка',
+            placementNone: 'Нет',
+            placementRibbon: 'Лента',
+            placementTabBar: 'Панель вкладок'
+        },
+        templateFile: {
             placeholder: 'Поиск шаблонов...',
             instructions: {
                 navigate: 'для навигации',
@@ -842,6 +951,7 @@ export const STRINGS_RU = {
             folderNoteConversionSuccess: 'Файл конвертирован в заметку папки в «{name}»',
             folderMoved: 'Папка «{name}» перемещена',
             deepLinkCopied: 'URL Obsidian скопирован в буфер обмена',
+            nameCopied: 'Название скопировано в буфер обмена',
             pathCopied: 'Путь скопирован в буфер обмена',
             relativePathCopied: 'Относительный путь скопирован в буфер обмена',
             linkCopied: 'Ссылка скопирована в буфер обмена',
@@ -885,6 +995,7 @@ export const STRINGS_RU = {
             cannotMoveIntoSelf: 'Нельзя переместить папку в себя или в подпапку.',
             itemAlreadyExists: 'Элемент с именем «{name}» уже существует в этом месте.',
             failedToMove: 'Не удалось переместить: {error}',
+            failedToCopy: 'Не удалось скопировать «{name}»: {error}',
             failedToAddTag: 'Не удалось добавить тег «{tag}»',
             failedToSetProperty: 'Не удалось обновить свойство: {error}',
             failedToClearTags: 'Не удалось очистить теги',
@@ -897,7 +1008,9 @@ export const STRINGS_RU = {
             filesAlreadyHaveProperty: 'Это свойство уже есть у файлов: {count}',
             noTagsToClear: 'Нет тегов для очистки',
             fileImported: 'Импортирован 1 файл',
-            filesImported: 'Импортировано файлов: {count}'
+            filesImported: 'Импортировано файлов: {count}',
+            fileCopied: 'Скопирован 1 файл',
+            filesCopied: 'Скопировано файлов: {count}'
         }
     },
 
@@ -920,6 +1033,9 @@ export const STRINGS_RU = {
         openMonthlyNote: 'Открыть ежемесячную заметку',
         openQuarterlyNote: 'Открыть квартальную заметку',
         openYearlyNote: 'Открыть годовую заметку',
+        openNextPeriodicNote: 'Открыть следующую периодическую заметку',
+        openPreviousPeriodicNote: 'Открыть предыдущую периодическую заметку',
+        openParentPeriodicNote: 'Открыть родительскую периодическую заметку',
         revealFile: 'Показать файл', // Command palette: Reveals and selects the currently active file in the navigator (English: Reveal file)
         search: 'Поиск', // Command palette: Toggle search in the file list (English: Search)
         searchVaultRoot: 'Поиск по всему хранилищу', // Command palette: Selects the vault root folder and focuses search with subfolders included (English: Search whole vault)
@@ -1020,8 +1136,6 @@ export const STRINGS_RU = {
             exportFailed: 'Не удалось экспортировать отчёт о метаданных'
         },
         index: {
-            label: 'Общие',
-            description: 'Заметки о выпуске, поддержка, профиль хранилища, типы файлов и ключи свойств.',
             groups: {
                 about: 'О плагине'
             }
@@ -1039,11 +1153,13 @@ export const STRINGS_RU = {
             },
             appearanceAndBehavior: {
                 label: 'Оформление и поведение',
-                description: 'Поведение, навигация с клавиатуры, кнопки мыши, оформление и форматирование.',
+                description: 'Поведение, навигация с клавиатуры, кнопки мыши, двухпанельный режим, оформление и форматирование.',
                 groups: {
                     startup: 'Запуск',
                     keyboardNavigation: 'Навигация с клавиатуры',
+                    multiSelection: 'Множественный выбор',
                     mouseButtons: 'Кнопки мыши',
+                    dualPane: 'Двухпанельный режим',
                     desktopAppearance: 'Оформление на компьютере',
                     mobileAppearance: 'Оформление на мобильных устройствах',
                     appearance: 'Оформление',
@@ -1102,10 +1218,12 @@ export const STRINGS_RU = {
                 }
             },
             fileOperations: {
-                label: 'Операции с файлами',
-                description: 'Шаблоны, подтверждения удаления, вложения и поведение при конфликтах перемещения файлов.',
+                label: 'Операции с файлами и шаблоны',
+                description:
+                    'Шаблоны, команды создания заметок, подтверждения удаления, вложения и поведение при конфликтах перемещения файлов.',
                 groups: {
-                    templates: 'Шаблоны'
+                    templates: 'Шаблоны',
+                    templateCommands: 'Команды создания заметок'
                 }
             },
             frontmatterFields: {
@@ -1147,7 +1265,8 @@ export const STRINGS_RU = {
                 description: 'Диагностика, очистка метаданных, импорт/экспорт и сброс.',
                 groups: {
                     maintenance: 'Обслуживание',
-                    resetSettings: 'Сброс настроек'
+                    resetSettings: 'Сброс настроек',
+                    thirdPartyLicenses: 'Лицензии сторонних компонентов'
                 }
             }
         },
@@ -1165,6 +1284,10 @@ export const STRINGS_RU = {
                     listPane: 'Показывать в панели списка',
                     hidden: 'Не показывать'
                 }
+            },
+            colorListPaneTitle: {
+                name: 'Окрашивать заголовок панели списка',
+                desc: 'Применяет цвет выбранной папки, тега или свойства к заголовку панели списка.'
             },
             defaultSortOrder: {
                 name: 'Сортировка по умолчанию',
@@ -1288,7 +1411,7 @@ export const STRINGS_RU = {
             },
             defaultGrouping: {
                 name: 'Группировка по умолчанию',
-                desc: '«Не группировать» оставляет отсортированный список без разделения на группы. **Заголовки** помечают отсортированный список, не меняя его порядок: «Произвольная» отображает заголовки, заданные в frontmatter, а «По дате» вставляет заголовки дат. **Группы** переупорядочивают список: группы папок и свойств упорядочиваются отдельно, а заметки внутри каждой группы следуют порядку сортировки.',
+                desc: '«Не группировать» оставляет отсортированный список без разделения на группы. **Заголовки** помечают отсортированный список, не меняя его порядок: «Произвольная» отображает заголовки, заданные в frontmatter, а «По дате» вставляет заголовки дат. **Группы** переупорядочивают список: группы папок, типов файлов и свойств упорядочиваются отдельно, а заметки внутри каждой группы следуют порядку сортировки.',
                 families: {
                     headers: 'Заголовки',
                     groups: 'Группы'
@@ -1297,7 +1420,8 @@ export const STRINGS_RU = {
                     none: 'Не группировать',
                     custom: 'Произвольная',
                     date: 'По дате',
-                    folder: 'По папке'
+                    folder: 'По папке',
+                    'file-type': 'По типу файла'
                 }
             },
             alwaysShowAllTagAndPropertyPills: {
@@ -1497,6 +1621,10 @@ export const STRINGS_RU = {
                 name: 'Открывать новые заметки в новой вкладке',
                 desc: 'Если включено, команда «Создать новую заметку» открывает заметки в новой вкладке. Если выключено, заметки заменяют текущую вкладку.'
             },
+            inlineRename: {
+                name: 'Переименование на месте',
+                desc: 'Если выключено, переименование файлов, папок, тегов или ключей свойств открывает диалог.'
+            },
             autoRevealActiveNote: {
                 name: 'Автопоказ активной заметки',
                 desc: 'Автоматически показывать заметки, открытые из «Быстрого перехода», ссылок или поиска.'
@@ -1521,10 +1649,6 @@ export const STRINGS_RU = {
             autoSelectFirstNote: {
                 name: 'Автовыбор первой заметки',
                 desc: 'Автоматически открывать первую заметку при смене папок, тегов или свойств.'
-            },
-            disableShortcutAutoScroll: {
-                name: 'Отключить автопрокрутку для ярлыков',
-                desc: 'Не прокручивать панель навигации при клике по элементам в ярлыках.'
             },
             expandOnSelection: {
                 name: 'Разворачивать при выборе',
@@ -1612,8 +1736,6 @@ export const STRINGS_RU = {
             calendarLocale: {
                 name: 'Язык',
                 desc: 'Управляет форматированием дат календаря, нумерацией недель и первым днём недели.',
-                weekPathMismatchWarning:
-                    'Видимый календарь и пути еженедельных заметок используют разные начала недели или разную нумерацию недель.',
                 options: {
                     systemDefault: 'По умолчанию'
                 }
@@ -1714,11 +1836,11 @@ export const STRINGS_RU = {
                 name: 'Расположение папки шаблонов',
                 desc: 'Выбор файла шаблона показывает заметки из этой папки.',
                 placeholder: 'Шаблоны',
-                usage: 'Используется заметками календаря и заметками папок. Настройте шаблоны в Календарь > Интеграция с календарём и Папки и заметки папок > Файлы заметок папок.'
+                usage: 'Шаблоны из папки шаблонов используются заметками календаря, заметками папок, шаблонами папок и командой Новая заметка из шаблона. Шаблоны календаря настраиваются в Календарь > Интеграция с календарём, шаблоны заметок папок — в Папки и заметки папок > Файлы заметок папок.'
             },
             calendarDailyNotePattern: {
                 name: 'Ежедневные заметки',
-                desc: 'Формат пути с использованием формата даты Moment. Заключайте названия подпапок в скобки, напр. [Work]/YYYY. Нажмите на иконку шаблона, чтобы задать шаблон. Укажите расположение папки шаблонов в Операции с файлами > Шаблоны.',
+                desc: 'Формат пути с использованием формата даты Moment. Заключайте названия подпапок в скобки, напр. [Work]/YYYY. Нажмите на иконку шаблона, чтобы задать шаблон. Укажите расположение папки шаблонов в Операции с файлами и шаблоны > Шаблоны.',
                 placeholder: 'YYYY/YYYYMMDD',
                 parsingError: 'Шаблон должен форматироваться и разбираться обратно как полная дата (год, месяц, день).'
             },
@@ -1726,23 +1848,64 @@ export const STRINGS_RU = {
                 momentDescPrefix: 'Формат пути с использованием ',
                 momentLinkText: 'формата даты Moment',
                 momentDescSuffix:
-                    '. Заключайте названия подпапок в скобки, напр. [Work]/YYYY. Нажмите на иконку шаблона, чтобы задать шаблон. Укажите расположение папки шаблонов в Операции с файлами > Шаблоны.',
-                templateTokenNoticeLabel: 'Важно!',
-                templateTokenNotice:
-                    'Поддержка шаблонов требует плагина Templater. Встроенные форматы, такие как {{date}} и {{title}}, работают только когда для параметра {source} выбрано значение {option}.',
-                example: 'Текущий синтаксис: {path}'
+                    '. Заключайте названия подпапок в скобки, напр. [Work]/YYYY. Нажмите на иконку шаблона, чтобы задать шаблон. Укажите расположение папки шаблонов в Операции с файлами и шаблоны > Шаблоны.',
+                example: 'Текущий синтаксис: {path}',
+                weekYearWarning:
+                    '«gggg» и «GGGG» — это годы недель, поэтому даты около Нового года могут получить неверный год. Используйте «YYYY».'
             },
-            templaterSupport: {
-                installed: '✅ Плагин Templater установлен с полной поддержкой шаблонов.',
-                missing: '⚠️ Установите плагин Templater для поддержки шаблонов.'
+            templateEngine: {
+                name: 'Движок шаблонов',
+                desc: 'Движок, обрабатывающий файлы шаблонов при создании заметок в Notebook Navigator. Автоматически использует Templater для шаблонов, содержащих <%, если плагин Templater установлен. Все остальные шаблоны используют встроенный движок.',
+                options: {
+                    automatic: 'Автоматически',
+                    builtin: 'Notebook Navigator',
+                    templater: 'Templater'
+                },
+                templaterInstalled: 'Плагин Templater: установлен',
+                templaterNotInstalled: 'Плагин Templater: не установлен',
+                templaterAutomatic:
+                    'Шаблоны, содержащие команды Templater (<%), обрабатываются Templater. Все остальные шаблоны обрабатываются встроенным движком.',
+                templaterUsage: 'Все шаблоны обрабатываются Templater. Встроенные токены в файлах шаблонов не заменяются.',
+                templaterMissingWarning:
+                    'Заметки нельзя создать из шаблонов. В разделе {location} измените {setting} на {automatic} или {builtin} либо установите и включите плагин Templater.',
+                tokens: 'Встроенные токены: {{title}}, {{folder}}, {{path}}, {{date}}, {{date:FORMAT}}, {{date+1d}}, {{time}}, {{today}}, {{now}}, {{yesterday}}, {{tomorrow}}, {{monday}} — {{sunday}}, {{cursor}}. Напишите {{!date}}, чтобы оставить {{date}} как текст.',
+                usage: 'Токены шаблона, такие как {{title}} и {{date}}, заменяются при создании заметки. Настройте движок шаблонов в разделе Операции с файлами и шаблоны > Шаблоны.'
+            },
+            showFolderTemplateIcons: {
+                name: 'Показывать значки шаблонов папок',
+                desc: 'Отмечает значком в панели навигации папки, у которых есть собственный шаблон.'
+            },
+            templateCommands: {
+                name: 'Команды',
+                desc: 'Каждая команда создаёт заметку с сгенерированным именем файла из собственного шаблона или шаблона папки. Запускайте её из палитры команд или назначьте на горячую клавишу или кнопку.',
+                empty: 'Команды не добавлены.',
+                add: 'Добавить команду',
+                edit: 'Изменить',
+                unnamed: 'Команда без названия',
+                locationCurrent: 'Текущая папка',
+                locationFolder: 'Указанная папка'
+            },
+            folderTemplates: {
+                name: 'Шаблоны папок',
+                desc: 'Новые заметки используют шаблон своей папки или ближайшей родительской папки. Шаблоны задаются в контекстном меню папки. Шаблоны календаря, ежедневных заметок и заметок папок имеют приоритет.',
+                empty: 'Шаблоны папок не заданы.',
+                scopeSubfolders: 'Папка и подпапки',
+                scopeFolder: 'Только эта папка'
             },
             calendarWeeklyNotePattern: {
                 name: 'Еженедельные заметки',
-                parsingError: 'Шаблон должен форматироваться и разбираться обратно как полная неделя (год недели, номер недели).',
-                weekPathMismatchWarning:
-                    'Пути еженедельных заметок используют язык периодических заметок. Используйте совпадающие языки или используйте «GGGG» с «WW» для недель, начинающихся с понедельника.',
+                parsingError:
+                    'Шаблон должен форматироваться и разбираться обратно как полная неделя (год и номер недели или «YYYY», месяц и день).',
+                dailyNotePathError:
+                    'Шаблон создаёт те же пути, что и шаблон ежедневных заметок. Используйте другой шаблон для еженедельных заметок.',
+                isoWeeksWarning:
+                    'Еженедельные заметки используют недели ISO («W» или «G»), поэтому календарь начинает недели с понедельника и показывает номера недель ISO. Используйте «gggg» с «ww» для недель по языку.',
+                calendarYearWarning:
+                    'Еженедельные заметки берут год из «YYYY», поэтому неделя 1, начинающаяся в декабре, получает предыдущий год. Используйте «GGGG» с «WW» или «gggg» с «ww».',
                 mixedWeekTokensWarning:
-                    'Этот шаблон смешивает токены недели, начинающейся с понедельника («W» или «G»), с токенами недели на основе локали («w» или «g»). Используйте один набор последовательно: «GGGG» с «WW» для недель, начинающихся с понедельника, или «gggg» с «ww», если еженедельные заметки должны соответствовать выбранной локали.'
+                    'Еженедельные заметки смешивают токены недель ISO («W» или «G») с токенами недель по языку («w» или «g»). Используйте «GGGG» с «WW» для недель ISO или «gggg» с «ww» для недель по языку.',
+                weekPathMismatchWarning:
+                    'Язык календаря и язык периодических заметок по-разному начинают или нумеруют недели, поэтому пути еженедельных заметок не совпадают с неделями в календаре. Выберите одинаковый язык для обоих или используйте «GGGG» с «WW» для недель ISO.'
             },
             calendarMonthlyNotePattern: {
                 name: 'Ежемесячные заметки',
@@ -1814,7 +1977,10 @@ export const STRINGS_RU = {
                     downloadButtonText: 'Скачать',
                     copyNotice: 'Настройки скопированы в буфер обмена.',
                     downloadNotice: 'Настройки экспортированы.',
-                    downloadError: 'Не удалось скачать настройки: {message}'
+                    downloadError: 'Не удалось скачать настройки: {message}',
+                    saveButtonText: 'Сохранить в хранилище',
+                    saveNotice: 'Настройки сохранены в {path}.',
+                    saveError: 'Не удалось сохранить настройки: {message}'
                 }
             },
             resetAllSettings: {
@@ -1834,6 +2000,10 @@ export const STRINGS_RU = {
                     cmdCtrl: 'Клик с Cmd/Ctrl',
                     optionAlt: 'Клик с Option/Alt'
                 }
+            },
+            openFilesOnMultiSelect: {
+                name: 'Открывать файлы при множественном выборе',
+                desc: 'Если выключено, выбор нескольких файлов не открывает их.'
             },
             enterToOpenFiles: {
                 name: 'Нажать Enter для открытия файлов',
@@ -1904,7 +2074,7 @@ export const STRINGS_RU = {
             },
             vaultProfiles: {
                 name: 'Профиль хранилища',
-                desc: 'Профили хранят видимость типов файлов, скрытые файлы, скрытые папки, скрытые теги, правила свойств для скрытых заметок, ярлыки и баннер навигации. Переключайте профили из заголовка панели навигации.',
+                desc: 'Профили хранят видимость типов файлов, скрытые файлы, скрытые папки, скрытые теги, правила свойств для скрытых заметок, ярлыки и баннер навигации. Переключайте профили здесь или через переключатель профиля хранилища в панели навигации.',
                 defaultName: 'По умолчанию',
                 addButton: 'Добавить профиль',
                 editProfilesButton: 'Редактировать профили',
@@ -1924,9 +2094,9 @@ export const STRINGS_RU = {
                     duplicateName: 'Профиль с таким названием уже существует'
                 }
             },
-            vaultTitlePlacement: {
-                name: 'Расположение названия хранилища',
-                desc: 'Выберите, где отображается название хранилища.',
+            vaultProfileSwitcher: {
+                name: 'Переключатель профиля хранилища',
+                desc: 'Выберите, где отображается переключатель профиля хранилища.',
                 options: {
                     header: 'Показать в заголовке',
                     navigation: 'Показать в панели навигации'
@@ -1956,7 +2126,7 @@ export const STRINGS_RU = {
             },
             showFileTags: {
                 name: 'Показывать теги файлов',
-                desc: 'Отображать кликабельные теги в элементах файлов.'
+                desc: 'Отображать теги в элементах файлов.'
             },
             showFullTagPaths: {
                 name: 'Показывать полные пути тегов',
@@ -1973,6 +2143,10 @@ export const STRINGS_RU = {
             showFileTagsInCompactMode: {
                 name: 'Показывать теги файлов в компактном режиме',
                 desc: 'Отображать теги, когда дата, превью и изображение скрыты.'
+            },
+            selectTagsOnClick: {
+                name: 'Выбирать теги по клику',
+                desc: 'Клик по метке тега выбирает тег в панели навигации.'
             },
             showFileProperties: {
                 name: 'Показывать свойства файлов',
@@ -2051,13 +2225,17 @@ export const STRINGS_RU = {
                 name: 'Показывать свойства в отдельных строках',
                 desc: 'Показывать каждое свойство в собственной строке.'
             },
-            linkPropertyPillsToNotes: {
-                name: 'Связать метки свойств с заметками',
-                desc: 'Нажмите на метку свойства, чтобы открыть связанную заметку.'
+            selectPropertiesOnClick: {
+                name: 'Выбирать свойства по клику',
+                desc: 'Клик по метке свойства выбирает свойство в панели навигации.'
             },
-            linkPropertyPillsToUrls: {
-                name: 'Связать метки свойств с URL-адресами',
-                desc: 'Нажмите на метку свойства, чтобы открыть связанный URL-адрес.'
+            openLinkedNotesOnClick: {
+                name: 'Открывать связанные заметки по клику',
+                desc: 'Клик по метке свойства со ссылкой на заметку открывает связанную заметку.'
+            },
+            openUrlsOnClick: {
+                name: 'Открывать URL по клику',
+                desc: 'Клик по метке свойства с URL открывает этот URL.'
             },
             dateFormat: {
                 name: 'Формат даты',
@@ -2232,78 +2410,45 @@ export const STRINGS_RU = {
                     backgroundColor: 'Цвет фона'
                 }
             },
-            navRainbowFirstColor: {
-                name: 'Первый цвет',
-                desc: 'Первый цвет в радужном градиенте.'
+            navRainbowIntensity: {
+                name: 'Интенсивность цвета (профиль хранилища)',
+                desc: 'Для цвета фона задаёт непрозрачность цветов радуги. Для цвета текста задаёт, сколько цвета радуги примешивается к цвету текста.'
             },
-            navRainbowLastColor: {
-                name: 'Последний цвет',
-                desc: 'Последний цвет в радужном градиенте.'
+            navRainbowShortcuts: {
+                name: 'Ярлыки',
+                desc: 'Окрашивает ярлыки в цвета выбранной радужной темы.'
             },
-            navRainbowTransitionStyle: {
-                name: 'Стиль перехода',
-                desc: 'Интерполяция между первым и последним цветом.',
-                options: {
-                    hue: 'Оттенок',
-                    rgb: 'RGB'
-                }
+            navRainbowRecentItems: {
+                name: 'Недавние элементы',
+                desc: 'Окрашивает недавние элементы в цвета выбранной радужной темы.'
             },
-            navRainbowApplyToShortcuts: {
-                name: 'Применить к ярлыкам',
-                desc: 'Применить цвета радуги к ярлыкам.'
+            navRainbowFolders: {
+                name: 'Папки',
+                desc: 'Окрашивает папки в цвета выбранной радужной темы.'
             },
-            navRainbowApplyToRecentItems: {
-                name: 'Применить к недавним элементам',
-                desc: 'Применить цвета радуги к недавним элементам.'
+            navRainbowFolderScope: 'Область папок',
+            navRainbowTags: {
+                name: 'Теги',
+                desc: 'Окрашивает теги в цвета выбранной радужной темы.'
             },
-            navRainbowApplyToFolders: {
-                name: 'Применить к папкам',
-                desc: 'Применить цвета радуги к папкам.'
+            navRainbowTagScope: 'Область тегов',
+            navRainbowProperties: {
+                name: 'Свойства',
+                desc: 'Окрашивает свойства в цвета выбранной радужной темы.'
             },
-            navRainbowFolderScope: {
-                name: 'Область папок',
-                desc: 'Выбрать уровни папок для начала назначения цветов.',
-                options: {
-                    root: 'Корневой уровень',
-                    child: 'Дочерний уровень',
-                    all: 'Каждый уровень'
-                }
+            navRainbowPropertyScope: 'Область свойств',
+            navRainbowScopeOptions: {
+                root: 'Корневой уровень',
+                child: 'Дочерний уровень',
+                all: 'Каждый уровень'
             },
-            navRainbowApplyToTags: {
-                name: 'Применить к тегам',
-                desc: 'Применить цвета радуги к тегам.'
-            },
-            navRainbowTagScope: {
-                name: 'Область тегов',
-                desc: 'Выбрать уровни тегов для начала назначения цветов.',
-                options: {
-                    root: 'Корневой уровень',
-                    child: 'Дочерний уровень',
-                    all: 'Каждый уровень'
-                }
-            },
-            navRainbowApplyToProperties: {
-                name: 'Применить к свойствам',
-                desc: 'Применить цвета радуги к свойствам.'
-            },
-            navRainbowConsistentBrightness: {
-                name: 'Равномерная яркость между оттенками', // (English: Consistent brightness across hues)
-                desc: 'Интерполирует яркость между начальным и конечным цветами при переходах оттенков.' // (English: Interpolates brightness between the start and end colors during hue transitions.)
-            },
-            navRainbowSeparateThemeColors: {
-                name: 'Раздельные цвета для светлого и тёмного режимов', // (English: Separate light and dark mode colors)
-                desc: 'Использовать разные цвета радуги для светлого и тёмного режимов.' // (English: Use different rainbow colors for light mode and dark mode.)
+            navRainbowNoTheme: 'Нет',
+            navRainbowThemes: {
+                name: 'Радужные темы',
+                desc: 'Создавать, редактировать и удалять пользовательские радужные темы.',
+                buttonText: 'Управление темами'
             },
             navRainbowCopyLightToDark: 'Копировать цвет светлого режима в тёмный режим', // (English: Copy light mode color to dark mode)
-            navRainbowPropertyScope: {
-                name: 'Область свойств',
-                desc: 'Выбрать уровни свойств для начала назначения цветов.',
-                options: {
-                    root: 'Корневой уровень',
-                    child: 'Дочерний уровень',
-                    all: 'Каждый уровень'
-                }
-            },
             collapseItems: {
                 name: 'Сворачивание элементов',
                 desc: 'Выберите, на что влияет кнопка развернуть/свернуть всё.',
@@ -2355,6 +2500,14 @@ export const STRINGS_RU = {
             showTags: {
                 name: 'Показывать теги',
                 desc: 'Отображать раздел тегов в навигаторе.'
+            },
+            tagSource: {
+                name: 'Источник тегов',
+                desc: 'При варианте «только frontmatter» теги в тексте заметки скрыты и не изменяются при переименовании или удалении тегов.',
+                options: {
+                    all: 'Frontmatter и текст заметки',
+                    frontmatter: 'Только frontmatter'
+                }
             },
             showTagIcons: {
                 name: 'Показывать иконки тегов',
@@ -2441,7 +2594,7 @@ export const STRINGS_RU = {
             },
             folderNoteType: {
                 name: 'Тип заметки папки по умолчанию',
-                desc: 'Тип заметки папки, создаваемой из контекстного меню.',
+                desc: 'Тип заметки папки, создаваемой из контекстного меню. Этот тип выбирается, если в папке есть заметки папки нескольких типов.',
                 options: {
                     ask: 'Спрашивать при создании',
                     markdown: 'Markdown',
@@ -2455,7 +2608,7 @@ export const STRINGS_RU = {
             },
             folderNoteTemplate: {
                 name: 'Шаблон заметки папки',
-                desc: 'Файл шаблона, используемый при создании заметок папок. Шаблоны Markdown могут использовать Templater. Шаблоны Canvas и Base копируются как содержимое файла. Укажите расположение папки шаблонов в Операции с файлами > Шаблоны.',
+                desc: 'Файл шаблона, используемый при создании заметок папок. Шаблоны Markdown могут использовать Templater. Шаблоны Canvas и Base копируются как содержимое файла. Укажите расположение папки шаблонов в Операции с файлами и шаблоны > Шаблоны.',
                 formatWarning: 'Формат шаблона должен соответствовать выбранному типу заметки папки: .md, .canvas или .base.'
             },
             folderNamesOpenFolderNotes: {
@@ -2568,6 +2721,11 @@ export const STRINGS_RU = {
                 desc: 'Список полей frontmatter через запятую. Используется первое непустое значение. Возвращается к имени файла.',
                 placeholder: 'title, name'
             },
+            frontmatterNameFormat: {
+                name: 'Формат названия заметки',
+                desc: 'Название, показываемое для заметок с названием во frontmatter. {{name}} — название из frontmatter, {{filename}} — имя файла, {{date}} или {{date:FORMAT}} — дата ежедневной заметки. Если формат содержит {{date}}, заметки, не являющиеся ежедневными, показывают только название из frontmatter.',
+                placeholder: '{{name}}'
+            },
             frontmatterCreatedField: {
                 name: 'Поле даты создания',
                 desc: 'Имя поля frontmatter для временной метки создания. Оставьте пустым для использования только даты файловой системы.',
@@ -2591,10 +2749,14 @@ export const STRINGS_RU = {
                 buttonText: '❤️ Спонсор',
                 coffeeButton: '☕️ Купить кофе'
             },
-            otherPlugins: {
-                name: 'Посмотрите мои другие плагины',
-                betterPaste: 'Очищает вставленный текст, ссылки и изображения',
-                pixelPerfectImage: 'Точное изменение размера изображений и другое'
+            markdownPointBanner: {
+                atTop: {
+                    name: 'Показывать баннер MarkdownPoint вверху настроек',
+                    desc: 'Выключите, чтобы показывать баннер под настройками.'
+                },
+                notes: '{app} для ваших заметок.',
+                slides: '{app} для ваших слайдов.',
+                platforms: 'Бесплатно для Linux, Mac и Windows.'
             },
             checkForNewVersionOnStart: {
                 name: 'Проверять новую версию при запуске',

@@ -81,6 +81,7 @@
  * FILES INVOLVED:
  * - src/utils/androidFontScale.ts: Detection and font-size variable compensation
  * - src/view/NotebookNavigatorView.tsx: Calls applyAndroidFontCompensation before React
+ * - src/components/NotebookNavigatorComponent.tsx: Copies compensation when the navigator root mounts
  * - styles.css: "Android textZoom Compensation" section for CSS-based compensation
  */
 
@@ -99,6 +100,7 @@ const ANDROID_FONT_SIZE_VARIABLES = [
     '--nn-list-title-font-size',
     '--nn-desktop-header-font-size',
     '--nn-mobile-header-font-size',
+    '--nn-tablet-header-font-size',
     '--nn-compact-font-size',
     '--nn-compact-font-size-mobile'
 ] as const;
@@ -107,16 +109,7 @@ type FontSizeVariableName = (typeof ANDROID_FONT_SIZE_VARIABLES)[number];
 
 function createMeasurementProbe(container: HTMLElement): HTMLElement {
     // Hidden probe lets us read computed font sizes without disturbing layout
-    const probe = container.win.createDiv();
-    probe.style.cssText = `
-        position: absolute;
-        visibility: hidden;
-        pointer-events: none;
-        width: auto;
-        height: auto;
-        line-height: 1;
-        white-space: nowrap;
-    `;
+    const probe = container.win.createDiv({ cls: 'nn-android-font-probe' });
     probe.textContent = 'M';
     container.appendChild(probe);
     return probe;
@@ -214,7 +207,7 @@ export function applyAndroidFontCompensation(container: HTMLElement): void {
  * Returns 1 if no scaling was detected or not on Android.
  */
 export function getAndroidFontScale(container: Element | null): number {
-    if (!(container instanceof HTMLElement)) {
+    if (!container?.instanceOf(HTMLElement)) {
         return 1;
     }
     const value = container.style.getPropertyValue('--nn-android-font-scale');
@@ -242,7 +235,7 @@ function propagateAndroidFontCompensation(source: HTMLElement, target: HTMLEleme
 /** Propagates font compensation variables from container to the mobile split pane root */
 export function propagateAndroidFontCompensationToMobileRoot(container: HTMLElement): void {
     const mobileRoot = container.querySelector('.nn-split-container.nn-mobile');
-    if (mobileRoot instanceof HTMLElement) {
+    if (mobileRoot?.instanceOf(HTMLElement)) {
         propagateAndroidFontCompensation(container, mobileRoot);
     }
 }

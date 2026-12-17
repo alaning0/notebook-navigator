@@ -283,6 +283,7 @@ export interface LocalStorageKeys {
     databaseSchemaVersionKey: string;
     databaseContentVersionKey: string;
     frontmatterMetadataCacheSignatureKey: string;
+    tagSourceCacheKey: string;
     cacheRebuildNoticeKey: string;
     debugLoggingEnabledKey: string;
     lastShownVersionKey: string;
@@ -307,6 +308,7 @@ export interface LocalStorageKeys {
     calendarPlacementKey: string;
     calendarLeftPlacementKey: string;
     calendarWeeksToShowKey: string;
+    defaultListModeKey: string;
     compactItemHeightKey: string;
     compactItemHeightScaleTextKey: string;
     featureImageSizeKey: string;
@@ -350,6 +352,7 @@ export const STORAGE_KEYS: LocalStorageKeys = {
     databaseSchemaVersionKey: 'notebook-navigator-db-schema-version',
     databaseContentVersionKey: 'notebook-navigator-db-content-version',
     frontmatterMetadataCacheSignatureKey: 'notebook-navigator-frontmatter-metadata-cache-signature',
+    tagSourceCacheKey: 'notebook-navigator-tag-source-cache',
     cacheRebuildNoticeKey: 'notebook-navigator-cache-rebuild-notice',
     debugLoggingEnabledKey: 'notebook-navigator-debug-logging-enabled',
     lastShownVersionKey: 'notebook-navigator-last-shown-version',
@@ -374,6 +377,7 @@ export const STORAGE_KEYS: LocalStorageKeys = {
     calendarPlacementKey: 'notebook-navigator-calendar-placement',
     calendarLeftPlacementKey: 'notebook-navigator-calendar-left-placement',
     calendarWeeksToShowKey: 'notebook-navigator-calendar-weeks-to-show',
+    defaultListModeKey: 'notebook-navigator-default-list-mode',
     compactItemHeightKey: 'notebook-navigator-compact-item-height',
     compactItemHeightScaleTextKey: 'notebook-navigator-compact-item-height-scale-text',
     featureImageSizeKey: 'notebook-navigator-feature-image-size',

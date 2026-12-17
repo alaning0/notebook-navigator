@@ -99,6 +99,10 @@ interface UseNavigationPaneKeyboardProps {
     pathToIndex: Map<string, number>;
     /** Starts inline rename for the current item when available */
     onStartRename?: () => boolean;
+    /** Name the navigation tree sorts a folder by, so the folder selected after a delete is the next one shown */
+    getFolderSortName: (folder: TFolder) => string;
+    /** Whether a folder is hidden, by Hide folders patterns or by a rule on its folder note */
+    isExcludedFolderPath: (folderPath: string) => boolean;
 }
 
 /**
@@ -110,7 +114,9 @@ export function useNavigationPaneKeyboard({
     virtualizer,
     containerRef,
     pathToIndex,
-    onStartRename
+    onStartRename,
+    getFolderSortName,
+    isExcludedFolderPath
 }: UseNavigationPaneKeyboardProps) {
     const { app, commandQueue, plugin } = useServices();
     const fileSystemOps = useFileSystemOps();
@@ -192,7 +198,8 @@ export function useNavigationPaneKeyboard({
                     if (!isFolderEffectivelyExpanded(folder.path, expansionState.expandedFolders, settings.showRootFolder)) {
                         const expansionTarget = getNavigationExpansionTargetForItem(item, {
                             showHiddenItems,
-                            showRootFolder: settings.showRootFolder
+                            showRootFolder: settings.showRootFolder,
+                            isExcludedFolderPath
                         });
                         if (expansionTarget) {
                             toggleNavigationExpansionTarget(expansionTarget, expansionState, expansionDispatch, 'expand', {
@@ -212,7 +219,8 @@ export function useNavigationPaneKeyboard({
                     if (!expansionState.expandedTags.has(tagNode.path)) {
                         const expansionTarget = getNavigationExpansionTargetForItem(item, {
                             showHiddenItems,
-                            showRootFolder: settings.showRootFolder
+                            showRootFolder: settings.showRootFolder,
+                            isExcludedFolderPath
                         });
                         if (expansionTarget) {
                             toggleNavigationExpansionTarget(expansionTarget, expansionState, expansionDispatch, 'expand', {
@@ -232,7 +240,8 @@ export function useNavigationPaneKeyboard({
                     if (!expansionState.expandedProperties.has(propertyNode.id)) {
                         const expansionTarget = getNavigationExpansionTargetForItem(item, {
                             showHiddenItems,
-                            showRootFolder: settings.showRootFolder
+                            showRootFolder: settings.showRootFolder,
+                            isExcludedFolderPath
                         });
                         if (expansionTarget) {
                             toggleNavigationExpansionTarget(expansionTarget, expansionState, expansionDispatch, 'expand', {
@@ -252,7 +261,7 @@ export function useNavigationPaneKeyboard({
                 selectionDispatch({ type: 'SET_SELECTED_TAG', tag: tagCollectionId });
             }
         },
-        [selectionDispatch, settings, expansionState, expansionDispatch, showHiddenItems]
+        [selectionDispatch, settings, expansionState, expansionDispatch, showHiddenItems, isExcludedFolderPath]
     );
 
     /**
@@ -401,7 +410,8 @@ export function useNavigationPaneKeyboard({
 
                     const expansionTarget = getNavigationExpansionTargetForItem(item, {
                         showHiddenItems,
-                        showRootFolder: settings.showRootFolder
+                        showRootFolder: settings.showRootFolder,
+                        isExcludedFolderPath
                     });
                     const expandedInThisAction = expansionTarget
                         ? toggleNavigationExpansionTarget(expansionTarget, expansionState, expansionDispatch, 'expand', {
@@ -434,7 +444,8 @@ export function useNavigationPaneKeyboard({
 
                     const expansionTarget = getNavigationExpansionTargetForItem(item, {
                         showHiddenItems,
-                        showRootFolder: settings.showRootFolder
+                        showRootFolder: settings.showRootFolder,
+                        isExcludedFolderPath
                     });
                     const collapseItem = () =>
                         expansionTarget
@@ -537,7 +548,8 @@ export function useNavigationPaneKeyboard({
                             settings,
                             visibility: { includeDescendantNotes, showHiddenItems },
                             selectionState,
-                            selectionDispatch
+                            selectionDispatch,
+                            getFolderSortName
                         })
                     );
                 }
@@ -590,7 +602,9 @@ export function useNavigationPaneKeyboard({
             virtualizer,
             includeDescendantNotes,
             showHiddenItems,
-            onStartRename
+            onStartRename,
+            getFolderSortName,
+            isExcludedFolderPath
         ]
     );
 

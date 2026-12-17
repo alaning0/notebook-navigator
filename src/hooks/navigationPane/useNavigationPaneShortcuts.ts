@@ -17,7 +17,6 @@
  */
 
 import { useCallback, useMemo } from 'react';
-import type { TFile } from 'obsidian';
 import {
     useCommandQueue,
     useFileSystemOps,
@@ -64,8 +63,6 @@ interface UseNavigationPaneShortcutsProps {
     onNavigateToFolder: (folderPath: string, options?: NavigateToFolderOptions) => void;
     onRevealTag: (tagPath: string, options?: RevealTagOptions) => void;
     onRevealProperty: (propertyNodeId: string, options?: RevealPropertyOptions) => boolean;
-    onRevealFile: (file: TFile) => void;
-    onRevealShortcutFile?: (file: TFile) => void;
     getFolderCounts: () => Map<string, NoteCountInfo>;
     getTagCounts: () => Map<string, NoteCountInfo>;
     getPropertyCounts: () => Map<string, NoteCountInfo>;
@@ -79,8 +76,6 @@ export function useNavigationPaneShortcuts({
     onNavigateToFolder,
     onRevealTag,
     onRevealProperty,
-    onRevealFile,
-    onRevealShortcutFile,
     getFolderCounts,
     getTagCounts,
     getPropertyCounts,
@@ -103,7 +98,7 @@ export function useNavigationPaneShortcuts({
     const uxPreferences = useUXPreferences();
     const uiState = useUIState();
     const uiDispatch = useUIDispatch();
-    const { fileData } = useFileCache();
+    const { fileData, getFileDisplayName } = useFileCache();
     const shortcuts = useShortcuts();
     const {
         shortcuts: shortcutsList,
@@ -114,6 +109,8 @@ export function useNavigationPaneShortcuts({
         reorderShortcuts,
         addTagShortcut,
         addPropertyShortcut,
+        addPeriodicShortcut,
+        hasPeriodicShortcut,
         addShortcutsBatch,
         clearShortcuts,
         removeShortcut,
@@ -124,6 +121,7 @@ export function useNavigationPaneShortcuts({
 
     const includeDescendantNotes = uxPreferences.includeDescendantNotes;
     const showHiddenItems = uxPreferences.showHiddenItems;
+    const searchActive = uxPreferences.searchActive;
     const { hiddenFolders, descendantExcludedFolders, hiddenFileNames, hiddenFileTags, fileVisibility } = activeProfile;
     const effectiveFrontmatterExclusions = getEffectiveFrontmatterExclusions(settings, showHiddenItems);
     const effectiveFrontmatterExclusionMatcher = useMemo(() => {
@@ -158,18 +156,22 @@ export function useNavigationPaneShortcuts({
             propertyTreeService,
             commandQueue,
             shortcuts,
-            visibility: { includeDescendantNotes, showHiddenItems }
+            visibility: { includeDescendantNotes, showHiddenItems },
+            searchActive,
+            getFileDisplayName
         }),
         [
             app,
             commandQueue,
             fileSystemOps,
+            getFileDisplayName,
             includeDescendantNotes,
             isMobile,
             metadataService,
             plugin,
             propertyOperations,
             propertyTreeService,
+            searchActive,
             shortcuts,
             showHiddenItems,
             tagOperations,
@@ -219,12 +221,11 @@ export function useNavigationPaneShortcuts({
         selectedFolder: selectionState.selectedFolder,
         selectionDispatch,
         setActiveShortcut: shortcutState.setActiveShortcut,
+        setSelectedShortcut: shortcutState.setSelectedShortcut,
         onExecuteSearchShortcut,
         onNavigateToFolder,
         onRevealTag,
         onRevealProperty,
-        onRevealFile,
-        onRevealShortcutFile,
         openFolderNoteInRightSidebar: folderNote => plugin.openFolderNoteInRightSidebar(folderNote),
         tagTree: fileData.tagTree,
         hydratedShortcuts
@@ -289,6 +290,8 @@ export function useNavigationPaneShortcuts({
             clearShortcuts,
             addTagShortcut,
             addPropertyShortcut,
+            hasPeriodicShortcut,
+            addPeriodicShortcut,
             openShortcutByNumber: shortcutActions.openShortcutByNumber,
             activeShortcutId: shortcutDnD.activeShortcutId,
             shouldUseShortcutDnd: shortcutDnD.shouldUseShortcutDnd,
@@ -298,12 +301,16 @@ export function useNavigationPaneShortcuts({
             propertiesHeaderTrailingAction: shortcutDisplay.propertiesHeaderTrailingAction,
             shortcutNumberBadgesByKey: shortcutState.shortcutNumberBadgesByKey,
             shouldShowShortcutCounts: shortcutState.shouldShowShortcutCounts,
+            selectedShortcutKey: shortcutState.selectedShortcutKey,
+            selectNoteShortcut: shortcutActions.selectNoteShortcut,
             removeShortcut,
             handleShortcutFolderActivate: shortcutActions.handleShortcutFolderActivate,
             handleShortcutFolderNoteClick: shortcutActions.handleShortcutFolderNoteClick,
             handleShortcutFolderNoteMouseDown: shortcutActions.handleShortcutFolderNoteMouseDown,
             handleShortcutNoteActivate: shortcutActions.handleShortcutNoteActivate,
             handleShortcutNoteMouseDown: shortcutActions.handleShortcutNoteMouseDown,
+            handleShortcutPeriodicActivate: shortcutActions.handleShortcutPeriodicActivate,
+            handleShortcutPeriodicMouseDown: shortcutActions.handleShortcutPeriodicMouseDown,
             handleRecentNoteActivate: shortcutActions.handleRecentNoteActivate,
             handleShortcutSearchActivate: shortcutActions.handleShortcutSearchActivate,
             handleShortcutTagActivate: shortcutActions.handleShortcutTagActivate,
@@ -319,10 +326,12 @@ export function useNavigationPaneShortcuts({
             getMissingNoteLabel: shortcutDisplay.getMissingNoteLabel
         }),
         [
+            addPeriodicShortcut,
             addPropertyShortcut,
             addTagShortcut,
             clearShortcuts,
             handleShortcutSplitToggle,
+            hasPeriodicShortcut,
             propertyShortcutKeysByNodeId,
             removeShortcut,
             shortcutActions.handleRecentNoteActivate,
@@ -331,10 +340,13 @@ export function useNavigationPaneShortcuts({
             shortcutActions.handleShortcutFolderNoteMouseDown,
             shortcutActions.handleShortcutNoteActivate,
             shortcutActions.handleShortcutNoteMouseDown,
+            shortcutActions.handleShortcutPeriodicActivate,
+            shortcutActions.handleShortcutPeriodicMouseDown,
             shortcutActions.handleShortcutPropertyActivate,
             shortcutActions.handleShortcutSearchActivate,
             shortcutActions.handleShortcutTagActivate,
             shortcutActions.openShortcutByNumber,
+            shortcutActions.selectNoteShortcut,
             shortcutDisplay.getFolderShortcutCount,
             shortcutDisplay.getMissingNoteLabel,
             shortcutDisplay.getPropertyShortcutCount,
@@ -360,6 +372,7 @@ export function useNavigationPaneShortcuts({
             shortcutState.activeShortcutKey,
             shortcutState.clearActiveShortcut,
             shortcutState.recentNotesExpanded,
+            shortcutState.selectedShortcutKey,
             shortcutState.setRecentNotesExpanded,
             shortcutState.setShortcutsExpanded,
             shortcutState.shortcutNumberBadgesByKey,

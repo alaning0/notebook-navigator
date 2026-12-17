@@ -77,14 +77,20 @@ export function createAppearanceBehaviorSettingDefinitions(context: SettingsTabC
     if (!Platform.isMobile) {
         groups.push(
             createKeyboardNavigationDefinitionGroup(context),
+            createMultiSelectionDefinitionGroup(),
             createMouseButtonsDefinitionGroup(),
+            createDualPaneDefinitionGroup(context),
             createDesktopAppearanceDefinitionGroup(context)
         );
+    } else if (Platform.isTablet) {
+        // Tablets support hardware keyboards and the dual pane layout. They get no mobile appearance
+        // group because its only setting, floating toolbars, renders with the phone chrome.
+        groups.push(
+            createKeyboardNavigationDefinitionGroup(context),
+            createMultiSelectionDefinitionGroup(),
+            createDualPaneDefinitionGroup(context)
+        );
     } else {
-        // Tablets support hardware keyboards, so they get the keyboard navigation settings
-        if (Platform.isTablet) {
-            groups.push(createKeyboardNavigationDefinitionGroup(context));
-        }
         groups.push(createMobileAppearanceDefinitionGroup(context));
     }
 
@@ -100,6 +106,10 @@ function createBehaviorDefinitionGroup(context: SettingsTabContext): SettingDefi
         createToggleDefinition('createNewNotesInNewTab', {
             name: strings.settings.items.openNewNotesInNewTab.name,
             desc: strings.settings.items.openNewNotesInNewTab.desc
+        }),
+        createToggleDefinition('enableInlineRename', {
+            name: strings.settings.items.inlineRename.name,
+            desc: strings.settings.items.inlineRename.desc
         }),
         createToggleDefinition('autoRevealActiveFile', {
             name: strings.settings.items.autoRevealActiveNote.name,
@@ -176,15 +186,6 @@ function createKeyboardNavigationDefinitionGroup(context: SettingsTabContext): S
     const cmdCtrlStrings = Platform.isMacOS ? strings.settings.items.cmdEnterAction : strings.settings.items.ctrlEnterAction;
 
     return createGroupDefinition(strings.settings.pages.appearanceAndBehavior.groups.keyboardNavigation, [
-        createDropdownDefinition('multiSelectModifier', {
-            name: strings.settings.items.multiSelectModifier.name,
-            desc: strings.settings.items.multiSelectModifier.desc,
-            aliases: optionAliases(strings.settings.items.multiSelectModifier.options),
-            options: {
-                cmdCtrl: strings.settings.items.multiSelectModifier.options.cmdCtrl,
-                optionAlt: strings.settings.items.multiSelectModifier.options.optionAlt
-            }
-        }),
         createToggleDefinition('enterToOpenFiles', {
             name: strings.settings.items.enterToOpenFiles.name,
             desc: strings.settings.items.enterToOpenFiles.desc
@@ -202,6 +203,24 @@ function createKeyboardNavigationDefinitionGroup(context: SettingsTabContext): S
             aliases: optionAliases(openContextOptions),
             options: openContextOptions,
             visible: () => plugin.settings.enterToOpenFiles
+        })
+    ]);
+}
+
+function createMultiSelectionDefinitionGroup(): SettingDefinitionGroup {
+    return createGroupDefinition(strings.settings.pages.appearanceAndBehavior.groups.multiSelection, [
+        createDropdownDefinition('multiSelectModifier', {
+            name: strings.settings.items.multiSelectModifier.name,
+            desc: strings.settings.items.multiSelectModifier.desc,
+            aliases: optionAliases(strings.settings.items.multiSelectModifier.options),
+            options: {
+                cmdCtrl: strings.settings.items.multiSelectModifier.options.cmdCtrl,
+                optionAlt: strings.settings.items.multiSelectModifier.options.optionAlt
+            }
+        }),
+        createToggleDefinition('openFilesOnMultiSelect', {
+            name: strings.settings.items.openFilesOnMultiSelect.name,
+            desc: strings.settings.items.openFilesOnMultiSelect.desc
         })
     ]);
 }
@@ -224,11 +243,11 @@ function createMouseButtonsDefinitionGroup(): SettingDefinitionGroup {
     ]);
 }
 
-/** Builds dual pane layout settings shown on desktop and tablets; phones never render these. */
-function createDualPaneDefinitions(context: SettingsTabContext): SettingDefinitionRender[] {
+/** Builds the dual pane group shown on desktop and tablets; phones never render it. */
+function createDualPaneDefinitionGroup(context: SettingsTabContext): SettingDefinitionGroup {
     const { plugin } = context;
 
-    return [
+    return createGroupDefinition(strings.settings.pages.appearanceAndBehavior.groups.dualPane, [
         createRenderDefinition({
             name: strings.settings.items.dualPane.name,
             desc: strings.settings.items.dualPane.desc,
@@ -310,14 +329,13 @@ function createDualPaneDefinitions(context: SettingsTabContext): SettingDefiniti
                 plugin.settings.narrowSidebarTriggerMode === 'customWidth',
             render: setting => renderNarrowSidebarCustomWidthSetting(setting, context)
         })
-    ];
+    ]);
 }
 
 function createDesktopAppearanceDefinitionGroup(context: SettingsTabContext): SettingDefinitionGroup {
     const { plugin } = context;
 
     return createGroupDefinition(strings.settings.pages.appearanceAndBehavior.groups.desktopAppearance, [
-        ...createDualPaneDefinitions(context),
         createDropdownDefinition('desktopBackground', {
             name: strings.settings.items.paneBackgroundColor.name,
             desc: strings.settings.items.paneBackgroundColor.desc,
@@ -356,28 +374,21 @@ function createMobileAppearanceDefinitionGroup(context: SettingsTabContext): Set
     const { plugin } = context;
 
     return createGroupDefinition(strings.settings.pages.appearanceAndBehavior.groups.mobileAppearance, [
-        // Tablets support the dual pane layout, so they get the same pane settings as desktop
-        ...(Platform.isTablet ? createDualPaneDefinitions(context) : []),
-        // Floating toolbars only render with the phone chrome; tablets use the desktop headers
-        ...(Platform.isTablet
-            ? []
-            : [
-                  createRenderDefinition({
-                      name: strings.settings.items.useFloatingToolbarsOnIOS.name,
-                      desc: strings.settings.items.useFloatingToolbarsOnIOS.desc,
-                      render: setting => {
-                          setting
-                              .setName(strings.settings.items.useFloatingToolbarsOnIOS.name)
-                              .setDesc(strings.settings.items.useFloatingToolbarsOnIOS.desc)
-                              .addToggle(toggle =>
-                                  toggle.setValue(plugin.settings.useFloatingToolbars).onChange(value => {
-                                      plugin.setUseFloatingToolbars(value);
-                                  })
-                              );
-                          addSettingSyncModeToggle({ setting, plugin, settingId: 'useFloatingToolbars' });
-                      }
-                  })
-              ])
+        createRenderDefinition({
+            name: strings.settings.items.useFloatingToolbarsOnIOS.name,
+            desc: strings.settings.items.useFloatingToolbarsOnIOS.desc,
+            render: setting => {
+                setting
+                    .setName(strings.settings.items.useFloatingToolbarsOnIOS.name)
+                    .setDesc(strings.settings.items.useFloatingToolbarsOnIOS.desc)
+                    .addToggle(toggle =>
+                        toggle.setValue(plugin.settings.useFloatingToolbars).onChange(value => {
+                            plugin.setUseFloatingToolbars(value);
+                        })
+                    );
+                addSettingSyncModeToggle({ setting, plugin, settingId: 'useFloatingToolbars' });
+            }
+        })
     ]);
 }
 

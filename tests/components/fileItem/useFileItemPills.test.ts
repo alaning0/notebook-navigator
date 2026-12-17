@@ -559,7 +559,7 @@ describe('useFileItemPills', () => {
             visibleNavigationPropertyKeys: new Set<string>(),
             matchedProperties: [
                 {
-                    clause: { key: 'workflow', value: 'waiting' }
+                    clause: { key: 'workflow', match: 'value', value: 'waiting' }
                 }
             ]
         });
@@ -586,7 +586,7 @@ describe('useFileItemPills', () => {
             visibleNavigationPropertyKeys: new Set<string>(['status']),
             matchedProperties: [
                 {
-                    clause: { key: 'status', value: 'done' }
+                    clause: { key: 'status', match: 'value', value: 'done' }
                 }
             ]
         });
@@ -611,7 +611,7 @@ describe('useFileItemPills', () => {
             visibleNavigationPropertyKeys: new Set<string>(['aliases']),
             matchedProperties: [
                 {
-                    clause: { key: 'alias', value: null }
+                    clause: { key: 'alias', match: 'key' }
                 }
             ]
         });
@@ -619,6 +619,71 @@ describe('useFileItemPills', () => {
         expect(markup).toContain('&quot;propertyKey&quot;:&quot;Aliases&quot;');
         expect(markup).toContain('&quot;foldedKeyTerms&quot;:[&quot;alias&quot;]');
         expect(markup).toContain('>Best project<');
+    });
+
+    it('returns key evidence without values for an exact key matched by an empty-value clause', () => {
+        const markup = renderPillRows({
+            file: createTestTFile('Notes/EmptyLens.md'),
+            isCompactMode: false,
+            tags: [],
+            properties: [
+                { fieldKey: 'Lens', value: '' },
+                { fieldKey: 'Lens-Type', value: '' }
+            ],
+            wordCount: null,
+            settings: {
+                ...DEFAULT_SETTINGS,
+                showFileProperties: true
+            },
+            visiblePropertyKeys: new Set<string>(),
+            visibleNavigationPropertyKeys: new Set<string>(),
+            matchedProperties: [
+                {
+                    clause: { key: 'lens', match: 'empty' }
+                }
+            ]
+        });
+
+        expect(markup).toContain(
+            '&quot;propertyKey&quot;:&quot;Lens&quot;,&quot;foldedKeyTerms&quot;:[&quot;lens&quot;],&quot;values&quot;:[]'
+        );
+        expect(markup).not.toContain('Lens-Type');
+    });
+
+    it('orders values of one property by its manual value order, then alphabetically', () => {
+        const render = (propertyChildOrder: Record<string, string[]>) =>
+            renderPillRows({
+                file: createTestTFile('Notes/OrderedValues.md'),
+                isCompactMode: false,
+                tags: [],
+                properties: [
+                    { fieldKey: 'status', value: 'done', valueKind: 'string' },
+                    { fieldKey: 'status', value: 'todo', valueKind: 'string' },
+                    { fieldKey: 'status', value: 'blocked', valueKind: 'string' }
+                ],
+                wordCount: null,
+                settings: {
+                    ...DEFAULT_SETTINGS,
+                    showFileProperties: true,
+                    propertyChildOrder
+                },
+                visiblePropertyKeys: new Set<string>(['status']),
+                visibleNavigationPropertyKeys: new Set<string>(['status']),
+                fileItemPillOrderModel: {
+                    tagTree: new Map(),
+                    rootTagOrderMap: new Map(),
+                    tagComparator: undefined,
+                    rootPropertyNavigationOrderMap: new Map()
+                }
+            });
+
+        const manual = render({ 'key:status': ['todo', 'done'] });
+        expect(manual.indexOf('>todo<')).toBeLessThan(manual.indexOf('>done<'));
+        expect(manual.indexOf('>done<')).toBeLessThan(manual.indexOf('>blocked<'));
+
+        const alphabetical = render({});
+        expect(alphabetical.indexOf('>blocked<')).toBeLessThan(alphabetical.indexOf('>done<'));
+        expect(alphabetical.indexOf('>done<')).toBeLessThan(alphabetical.indexOf('>todo<'));
     });
 
     it('orders property groups by the navigation properties section order', () => {
@@ -1255,5 +1320,112 @@ describe('useFileItemPills', () => {
         expect(markup).not.toContain('data-icon-id="external-link"');
         expect(markup).toContain('data-icon-id="star"');
         expect(mockMetadataService.getPropertyIcon).toHaveBeenCalled();
+    });
+
+    it('renders tag pills without button markup when tag click selection is disabled', () => {
+        const renderTags = (fileTagClickSelectsTag: boolean) =>
+            renderPillRows({
+                file: createTestTFile('Notes/Tagged.md'),
+                isCompactMode: false,
+                tags: ['alpha'],
+                properties: null,
+                wordCount: null,
+                settings: {
+                    ...DEFAULT_SETTINGS,
+                    showTags: true,
+                    showFileTags: true,
+                    fileTagClickSelectsTag
+                },
+                visiblePropertyKeys: new Set<string>(),
+                visibleNavigationPropertyKeys: new Set<string>()
+            });
+
+        const clickableMarkup = renderTags(true);
+        expect(clickableMarkup).toContain('nn-clickable-tag');
+        expect(clickableMarkup).toContain('role="button"');
+        expect(clickableMarkup).toContain('tabindex="0"');
+
+        const passiveMarkup = renderTags(false);
+        expect(passiveMarkup).toContain('alpha');
+        expect(passiveMarkup).not.toContain('nn-clickable-tag');
+        expect(passiveMarkup).not.toContain('role="button"');
+        expect(passiveMarkup).not.toContain('tabindex="0"');
+    });
+
+    it('renders navigable property pills without button markup when property click selection is disabled', () => {
+        const renderProperties = (filePropertyClickSelectsProperty: boolean) =>
+            renderPillRows({
+                file: createTestTFile('Notes/Status.md'),
+                isCompactMode: false,
+                tags: [],
+                properties: [
+                    {
+                        fieldKey: 'status',
+                        value: 'done',
+                        valueKind: 'string'
+                    }
+                ],
+                wordCount: null,
+                settings: {
+                    ...DEFAULT_SETTINGS,
+                    showFileProperties: true,
+                    filePropertyClickSelectsProperty
+                },
+                visiblePropertyKeys: new Set<string>(['status']),
+                visibleNavigationPropertyKeys: new Set<string>(['status'])
+            });
+
+        const clickableMarkup = renderProperties(true);
+        expect(clickableMarkup).toContain('nn-clickable-tag');
+        expect(clickableMarkup).toContain('role="button"');
+        expect(clickableMarkup).toContain('tabindex="0"');
+
+        const passiveMarkup = renderProperties(false);
+        expect(passiveMarkup).toContain('done');
+        expect(passiveMarkup).not.toContain('nn-clickable-tag');
+        expect(passiveMarkup).not.toContain('role="button"');
+        expect(passiveMarkup).not.toContain('tabindex="0"');
+    });
+
+    it('keeps enabled property links clickable when property click selection is disabled', () => {
+        const markup = renderPillRows({
+            file: createTestTFile('Notes/Links.md'),
+            isCompactMode: false,
+            tags: [],
+            properties: [
+                {
+                    fieldKey: 'project',
+                    value: '[[Projects/Alpha|Alpha]]',
+                    valueKind: 'string'
+                },
+                {
+                    fieldKey: 'website',
+                    value: 'https://example.com',
+                    valueKind: 'string'
+                },
+                {
+                    fieldKey: 'status',
+                    value: 'done',
+                    valueKind: 'string'
+                }
+            ],
+            wordCount: null,
+            settings: {
+                ...DEFAULT_SETTINGS,
+                showFileProperties: true,
+                filePropertyClickSelectsProperty: false,
+                enablePropertyInternalLinks: true,
+                enablePropertyExternalLinks: true
+            },
+            visiblePropertyKeys: new Set<string>(['project', 'website', 'status']),
+            visibleNavigationPropertyKeys: new Set<string>(['project', 'website', 'status'])
+        });
+
+        // Only the two link pills are clickable; the plain value pill passes its click to the file row
+        expect(markup).toContain('done');
+        expect(markup.split('nn-file-property-link').length - 1).toBe(2);
+        expect(markup.split('nn-clickable-tag').length - 1).toBe(2);
+        expect(markup.split('role="button"').length - 1).toBe(2);
+        expect(markup).toContain('data-icon-id="external-link"');
     });
 });

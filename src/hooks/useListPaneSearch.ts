@@ -497,7 +497,7 @@ export function useListPaneSearch({
     const focusListScroller = useCallback(() => {
         const scope = rootContainerRef.current ?? activeDocument;
         const listPaneScroller = scope.querySelector('.nn-list-pane-scroller');
-        if (listPaneScroller instanceof HTMLElement) {
+        if (listPaneScroller?.instanceOf(HTMLElement)) {
             focusElementPreventScroll(listPaneScroller);
         }
     }, [rootContainerRef]);
@@ -506,7 +506,7 @@ export function useListPaneSearch({
         window.setTimeout(() => {
             const scope = rootContainerRef.current ?? activeDocument;
             const searchInput = scope.querySelector('.nn-search-input');
-            if (searchInput instanceof HTMLInputElement) {
+            if (searchInput?.instanceOf(HTMLInputElement)) {
                 searchInput.focus();
                 uiDispatch({ type: 'ACTIVATE_PANE', target: 'search' });
             }
@@ -538,13 +538,13 @@ export function useListPaneSearch({
                         onNavigateToFolder(startFolderPath, {
                             source: 'shortcut',
                             suppressAutoSelect: true,
-                            skipScroll: settings.skipAutoScroll
+                            skipScroll: true
                         });
                     }
                 } else if (isShortcutStartTag(startTarget)) {
-                    onRevealTag(startTarget.tagPath, { source: 'shortcut', skipScroll: settings.skipAutoScroll });
+                    onRevealTag(startTarget.tagPath, { source: 'shortcut', skipScroll: true });
                 } else if (isShortcutStartProperty(startTarget)) {
-                    onRevealProperty(startTarget.nodeId, { source: 'shortcut', skipScroll: settings.skipAutoScroll });
+                    onRevealProperty(startTarget.nodeId, { source: 'shortcut', skipScroll: true });
                 }
             }
 
@@ -586,7 +586,6 @@ export function useListPaneSearch({
             plugin,
             rootContainerRef,
             setSearchActive,
-            settings.skipAutoScroll,
             uiDispatch,
             waitForSinglePaneTransition,
             waitForNextFrame

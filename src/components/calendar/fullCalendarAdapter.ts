@@ -254,17 +254,17 @@ function expandSingleEvent(
     if (!startParsed) {
         return results;
     }
-    
+
     const startDateIso = event.date.slice(0, 10);
     const endDateIso = event.endDate?.slice(0, 10) ?? startDateIso;
-    
+
     // Generate events for each day in the range that falls within the month
     const currentDate = new Date(startParsed.year, startParsed.month - 1, startParsed.day);
     const endParsed = parseIsoDate(endDateIso);
-    const endDate = endParsed 
+    const endDate = endParsed
         ? new Date(endParsed.year, endParsed.month - 1, endParsed.day)
         : currentDate;
-    
+
     let dayIndex = 0;
     while (currentDate <= endDate) {
         const currentIso = formatIsoDate(
@@ -272,16 +272,16 @@ function expandSingleEvent(
             currentDate.getMonth() + 1,
             currentDate.getDate()
         );
-        
+
         if (isDateInMonth(currentIso, yearMonth)) {
             const isMultiDay = startDateIso !== endDateIso;
             const isFirstDay = currentIso === startDateIso;
             const isLastDay = currentIso === endDateIso;
-            
+
             // For multi-day events, show time only on appropriate days
             const showStartTime = isFirstDay && !event.allDay;
             const showEndTime = isLastDay && !event.allDay && event.endTime;
-            
+
             // Create title suffix for multi-day events
             let title = event.title;
             if (isMultiDay) {
@@ -295,7 +295,7 @@ function expandSingleEvent(
                     title = `${event.title} (cont.)`;
                 }
             }
-            
+
             results.push({
                 id: `fc::${eventId}::${dayIndex}`,
                 dateIso: currentIso,
@@ -306,11 +306,11 @@ function expandSingleEvent(
                 file
             });
         }
-        
+
         currentDate.setDate(currentDate.getDate() + 1);
         dayIndex++;
     }
-    
+
     return results;
 }
 
@@ -325,7 +325,7 @@ function expandRecurringEvent(
 ): CalendarAgendaEvent[] {
     const results: CalendarAgendaEvent[] = [];
     const datesInMonth = getDatesInMonth(yearMonth);
-    
+
     let occurrenceIndex = 0;
     for (const dateIso of datesInMonth) {
         if (!isDateOnDaysOfWeek(dateIso, event.daysOfWeek)) {
@@ -334,7 +334,7 @@ function expandRecurringEvent(
         if (!isDateInRecurrenceRange(dateIso, event.startRecur, event.endRecur)) {
             continue;
         }
-        
+
         results.push({
             id: `fc::${eventId}::r${occurrenceIndex}`,
             dateIso,
@@ -346,7 +346,7 @@ function expandRecurringEvent(
         });
         occurrenceIndex++;
     }
-    
+
     return results;
 }
 
@@ -363,29 +363,29 @@ function expandRRuleEvent(
 ): CalendarAgendaEvent[] {
     const results: CalendarAgendaEvent[] = [];
     const skipSet = new Set(event.skipDates.map(d => d.slice(0, 10)));
-    
+
     // Parse the rrule to extract basic patterns
     const rrule = event.rrule.toUpperCase();
     const freqMatch = /FREQ=(\w+)/.exec(rrule);
     const freq = freqMatch?.[1];
-    
+
     const bydayMatch = /BYDAY=([^;]+)/.exec(rrule);
     const intervalMatch = /INTERVAL=(\d+)/.exec(rrule);
     const countMatch = /COUNT=(\d+)/.exec(rrule);
     const untilMatch = /UNTIL=(\d{8})/.exec(rrule);
-    
+
     const interval = intervalMatch ? parseInt(intervalMatch[1], 10) : 1;
     const count = countMatch ? parseInt(countMatch[1], 10) : null;
     const until = untilMatch ? `${untilMatch[1].slice(0, 4)}-${untilMatch[1].slice(4, 6)}-${untilMatch[1].slice(6, 8)}` : null;
-    
+
     const startParsed = parseIsoDate(event.startDate);
     if (!startParsed) {
         return results;
     }
-    
+
     const datesInMonth = getDatesInMonth(yearMonth);
     let occurrenceCount = 0;
-    
+
     if (freq === 'WEEKLY' && bydayMatch) {
         // Weekly recurrence on specific days
         const byDayLetters = bydayMatch[1].split(',').map(d => {
@@ -393,13 +393,13 @@ function expandRRuleEvent(
             const dayMap: Record<string, string> = { SU: 'U', MO: 'M', TU: 'T', WE: 'W', TH: 'R', FR: 'F', SA: 'S' };
             return dayMap[d.trim()] ?? d.trim();
         });
-        
+
         for (const dateIso of datesInMonth) {
             if (dateIso < event.startDate.slice(0, 10)) continue;
             if (until && dateIso > until) continue;
             if (skipSet.has(dateIso)) continue;
             if (count && occurrenceCount >= count) break;
-            
+
             if (isDateOnDaysOfWeek(dateIso, byDayLetters)) {
                 results.push({
                     id: `fc::${eventId}::rr${occurrenceCount}`,
@@ -416,13 +416,13 @@ function expandRRuleEvent(
     } else if (freq === 'DAILY') {
         // Daily recurrence
         const currentDate = new Date(startParsed.year, startParsed.month - 1, startParsed.day);
-        
+
         for (const dateIso of datesInMonth) {
             if (dateIso < event.startDate.slice(0, 10)) continue;
             if (until && dateIso > until) continue;
             if (skipSet.has(dateIso)) continue;
             if (count && occurrenceCount >= count) break;
-            
+
             // Check if this date matches the interval
             const dateParsed = parseIsoDate(dateIso);
             if (dateParsed) {
@@ -457,7 +457,7 @@ function expandRRuleEvent(
             });
         }
     }
-    
+
     return results;
 }
 
@@ -473,20 +473,20 @@ export function getFullCalendarEventsForMonth(
     if (!plugin) {
         return [];
     }
-    
+
     const cache = plugin.cache;
     if (!cache.initialized) {
         return [];
     }
-    
+
     const sources = cache.getAllEvents();
     const results: CalendarAgendaEvent[] = [];
-    
+
     for (const source of sources) {
         for (const cached of source.events) {
             const { event, id: eventId } = cached;
             const file = resolveEventFile(app, cache, eventId);
-            
+
             switch (event.type) {
                 case 'single':
                     results.push(...expandSingleEvent(event, eventId, yearMonth, file));
@@ -500,7 +500,7 @@ export function getFullCalendarEventsForMonth(
             }
         }
     }
-    
+
     return results;
 }
 
@@ -516,15 +516,15 @@ export function subscribeToFullCalendarUpdates(
     if (!plugin) {
         return null;
     }
-    
+
     const cache = plugin.cache;
     const updateHandler: UpdateViewCallback = (info) => {
         // Trigger refresh on any cache update
         callback();
     };
-    
+
     cache.on('update', updateHandler);
-    
+
     return () => {
         cache.off('update', updateHandler);
     };
@@ -539,7 +539,7 @@ export async function ensureFullCalendarPopulated(app: App): Promise<void> {
     if (!plugin) {
         return;
     }
-    
+
     const cache = plugin.cache;
     if (!cache.initialized) {
         await cache.populate();
@@ -559,29 +559,29 @@ export async function waitForFullCalendarInitialization(
     if (!plugin) {
         return false;
     }
-    
+
     const cache = plugin.cache;
-    
+
     if (cache.initialized) {
         return true;
     }
-    
+
     // Retry intervals: 0ms (immediate), 100ms, 300ms, 1000ms
     const retryDelays = [0, 100, 300, 1000];
-    
+
     for (const delay of retryDelays) {
         if (signal?.cancelled) {
             return false;
         }
-        
+
         if (delay > 0) {
             await new Promise<void>(resolve => setTimeout(resolve, delay));
         }
-        
+
         if (signal?.cancelled) {
             return false;
         }
-        
+
         // Try to trigger populate if not yet initialized
         if (!cache.initialized) {
             try {
@@ -590,12 +590,12 @@ export async function waitForFullCalendarInitialization(
                 // populate() may fail or be a no-op; continue polling
             }
         }
-        
+
         if (cache.initialized) {
             return true;
         }
     }
-    
+
     // Final check after all retries
     return cache.initialized;
 }

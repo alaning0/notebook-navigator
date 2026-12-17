@@ -21,6 +21,11 @@
  * Organized by feature/component for easy maintenance
  */
 export const STRINGS_KO = {
+    language: {
+        downloading: '언어 다운로드 중…',
+        continueInEnglish: '영어로 계속',
+        downloadFailed: '언어를 다운로드하지 못했습니다. Notebook Navigator가 영어를 사용합니다.'
+    },
     // Common UI elements
     common: {
         cancel: '취소', // Button text for canceling dialogs and operations (English: Cancel)
@@ -30,7 +35,6 @@ export const STRINGS_KO = {
         restoreDefault: '기본값 복원', // Button text for restoring values to defaults (English: Restore default)
         submit: '제출', // Button text for submitting forms and dialogs (English: Submit)
         save: '저장', // Button text for saving settings and dialogs (English: Save)
-        configure: '구성', // Generic button label used when opening a configuration dialog (English: Configure)
         lightMode: '라이트 모드', // Label for light theme mode (English: Light mode)
         darkMode: '다크 모드', // Label for dark theme mode (English: Dark mode)
         noSelection: '선택 없음', // Placeholder text when no folder or tag is selected (English: No selection)
@@ -58,6 +62,14 @@ export const STRINGS_KO = {
         manualSortHint: '드래그하여 순서를 변경하세요. 순서는 숫자 인덱스 값으로 속성 "{property}"에 저장됩니다.',
         manualSortNonMarkdownHint: '마크다운이 아닌 파일은 하단에 표시되며 순서를 변경할 수 없습니다.',
         unsortedSection: '정렬되지 않음',
+        // MarkdownPoint presentation rows: the cover slide count and the presentation.mdpoint detail labels
+        presentation: {
+            slideCount: '슬라이드 {count}개',
+            slideCountOne: '슬라이드 1개',
+            theme: '테마',
+            slides: '슬라이드',
+            size: '크기'
+        },
         propertyGroupNoValue: '없음',
         manualSortDone: '완료',
         manualSortMultipleWriteFailure: '{count}개 파일 실패; 첫 번째: {path}: {message}'
@@ -79,12 +91,14 @@ export const STRINGS_KO = {
         reorderRootFoldersTitle: '탐색 재정렬',
         reorderRootFoldersHint: '화살표 또는 드래그로 재정렬',
         vaultRootLabel: '보관함',
-        resetRootToAlpha: '알파벳 순서로 재설정',
-        resetRootToFrequency: '빈도 순으로 재설정',
+        resetAllFolders: '모든 폴더 재설정',
+        resetAllTags: '모든 태그 재설정',
+        resetAllProperties: '모든 속성 재설정',
         pinShortcuts: '바로가기를 고정',
         pinShortcutsAndRecentFiles: '바로가기와 최근 파일을 고정',
         unpinShortcuts: '바로가기 고정을 해제',
         unpinShortcutsAndRecentFiles: '바로가기와 최근 파일 고정을 해제',
+        resizePinnedShortcuts: '고정된 바로가기 크기 조정',
         profileMenuAria: '보관함 프로필 변경'
     },
 
@@ -115,8 +129,17 @@ export const STRINGS_KO = {
     },
 
     dailyNotes: {
-        templateReadFailed: '일일 노트 템플릿을 읽을 수 없습니다.',
         createFailed: '일일 노트를 생성할 수 없습니다.'
+    },
+
+    templates: {
+        invalidTokens: '템플릿 "{name}"에 잘못된 토큰이 있습니다: {tokens}',
+        invalidFileNameTokens: '"{name}"의 파일 이름 형식에 잘못된 토큰이 있습니다: {tokens}',
+        readFailed: '템플릿 "{name}"을(를) 읽을 수 없습니다. 노트는 템플릿 없이 만들어졌습니다.',
+        folderNotSet: '템플릿으로 노트를 만들기 전에 파일 작업 및 템플릿 > 템플릿에서 템플릿 폴더를 설정하세요.',
+        templateNotFound: '템플릿 "{name}"을(를) 찾을 수 없습니다.',
+        folderNotFound: '폴더 "{name}"을(를) 찾을 수 없습니다.',
+        templaterMissing: 'Templater 플러그인이 설치되어 있지 않습니다. 파일 작업 및 템플릿 > 템플릿에서 템플릿 엔진을 변경하세요.'
     },
 
     shortcuts: {
@@ -135,7 +158,15 @@ export const STRINGS_KO = {
         remove: '바로가기에서 제거',
         removeAll: '모든 바로가기 제거',
         removeAllConfirm: '모든 바로가기를 제거하시겠습니까?',
-        folderNotesPinned: '폴더 노트 {count}개를 고정했습니다'
+        folderNotesPinned: '폴더 노트 {count}개를 고정했습니다',
+        addPeriodicNote: '정기 노트 추가',
+        periodicNotes: {
+            day: '일일 노트',
+            week: '주간 노트',
+            month: '월간 노트',
+            quarter: '분기 노트',
+            year: '연간 노트'
+        }
     },
 
     // Pane header
@@ -232,10 +263,12 @@ export const STRINGS_KO = {
                     items: [
                         '`.key` `key`로 시작하는 속성 키가 있는 노트를 포함합니다.',
                         '`.key=value` 속성 값에 `value`가 포함된 노트를 포함합니다.',
+                        '`.key=null` `key` 속성이 있지만 값이 없는 노트를 포함합니다. `.key="null"`은 텍스트 `null`을 검색합니다.',
                         '`."Reading Status"` 공백이 포함된 속성 키가 있는 노트를 포함합니다.',
                         '`."Reading Status"="In Progress"` 공백이 포함된 키와 값은 큰따옴표로 묶어야 합니다.',
                         '`-.key` `key`로 시작하는 속성 키가 있는 노트를 제외합니다.',
                         '`-.key=value` 속성 값에 `value`가 포함된 노트를 제외합니다.',
+                        '`-.key=null` `key` 속성이 있지만 값이 없는 노트를 제외합니다.',
                         'Cmd/Ctrl+클릭으로 속성을 AND로 추가. Cmd/Ctrl+Shift+클릭으로 OR로 추가.'
                     ]
                 },
@@ -365,6 +398,9 @@ export const STRINGS_KO = {
             duplicateFolder: '폴더 복제',
             searchInFolder: '폴더에서 검색',
             createFolderNote: '폴더 노트 만들기',
+            setFolderTemplate: '폴더 템플릿 설정...',
+            changeFolderTemplate: '폴더 템플릿 변경...',
+            removeFolderTemplate: '폴더 템플릿 제거',
             detachFolderNote: '폴더 노트 해제',
             deleteFolderNote: '폴더 노트 삭제',
             changeIcon: '아이콘 변경',
@@ -399,6 +435,7 @@ export const STRINGS_KO = {
         },
         copy: {
             title: '복사',
+            name: '이름',
             noteLink: '노트 링크',
             fileLink: '파일 링크',
             noteLinkAsFootnote: '각주로 노트 링크',
@@ -515,8 +552,59 @@ export const STRINGS_KO = {
             moveSourcesToTrash: '병합 후 원본 노트를 휴지통으로 이동',
             mergeButton: '병합'
         },
-        navRainbowSection: {
-            title: (section: string) => `무지개 색상: ${section}`
+        navRainbowThemes: {
+            title: '무지개 테마',
+            builtInHeading: '기본 제공 테마',
+            customHeading: '사용자 지정 테마',
+            noCustomThemes: '기본 제공 테마를 복제하거나 새 테마를 만드세요.',
+            newTheme: '새 테마',
+            defaultName: '사용자 지정 테마',
+            copyName: (name: string) => `${name} 사본`,
+            duplicate: '복제',
+            edit: '편집',
+            deleteTitle: '무지개 테마 삭제',
+            deleteMessage: (name: string) => `"${name}"을(를) 삭제하시겠습니까? 이 테마를 사용하는 섹션은 "없음"으로 설정됩니다.`,
+            builtInNames: {
+                rainbow: '무지개',
+                'color-cycle': '색상 순환',
+                pastel: '파스텔',
+                fire: '불꽃',
+                ice: '얼음',
+                ocean: '바다',
+                forest: '숲',
+                sunset: '노을',
+                '70s': '70년대',
+                '80s': '80년대'
+            }
+        },
+        navRainbowThemeEditor: {
+            newTitle: '새 무지개 테마',
+            editTitle: '무지개 테마 편집',
+            name: '이름',
+            transitionStyle: {
+                name: '전환 스타일',
+                desc: '색상 사이에 사용되는 보간.',
+                options: {
+                    hue: '색조',
+                    rgb: 'RGB'
+                }
+            },
+            consistentBrightness: {
+                name: '색상 간 일관된 밝기',
+                desc: '색조 전환 중 색상 사이의 밝기를 보간합니다.'
+            },
+            separateDarkColors: {
+                name: '라이트 및 다크 모드 색상 분리',
+                desc: '라이트 모드와 다크 모드에서 서로 다른 색상을 사용합니다.'
+            },
+            colors: '색상',
+            addColor: '색상 추가',
+            removeColor: '색상 제거',
+            reverseColors: '색상 순서 반전',
+            colorStop: (index: number) => `색상 ${index}`,
+            position: '위치',
+            preview: '미리보기',
+            previewItem: (index: number) => `폴더 ${index}`
         },
         iconPicker: {
             searchPlaceholder: '아이콘 검색...',
@@ -717,7 +805,28 @@ export const STRINGS_KO = {
                 dismiss: '닫기'
             }
         },
-        calendarTemplate: {
+        templateCommand: {
+            titleAdd: '명령 추가',
+            titleEdit: '명령 편집',
+            name: '명령 이름',
+            namePlaceholder: '새 회의 노트',
+            template: '템플릿',
+            templateDesc: '선택 사항입니다. 템플릿이 없으면 대상 폴더에 폴더 템플릿이 설정된 경우 그 템플릿이 적용됩니다.',
+            templatePlaceholder: 'Templates/Meeting.md',
+            fileNameFormat: '파일 이름 형식',
+            fileNameFormatDesc:
+                '{{date:YYYYMMDD}}, {{prompt:Title}} 같은 토큰은 명령을 실행할 때 치환됩니다. 각 프롬프트는 값을 묻고, 템플릿의 같은 레이블은 같은 값을 받습니다. {{number}}는 폴더에서 같은 이름 패턴을 사용하는 노트의 가장 큰 번호보다 1 큰 값이고, {{number:00}}은 0으로 자릿수를 채웁니다. 템플릿에서도 {{number}}를 사용할 수 있고, {{title}}은 생성된 파일 이름을 삽입합니다.',
+            fileNameFormatPlaceholder: '{{date:YYYYMMDD}} {{prompt:Title}}',
+            location: '위치',
+            folder: '폴더',
+            folderPlaceholder: 'Meetings',
+            icon: '아이콘',
+            placement: '버튼',
+            placementNone: '없음',
+            placementRibbon: '리본',
+            placementTabBar: '탭 바'
+        },
+        templateFile: {
             placeholder: '템플릿 검색...',
             instructions: {
                 navigate: '이동',
@@ -841,6 +950,7 @@ export const STRINGS_KO = {
             folderNoteConversionSuccess: '"{name}"에서 파일을 폴더 노트로 변환함',
             folderMoved: '폴더 "{name}"이(가) 이동됨',
             deepLinkCopied: 'Obsidian URL이 클립보드에 복사됨',
+            nameCopied: '이름이 클립보드에 복사됨',
             pathCopied: '경로가 클립보드에 복사됨',
             relativePathCopied: '상대 경로가 클립보드에 복사됨',
             linkCopied: '링크가 클립보드에 복사됨',
@@ -884,6 +994,7 @@ export const STRINGS_KO = {
             cannotMoveIntoSelf: '폴더를 자기 자신이나 하위 폴더로 이동할 수 없습니다.',
             itemAlreadyExists: '이 위치에 "{name}"이(가) 이미 존재합니다.',
             failedToMove: '이동 실패: {error}',
+            failedToCopy: '"{name}" 복사 실패: {error}',
             failedToAddTag: '태그 "{tag}" 추가 실패',
             failedToSetProperty: '속성 업데이트 실패: {error}',
             failedToClearTags: '태그 지우기 실패',
@@ -896,7 +1007,9 @@ export const STRINGS_KO = {
             filesAlreadyHaveProperty: '{count}개 파일에 이미 이 속성이 있습니다',
             noTagsToClear: '지울 태그 없음',
             fileImported: '1개의 파일 가져옴',
-            filesImported: '{count}개의 파일 가져옴'
+            filesImported: '{count}개의 파일 가져옴',
+            fileCopied: '1개의 파일 복사됨',
+            filesCopied: '{count}개의 파일 복사됨'
         }
     },
 
@@ -919,6 +1032,9 @@ export const STRINGS_KO = {
         openMonthlyNote: '월간 노트 열기',
         openQuarterlyNote: '분기 노트 열기',
         openYearlyNote: '연간 노트 열기',
+        openNextPeriodicNote: '다음 정기 노트 열기',
+        openPreviousPeriodicNote: '이전 정기 노트 열기',
+        openParentPeriodicNote: '상위 정기 노트 열기',
         revealFile: '파일 표시', // Command palette: Reveals and selects the currently active file in the navigator (English: Reveal file)
         search: '검색', // Command palette: Toggle search in the file list (English: Search)
         searchVaultRoot: '보관함 전체 검색', // Command palette: Selects the vault root folder and focuses search with subfolders included (English: Search whole vault)
@@ -1019,8 +1135,6 @@ export const STRINGS_KO = {
             exportFailed: '메타데이터 보고서 내보내기 실패'
         },
         index: {
-            label: '일반',
-            description: '릴리스 노트, 지원, 보관함 프로필, 파일 유형, 속성 키.',
             groups: {
                 about: '정보'
             }
@@ -1038,11 +1152,13 @@ export const STRINGS_KO = {
             },
             appearanceAndBehavior: {
                 label: '모양 및 동작',
-                description: '동작, 키보드 탐색, 마우스 버튼, 모양 및 서식.',
+                description: '동작, 키보드 탐색, 마우스 버튼, 이중 창, 모양 및 서식.',
                 groups: {
                     startup: '시작',
                     keyboardNavigation: '키보드 탐색',
+                    multiSelection: '다중 선택',
                     mouseButtons: '마우스 버튼',
+                    dualPane: '이중 창',
                     desktopAppearance: '데스크톱 모양',
                     mobileAppearance: '모바일 모양',
                     appearance: '모양',
@@ -1101,10 +1217,11 @@ export const STRINGS_KO = {
                 }
             },
             fileOperations: {
-                label: '파일 작업',
-                description: '템플릿, 삭제 확인, 첨부 파일 및 파일 이동 충돌 동작.',
+                label: '파일 작업 및 템플릿',
+                description: '템플릿, 노트 만들기 명령, 삭제 확인, 첨부 파일, 파일 이동 충돌 동작.',
                 groups: {
-                    templates: '템플릿'
+                    templates: '템플릿',
+                    templateCommands: '노트 만들기 명령'
                 }
             },
             frontmatterFields: {
@@ -1146,7 +1263,8 @@ export const STRINGS_KO = {
                 description: '진단, 메타데이터 정리, 가져오기/내보내기 및 초기화.',
                 groups: {
                     maintenance: '유지 관리',
-                    resetSettings: '설정 초기화'
+                    resetSettings: '설정 초기화',
+                    thirdPartyLicenses: '타사 라이선스'
                 }
             }
         },
@@ -1164,6 +1282,10 @@ export const STRINGS_KO = {
                     listPane: '목록 창에 표시',
                     hidden: '표시하지 않음'
                 }
+            },
+            colorListPaneTitle: {
+                name: '목록 창 제목에 색상 적용',
+                desc: '선택한 폴더, 태그 또는 속성의 색상을 목록 창 제목에 적용합니다.'
             },
             defaultSortOrder: {
                 name: '기본 정렬 순서',
@@ -1287,7 +1409,7 @@ export const STRINGS_KO = {
             },
             defaultGrouping: {
                 name: '기본 그룹화',
-                desc: '그룹화 안 함을 선택하면 정렬된 목록이 그룹 없이 표시됩니다. **머리글**은 순서를 바꾸지 않고 목록에 표시를 더합니다. 사용자 지정은 frontmatter에 정의된 머리글을 표시하고, 날짜는 날짜 머리글을 삽입합니다. **그룹**은 목록을 다시 정렬합니다. 폴더와 속성 그룹은 자체적으로 정렬되며 각 그룹 내의 노트는 정렬 순서를 따릅니다.',
+                desc: '그룹화 안 함을 선택하면 정렬된 목록이 그룹 없이 표시됩니다. **머리글**은 순서를 바꾸지 않고 목록에 표시를 더합니다. 사용자 지정은 frontmatter에 정의된 머리글을 표시하고, 날짜는 날짜 머리글을 삽입합니다. **그룹**은 목록을 다시 정렬합니다. 폴더, 파일 유형, 속성 그룹은 자체적으로 정렬되며 각 그룹 내의 노트는 정렬 순서를 따릅니다.',
                 families: {
                     headers: '머리글',
                     groups: '그룹'
@@ -1296,7 +1418,8 @@ export const STRINGS_KO = {
                     none: '그룹화 안 함',
                     custom: '사용자 지정',
                     date: '날짜',
-                    folder: '폴더'
+                    folder: '폴더',
+                    'file-type': '파일 유형'
                 }
             },
             alwaysShowAllTagAndPropertyPills: {
@@ -1496,6 +1619,10 @@ export const STRINGS_KO = {
                 name: '새 노트를 새 탭에서 열기',
                 desc: '활성화하면 새 노트 만들기 명령이 새 탭에서 노트를 엽니다. 비활성화하면 노트가 현재 탭을 대체합니다.'
             },
+            inlineRename: {
+                name: '인라인 이름 변경',
+                desc: '비활성화하면 파일, 폴더, 태그 또는 속성 키의 이름을 변경할 때 대화 상자가 열립니다.'
+            },
             autoRevealActiveNote: {
                 name: '활성 노트 자동 표시',
                 desc: '빠른 전환기, 링크 또는 검색에서 열 때 노트를 자동으로 표시합니다.'
@@ -1520,10 +1647,6 @@ export const STRINGS_KO = {
             autoSelectFirstNote: {
                 name: '첫 번째 노트 자동 선택',
                 desc: '폴더, 태그 또는 속성을 전환할 때 첫 번째 노트를 자동으로 엽니다.'
-            },
-            disableShortcutAutoScroll: {
-                name: '바로가기 자동 스크롤 비활성화',
-                desc: '바로가기 내 항목을 클릭할 때 탐색 창을 스크롤하지 않습니다.'
             },
             expandOnSelection: {
                 name: '선택 시 확장',
@@ -1611,7 +1734,6 @@ export const STRINGS_KO = {
             calendarLocale: {
                 name: '지역',
                 desc: '달력 날짜 형식, 주 번호, 그리고 한 주의 첫 번째 요일을 제어합니다.',
-                weekPathMismatchWarning: '표시되는 캘린더와 주간 노트 경로가 주의 시작 요일 또는 주 번호 매김이 서로 다릅니다.',
                 options: {
                     systemDefault: '기본값'
                 }
@@ -1712,11 +1834,11 @@ export const STRINGS_KO = {
                 name: '템플릿 폴더 위치',
                 desc: '템플릿 파일 선택기가 이 폴더의 노트를 표시합니다.',
                 placeholder: '템플릿',
-                usage: '캘린더 노트와 폴더 노트에서 사용됩니다. 템플릿은 달력 > 캘린더 연동 및 폴더 및 폴더 노트 > 폴더 노트 파일에서 설정하세요.'
+                usage: '템플릿 폴더의 템플릿은 캘린더 노트, 폴더 노트, 폴더 템플릿, 템플릿으로 새 노트에서 사용됩니다. 캘린더 템플릿은 달력 > 캘린더 연동에서, 폴더 노트 템플릿은 폴더 및 폴더 노트 > 폴더 노트 파일에서 설정하세요.'
             },
             calendarDailyNotePattern: {
                 name: '일일 노트',
-                desc: 'Moment 날짜 형식을 사용하여 경로 지정. 하위 폴더 이름은 대괄호로 감싸세요, 예: [Work]/YYYY. 템플릿 아이콘을 클릭하여 템플릿을 설정하세요. 템플릿 폴더 위치는 파일 작업 > 템플릿에서 설정하세요.',
+                desc: 'Moment 날짜 형식을 사용하여 경로 지정. 하위 폴더 이름은 대괄호로 감싸세요, 예: [Work]/YYYY. 템플릿 아이콘을 클릭하여 템플릿을 설정하세요. 템플릿 폴더 위치는 파일 작업 및 템플릿 > 템플릿에서 설정하세요.',
                 placeholder: 'YYYY/YYYYMMDD',
                 parsingError: '패턴은 전체 날짜(연, 월, 일)로 포맷되고 다시 파싱될 수 있어야 합니다.'
             },
@@ -1724,23 +1846,61 @@ export const STRINGS_KO = {
                 momentDescPrefix: '',
                 momentLinkText: 'Moment 날짜 형식',
                 momentDescSuffix:
-                    '을 사용하여 경로 지정. 하위 폴더 이름은 대괄호로 감싸세요, 예: [Work]/YYYY. 템플릿 아이콘을 클릭하여 템플릿을 설정하세요. 템플릿 폴더 위치는 파일 작업 > 템플릿에서 설정하세요.',
-                templateTokenNoticeLabel: '중요!',
-                templateTokenNotice:
-                    '템플릿 지원에는 Templater 플러그인이 필요합니다. {{date}}, {{title}} 같은 기본 형식은 {source}이(가) {option}으로 설정된 경우에만 사용할 수 있습니다.',
-                example: '현재 구문: {path}'
+                    '을 사용하여 경로 지정. 하위 폴더 이름은 대괄호로 감싸세요, 예: [Work]/YYYY. 템플릿 아이콘을 클릭하여 템플릿을 설정하세요. 템플릿 폴더 위치는 파일 작업 및 템플릿 > 템플릿에서 설정하세요.',
+                example: '현재 구문: {path}',
+                weekYearWarning:
+                    '"gggg"와 "GGGG"는 주 기준 연도이므로 새해 전후의 날짜는 잘못된 연도가 될 수 있습니다. "YYYY"를 사용하세요.'
             },
-            templaterSupport: {
-                installed: '✅ Templater 플러그인이 설치되어 전체 템플릿 지원을 사용할 수 있습니다.',
-                missing: '⚠️ 템플릿 지원을 사용하려면 Templater 플러그인을 설치하세요.'
+            templateEngine: {
+                name: '템플릿 엔진',
+                desc: 'Notebook Navigator가 노트를 만들 때 템플릿 파일을 처리하는 엔진입니다. 자동은 Templater 플러그인이 설치된 경우 <%를 포함한 템플릿에 Templater를 사용합니다. 그 외 템플릿은 내장 엔진을 사용합니다.',
+                options: {
+                    automatic: '자동',
+                    builtin: 'Notebook Navigator',
+                    templater: 'Templater'
+                },
+                templaterInstalled: 'Templater 플러그인: 설치됨',
+                templaterNotInstalled: 'Templater 플러그인: 설치되지 않음',
+                templaterAutomatic: 'Templater 명령(<%)이 포함된 템플릿은 Templater가 처리합니다. 그 외 템플릿은 내장 엔진이 처리합니다.',
+                templaterUsage: '모든 템플릿은 Templater가 처리합니다. 템플릿 파일의 내장 토큰은 치환되지 않습니다.',
+                templaterMissingWarning:
+                    '템플릿으로 노트를 만들 수 없습니다. {location}에서 {setting}을 {automatic} 또는 {builtin}로 변경하거나 Templater 플러그인을 설치하고 활성화하세요.',
+                tokens: '내장 토큰: {{title}}, {{folder}}, {{path}}, {{date}}, {{date:FORMAT}}, {{date+1d}}, {{time}}, {{today}}, {{now}}, {{yesterday}}, {{tomorrow}}, {{monday}}~{{sunday}}, {{cursor}}. {{date}}를 텍스트로 유지하려면 {{!date}}로 작성하세요.',
+                usage: '{{title}}, {{date}} 같은 템플릿 토큰은 노트를 만들 때 치환됩니다. 템플릿 엔진은 파일 작업 및 템플릿 > 템플릿에서 설정하세요.'
+            },
+            showFolderTemplateIcons: {
+                name: '폴더 템플릿 아이콘 표시',
+                desc: '자체 폴더 템플릿이 있는 폴더를 탐색 창에 아이콘으로 표시합니다.'
+            },
+            templateCommands: {
+                name: '명령',
+                desc: '각 명령은 자체 템플릿 또는 폴더 템플릿으로 생성된 파일 이름의 노트를 만듭니다. 명령 팔레트에서 실행하거나 단축키 또는 버튼에 연결하세요.',
+                empty: '추가된 명령이 없습니다.',
+                add: '명령 추가',
+                edit: '편집',
+                unnamed: '이름 없는 명령',
+                locationCurrent: '현재 폴더',
+                locationFolder: '특정 폴더'
+            },
+            folderTemplates: {
+                name: '폴더 템플릿',
+                desc: '새 노트는 해당 폴더 또는 가장 가까운 상위 폴더의 템플릿을 사용합니다. 템플릿은 폴더 컨텍스트 메뉴에서 설정합니다. 캘린더, 일일 노트, 폴더 노트 템플릿이 우선합니다.',
+                empty: '설정된 폴더 템플릿이 없습니다.',
+                scopeSubfolders: '폴더 및 하위 폴더',
+                scopeFolder: '이 폴더만'
             },
             calendarWeeklyNotePattern: {
                 name: '주간 노트',
-                parsingError: '패턴은 전체 주(주 연도, 주 번호)로 포맷되고 다시 파싱될 수 있어야 합니다.',
-                weekPathMismatchWarning:
-                    '주간 노트 경로는 정기 노트 지역을 사용합니다. 일치하는 지역을 사용하거나 월요일 기준 주에는 "GGGG"와 "WW"를 사용하세요.',
+                parsingError: '패턴은 전체 주(연도와 주 번호, 또는 "YYYY", 월, 일)로 포맷되고 다시 파싱될 수 있어야 합니다.',
+                dailyNotePathError: '패턴이 일일 노트 패턴과 같은 경로를 만듭니다. 주간 노트에는 다른 패턴을 사용하세요.',
+                isoWeeksWarning:
+                    '주간 노트가 ISO 주("W" 또는 "G")를 사용하므로 캘린더는 월요일에 주를 시작하고 ISO 주 번호를 표시합니다. 지역 설정을 따르는 주에는 "gggg"와 "ww"를 사용하세요.',
+                calendarYearWarning:
+                    '주간 노트가 "YYYY"에서 연도를 가져오므로 12월에 시작하는 1주차는 이전 연도가 됩니다. "GGGG"와 "WW" 또는 "gggg"와 "ww"를 사용하세요.',
                 mixedWeekTokensWarning:
-                    '이 패턴은 월요일 기준 주 토큰("W" 또는 "G")과 지역 기준 주 토큰("w" 또는 "g")을 혼합하여 사용합니다. 일관되게 한 가지 세트를 사용하세요. 월요일 기준 주에는 "GGGG"와 "WW", 주간 노트가 선택한 지역 설정을 따라야 하는 경우 "gggg"와 "ww"를 사용하세요.'
+                    '주간 노트가 ISO 주 토큰("W" 또는 "G")과 지역 주 토큰("w" 또는 "g")을 혼합합니다. ISO 주에는 "GGGG"와 "WW", 지역 설정을 따르는 주에는 "gggg"와 "ww"를 사용하세요.',
+                weekPathMismatchWarning:
+                    '캘린더 지역과 정기 노트 지역이 주의 시작일 또는 주 번호를 다르게 정하므로 주간 노트 경로가 캘린더의 주와 일치하지 않습니다. 두 설정을 같은 지역으로 지정하거나 ISO 주에는 "GGGG"와 "WW"를 사용하세요.'
             },
             calendarMonthlyNotePattern: {
                 name: '월간 노트',
@@ -1812,7 +1972,10 @@ export const STRINGS_KO = {
                     downloadButtonText: '다운로드',
                     copyNotice: '설정이 클립보드에 복사되었습니다.',
                     downloadNotice: '설정이 내보내졌습니다.',
-                    downloadError: '설정 다운로드에 실패했습니다: {message}'
+                    downloadError: '설정 다운로드에 실패했습니다: {message}',
+                    saveButtonText: '보관함에 저장',
+                    saveNotice: '설정을 {path}에 저장했습니다.',
+                    saveError: '설정 저장에 실패했습니다: {message}'
                 }
             },
             resetAllSettings: {
@@ -1832,6 +1995,10 @@ export const STRINGS_KO = {
                     cmdCtrl: 'Cmd/Ctrl 클릭',
                     optionAlt: 'Option/Alt 클릭'
                 }
+            },
+            openFilesOnMultiSelect: {
+                name: '다중 선택 시 파일 열기',
+                desc: '비활성화하면 여러 파일을 선택해도 파일이 열리지 않습니다.'
             },
             enterToOpenFiles: {
                 name: 'Enter 키로 파일 열기',
@@ -1902,7 +2069,7 @@ export const STRINGS_KO = {
             },
             vaultProfiles: {
                 name: '보관함 프로필',
-                desc: '프로필은 파일 유형 가시성, 숨겨진 파일, 숨겨진 폴더, 숨겨진 태그, 숨겨진 노트용 속성 규칙, 바로가기, 탐색 배너를 저장합니다. 탐색 창 헤더에서 프로필을 전환합니다.',
+                desc: '프로필은 파일 유형 가시성, 숨겨진 파일, 숨겨진 폴더, 숨겨진 태그, 숨겨진 노트용 속성 규칙, 바로가기, 탐색 배너를 저장합니다. 여기 또는 탐색 창의 보관함 프로필 전환기에서 프로필을 전환합니다.',
                 defaultName: '기본',
                 addButton: '프로필 추가',
                 editProfilesButton: '프로필 편집',
@@ -1922,9 +2089,9 @@ export const STRINGS_KO = {
                     duplicateName: '프로필 이름이 이미 존재합니다'
                 }
             },
-            vaultTitlePlacement: {
-                name: '보관함 제목 위치',
-                desc: '보관함 제목이 표시되는 위치를 선택합니다.',
+            vaultProfileSwitcher: {
+                name: '보관함 프로필 전환기',
+                desc: '보관함 프로필 전환기가 표시되는 위치를 선택합니다.',
                 options: {
                     header: '헤더에 표시',
                     navigation: '탐색 창에 표시'
@@ -1954,7 +2121,7 @@ export const STRINGS_KO = {
             },
             showFileTags: {
                 name: '파일 태그 표시',
-                desc: '파일 항목에 클릭 가능한 태그를 표시합니다.'
+                desc: '파일 항목에 태그를 표시합니다.'
             },
             showFullTagPaths: {
                 name: '전체 태그 경로 표시',
@@ -1971,6 +2138,10 @@ export const STRINGS_KO = {
             showFileTagsInCompactMode: {
                 name: '컴팩트 모드에서 파일 태그 표시',
                 desc: '날짜, 미리보기, 이미지가 숨겨져 있을 때 태그를 표시합니다.'
+            },
+            selectTagsOnClick: {
+                name: '클릭 시 태그 선택',
+                desc: '태그 배지를 클릭하면 탐색 창에서 해당 태그를 선택합니다.'
             },
             showFileProperties: {
                 name: '파일 속성 표시',
@@ -2048,13 +2219,17 @@ export const STRINGS_KO = {
                 name: '속성을 별도 행에 표시',
                 desc: '각 속성을 개별 행에 표시합니다.'
             },
-            linkPropertyPillsToNotes: {
-                name: '속성 배지를 노트에 연결',
-                desc: '속성 배지를 클릭하여 연결된 노트를 엽니다.'
+            selectPropertiesOnClick: {
+                name: '클릭 시 속성 선택',
+                desc: '속성 배지를 클릭하면 탐색 창에서 해당 속성을 선택합니다.'
             },
-            linkPropertyPillsToUrls: {
-                name: '속성 배지를 URL에 연결',
-                desc: '속성 배지를 클릭하여 연결된 URL을 엽니다.'
+            openLinkedNotesOnClick: {
+                name: '클릭 시 연결된 노트 열기',
+                desc: '노트 링크가 있는 속성 배지를 클릭하면 연결된 노트를 엽니다.'
+            },
+            openUrlsOnClick: {
+                name: '클릭 시 URL 열기',
+                desc: 'URL이 있는 속성 배지를 클릭하면 해당 URL을 엽니다.'
             },
             dateFormat: {
                 name: '날짜 형식',
@@ -2229,78 +2404,45 @@ export const STRINGS_KO = {
                     backgroundColor: '배경 색상'
                 }
             },
-            navRainbowFirstColor: {
-                name: '첫 번째 색상',
-                desc: '무지개 그라데이션의 첫 번째 색상.'
+            navRainbowIntensity: {
+                name: '색상 강도 (보관함 프로필)',
+                desc: '배경 색상에서는 무지개 색상의 불투명도를 설정합니다. 텍스트 색상에서는 텍스트 색상에 섞이는 무지개 색상의 양을 설정합니다.'
             },
-            navRainbowLastColor: {
-                name: '마지막 색상',
-                desc: '무지개 그라데이션의 마지막 색상.'
+            navRainbowShortcuts: {
+                name: '바로가기',
+                desc: '선택한 무지개 테마의 색상을 바로가기에 적용합니다.'
             },
-            navRainbowTransitionStyle: {
-                name: '전환 스타일',
-                desc: '첫 번째와 마지막 색상 사이에 사용되는 보간.',
-                options: {
-                    hue: '색조',
-                    rgb: 'RGB'
-                }
+            navRainbowRecentItems: {
+                name: '최근 항목',
+                desc: '선택한 무지개 테마의 색상을 최근 항목에 적용합니다.'
             },
-            navRainbowApplyToShortcuts: {
-                name: '바로가기에 적용',
-                desc: '무지개 색상을 바로가기에 적용합니다.'
+            navRainbowFolders: {
+                name: '폴더',
+                desc: '선택한 무지개 테마의 색상을 폴더에 적용합니다.'
             },
-            navRainbowApplyToRecentItems: {
-                name: '최근 항목에 적용',
-                desc: '무지개 색상을 최근 항목에 적용합니다.'
+            navRainbowFolderScope: '폴더 범위',
+            navRainbowTags: {
+                name: '태그',
+                desc: '선택한 무지개 테마의 색상을 태그에 적용합니다.'
             },
-            navRainbowApplyToFolders: {
-                name: '폴더에 적용',
-                desc: '무지개 색상을 폴더에 적용합니다.'
+            navRainbowTagScope: '태그 범위',
+            navRainbowProperties: {
+                name: '속성',
+                desc: '선택한 무지개 테마의 색상을 속성에 적용합니다.'
             },
-            navRainbowFolderScope: {
-                name: '폴더 범위',
-                desc: '색상 할당을 시작할 폴더 수준을 선택합니다.',
-                options: {
-                    root: '루트 수준',
-                    child: '하위 수준',
-                    all: '모든 수준'
-                }
+            navRainbowPropertyScope: '속성 범위',
+            navRainbowScopeOptions: {
+                root: '루트 수준',
+                child: '하위 수준',
+                all: '모든 수준'
             },
-            navRainbowApplyToTags: {
-                name: '태그에 적용',
-                desc: '무지개 색상을 태그에 적용합니다.'
-            },
-            navRainbowTagScope: {
-                name: '태그 범위',
-                desc: '색상 할당을 시작할 태그 수준을 선택합니다.',
-                options: {
-                    root: '루트 수준',
-                    child: '하위 수준',
-                    all: '모든 수준'
-                }
-            },
-            navRainbowApplyToProperties: {
-                name: '속성에 적용',
-                desc: '무지개 색상을 속성에 적용합니다.'
-            },
-            navRainbowConsistentBrightness: {
-                name: '색상 간 일관된 밝기', // (English: Consistent brightness across hues)
-                desc: '색상 전환 중 시작 색상과 끝 색상 사이의 밝기를 보간합니다.' // (English: Interpolates brightness between the start and end colors during hue transitions.)
-            },
-            navRainbowSeparateThemeColors: {
-                name: '라이트 및 다크 모드 색상 분리', // (English: Separate light and dark mode colors)
-                desc: '라이트 모드와 다크 모드에서 서로 다른 레인보우 색상을 사용합니다.' // (English: Use different rainbow colors for light mode and dark mode.)
+            navRainbowNoTheme: '없음',
+            navRainbowThemes: {
+                name: '무지개 테마',
+                desc: '사용자 지정 무지개 테마를 만들거나 편집하거나 삭제합니다.',
+                buttonText: '테마 관리'
             },
             navRainbowCopyLightToDark: '라이트 모드 색상을 다크 모드로 복사', // (English: Copy light mode color to dark mode)
-            navRainbowPropertyScope: {
-                name: '속성 범위',
-                desc: '색상 할당을 시작할 속성 수준을 선택합니다.',
-                options: {
-                    root: '루트 수준',
-                    child: '하위 수준',
-                    all: '모든 수준'
-                }
-            },
             collapseItems: {
                 name: '항목 접기',
                 desc: '모두 펼치기/접기 버튼이 영향을 미치는 항목을 선택하세요.',
@@ -2352,6 +2494,14 @@ export const STRINGS_KO = {
             showTags: {
                 name: '태그 표시',
                 desc: '네비게이터에서 태그 섹션을 표시합니다.'
+            },
+            tagSource: {
+                name: '태그 소스',
+                desc: 'frontmatter만 사용하면 노트 본문의 태그는 숨겨지며, 태그 이름 변경, 제거 또는 삭제 시에도 변경되지 않습니다.',
+                options: {
+                    all: 'Frontmatter와 노트 본문',
+                    frontmatter: 'Frontmatter만'
+                }
             },
             showTagIcons: {
                 name: '태그 아이콘 표시',
@@ -2438,7 +2588,7 @@ export const STRINGS_KO = {
             },
             folderNoteType: {
                 name: '기본 폴더 노트 형식',
-                desc: '컨텍스트 메뉴에서 생성되는 폴더 노트 형식입니다.',
+                desc: '컨텍스트 메뉴에서 생성되는 폴더 노트 형식입니다. 폴더에 여러 형식의 폴더 노트가 있으면 이 형식이 우선됩니다.',
                 options: {
                     ask: '생성 시 선택',
                     markdown: 'Markdown',
@@ -2452,7 +2602,7 @@ export const STRINGS_KO = {
             },
             folderNoteTemplate: {
                 name: '폴더 노트 템플릿',
-                desc: '폴더 노트를 만들 때 사용하는 템플릿 파일입니다. Markdown 템플릿은 Templater를 사용할 수 있습니다. Canvas 및 Base 템플릿은 파일 내용으로 복사됩니다. 템플릿 폴더 위치는 파일 작업 > 템플릿에서 설정하세요.',
+                desc: '폴더 노트를 만들 때 사용하는 템플릿 파일입니다. Markdown 템플릿은 Templater를 사용할 수 있습니다. Canvas 및 Base 템플릿은 파일 내용으로 복사됩니다. 템플릿 폴더 위치는 파일 작업 및 템플릿 > 템플릿에서 설정하세요.',
                 formatWarning: '템플릿 형식은 선택한 폴더 노트 유형과 일치해야 합니다: .md, .canvas 또는 .base.'
             },
             folderNamesOpenFolderNotes: {
@@ -2539,6 +2689,11 @@ export const STRINGS_KO = {
                 desc: '쉼표로 구분된 frontmatter 필드 목록. 첫 번째 비어 있지 않은 값을 사용. 파일 이름으로 대체.',
                 placeholder: 'title, name'
             },
+            frontmatterNameFormat: {
+                name: '노트 이름 형식',
+                desc: 'frontmatter 이름이 있는 노트에 표시되는 이름. {{name}}은 frontmatter 이름, {{filename}}은 파일 이름, {{date}} 또는 {{date:FORMAT}}은 일일 노트의 날짜입니다. 형식에 {{date}}가 있으면 일일 노트가 아닌 노트는 frontmatter 이름만 표시합니다.',
+                placeholder: '{{name}}'
+            },
             frontmatterIconField: {
                 name: '아이콘 필드',
                 desc: '파일 아이콘용 frontmatter 필드입니다. 설정에 저장된 아이콘을 사용하려면 비워 두세요.',
@@ -2587,10 +2742,14 @@ export const STRINGS_KO = {
                 buttonText: '❤️ 후원하기',
                 coffeeButton: '☕️ 커피 한 잔 사주기'
             },
-            otherPlugins: {
-                name: '제가 만든 다른 플러그인 보기',
-                betterPaste: '붙여넣은 텍스트, 링크, 이미지를 정리',
-                pixelPerfectImage: '정확한 이미지 크기 조정 등'
+            markdownPointBanner: {
+                atTop: {
+                    name: 'MarkdownPoint 배너를 설정 맨 위에 표시',
+                    desc: '배너를 설정 아래에 표시하려면 끄세요.'
+                },
+                notes: '노트에는 {app}.',
+                slides: '슬라이드에는 {app}.',
+                platforms: 'Linux, Mac, Windows에서 무료예요.'
             },
             checkForNewVersionOnStart: {
                 name: '시작 시 새 버전 확인',

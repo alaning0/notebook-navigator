@@ -1245,7 +1245,7 @@ settings:
         title: Selection outline thickness
         description: Border width for active calendar outlines.
         type: variable-number-slider
-        default: 3
+        default: 2
         format: px
         min: 1
         max: 4
@@ -1324,6 +1324,14 @@ settings:
         id: nn-theme-mobile-bg
         title: Pane background
         description: Background color of navigation and list panes on mobile.
+        type: variable-themed-color
+        format: hex
+        default-light: '#'
+        default-dark: '#'
+    -
+        id: nn-theme-mobile-shortcuts-handle-color
+        title: Pinned shortcuts resize handle color
+        description: Color of the handle below pinned shortcuts on mobile.
         type: variable-themed-color
         format: hex
         default-light: '#'

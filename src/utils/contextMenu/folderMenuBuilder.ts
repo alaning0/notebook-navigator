@@ -22,26 +22,18 @@ import { strings } from '../../i18n';
 import { showNotice } from '../noticeUtils';
 import { executeCommand, getInternalPlugin, isFolderAncestor, isPluginInstalled } from '../../utils/typeGuards';
 import { getFolderNote, createFolderNote } from '../../utils/folderNotes';
-import {
-    cleanupExclusionPatterns,
-    hasSubfolders,
-    isFolderInExcludedFolder,
-    shouldExcludeFolderFromDescendants
-} from '../../utils/fileFilters';
+import { cleanupExclusionPatterns, isFolderInExcludedFolder, shouldExcludeFolderFromDescendants } from '../../utils/fileFilters';
 import { ItemType } from '../../types';
 import { addCopySubmenu, setAsyncOnClick, setSubmenuOnClick, tryCreateSubmenu } from './menuAsyncHelpers';
 import { addShortcutRenameMenuItem } from './shortcutRenameMenuItem';
-import { resolveNavigationFolderIcon, resolveUXIconForMenu } from '../uxIcons';
-import {
-    getActiveHiddenFolders,
-    getActiveVaultProfile,
-    getHiddenFolderPatternMatch,
-    normalizeHiddenFolderPath
-} from '../../utils/vaultProfiles';
+import { resolveUXIconForMenu } from '../uxIcons';
+import { getActiveVaultProfile, getHiddenFolderPatternMatch, normalizeHiddenFolderPath } from '../../utils/vaultProfiles';
 import { casefold } from '../../utils/recordUtils';
 import { EXCALIDRAW_PLUGIN_ID, TLDRAW_PLUGIN_ID } from '../../constants/pluginIds';
 import { addFolderStyleChangeActions, addFolderStyleMenu } from './styleMenuBuilder';
-import { getTemplaterCreateNewNoteFromTemplate } from '../templaterIntegration';
+import { TemplateFileModal } from '../../modals/TemplateFileModal';
+import { normalizeCalendarCustomRootFolder } from '../calendarCustomNotePatterns';
+import { createNoteFromTemplateInFolder, isTemplateFolderConfigured } from '../fileCreationUtils';
 import { resolveFolderDisplayName } from '../folderDisplayName';
 import { INTERNAL_NOTEBOOK_NAVIGATOR_API } from '../../api/NotebookNavigatorAPI';
 import { expandNavigationTreeItems, getFolderAncestorPaths, isFolderEffectivelyExpanded } from '../navigationExpansion';
@@ -100,15 +92,12 @@ export function buildFolderCreationMenu(params: FolderMenuBuilderParams, folderD
         });
     });
 
-    const createNewNoteFromTemplate = getTemplaterCreateNewNoteFromTemplate(app);
-    if (createNewNoteFromTemplate) {
-        menu.addItem((item: MenuItem) => {
-            setAsyncOnClick(item.setTitle(strings.contextMenu.folder.newNoteFromTemplate).setIcon('templater-icon'), () => {
-                ensureFolderSelected();
-                return createNewNoteFromTemplate(folder);
-            });
+    menu.addItem((item: MenuItem) => {
+        setAsyncOnClick(item.setTitle(strings.contextMenu.folder.newNoteFromTemplate).setIcon('lucide-notepad-text-dashed'), () => {
+            ensureFolderSelected();
+            return createNoteFromTemplateInFolder(app, params.settings, folder);
         });
-    }
+    });
 
     menu.addItem((item: MenuItem) => {
         setAsyncOnClick(item.setTitle(strings.contextMenu.folder.newFolder).setIcon('lucide-folder-plus'), async () => {
@@ -178,6 +167,36 @@ export function buildFolderCreationMenu(params: FolderMenuBuilderParams, folderD
         });
     }
 
+    // Folder template: applied to new notes in this folder and its subfolders unless a closer folder has its own
+    menu.addSeparator();
+    const currentFolderTemplate = settings.folderTemplates[folder.path]?.template;
+    menu.addItem((item: MenuItem) => {
+        item.setTitle(
+            currentFolderTemplate ? strings.contextMenu.folder.changeFolderTemplate : strings.contextMenu.folder.setFolderTemplate
+        )
+            .setIcon('lucide-notepad-text-dashed')
+            .onClick(() => {
+                if (!isTemplateFolderConfigured(settings.calendarTemplateFolder)) {
+                    showNotice(strings.templates.folderNotSet, { variant: 'warning' });
+                    return;
+                }
+                new TemplateFileModal(app, normalizeCalendarCustomRootFolder(settings.calendarTemplateFolder), async templateFile => {
+                    // Changing the template keeps the subfolder scope chosen in settings.
+                    const includeSubfolders = plugin.settings.folderTemplates[folder.path]?.includeSubfolders ?? true;
+                    plugin.settings.folderTemplates[folder.path] = { template: templateFile.path, includeSubfolders };
+                    await plugin.saveSettingsAndUpdate();
+                }).open();
+            });
+    });
+    if (currentFolderTemplate) {
+        menu.addItem((item: MenuItem) => {
+            setAsyncOnClick(item.setTitle(strings.contextMenu.folder.removeFolderTemplate).setIcon('lucide-x'), async () => {
+                delete plugin.settings.folderTemplates[folder.path];
+                await plugin.saveSettingsAndUpdate();
+            });
+        });
+    }
+
     // Folder note operations
     if (settings.enableFolderNotes) {
         const folderNote = getFolderNote(folder, settings);
@@ -216,7 +235,11 @@ export function buildFolderCreationMenu(params: FolderMenuBuilderParams, folderD
                         {
                             folderNoteType: settings.folderNoteType,
                             folderNoteNamePattern: settings.folderNoteNamePattern,
-                            folderNoteTemplate: settings.folderNoteTemplate
+                            folderNoteTemplate: settings.folderNoteTemplate,
+                            templateEngine: settings.templateEngine,
+                            dateFormat: settings.dateFormat,
+                            timeFormat: settings.timeFormat,
+                            folderTemplates: settings.folderTemplates
                         },
                         services.commandQueue,
                         {
@@ -278,12 +301,9 @@ export function buildFolderMenu(params: FolderMenuBuilderParams): void {
         metadataService,
         folderPath: folder.path,
         showFolderIcons: settings.showFolderIcons,
-        defaultIcon: resolveNavigationFolderIcon({
-            interfaceIcons: settings.interfaceIcons,
-            isRoot: folder.path === '/',
-            hasChildren: hasSubfolders(folder, getActiveHiddenFolders(settings), services.visibility.showHiddenItems),
-            isExpanded: isFolderEffectivelyExpanded(folder.path, expandedFolders, settings.showRootFolder)
-        })
+        // The tree row passes the icon it shows, which already follows its expansion and visible subfolders.
+        // Menus opened from shortcuts pass none and preview the closed folder icon.
+        defaultIcon: options?.defaultIcon
     });
 
     addFolderStyleMenu({

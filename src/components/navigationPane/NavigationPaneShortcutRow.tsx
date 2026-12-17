@@ -21,7 +21,8 @@ import { CSS } from '@dnd-kit/utilities';
 import { useSortable } from '@dnd-kit/sortable';
 import { ItemType, NavigationPaneItemType } from '../../types';
 import type { ShortcutContextMenuTarget } from '../../hooks/navigationPane/navigationPaneShortcutTypes';
-import { isFolderShortcut, isNoteShortcut, isPropertyShortcut, isTagShortcut } from '../../types/shortcuts';
+import { isFolderShortcut, isNoteShortcut, isPeriodicShortcut, isPropertyShortcut, isTagShortcut } from '../../types/shortcuts';
+import { strings } from '../../i18n';
 import { runAsyncAction } from '../../utils/async';
 import { resolveUXIcon } from '../../utils/uxIcons';
 import { getFolderNote } from '../../utils/folderNoteLookup';
@@ -58,7 +59,7 @@ function SortableShortcutItem({ sortableId, canReorder, ...rest }: SortableShort
     );
 }
 
-export function NavigationPaneShortcutRow({ item, context, adjacentFilledClassName, isDragSource }: NavigationPaneRowProps) {
+export function NavigationPaneShortcutRow({ item, context, adjacentFilledClassName, isSelected, isDragSource }: NavigationPaneRowProps) {
     const { app, settings, showHiddenItems, getFileDisplayName, getSolidBackground, shortcuts, shortcutUiState } = context;
     const shouldShowTooltip = !context.isMobile && settings.showTooltips;
 
@@ -120,6 +121,7 @@ export function NavigationPaneShortcutRow({ item, context, adjacentFilledClassNa
                 color: isMissing ? undefined : item.color,
                 backgroundColor: shortcutBackground,
                 adjacentFilledClassName,
+                isSelected,
                 label: folderLabel,
                 description: undefined,
                 level: item.level,
@@ -174,20 +176,28 @@ export function NavigationPaneShortcutRow({ item, context, adjacentFilledClassNa
         case NavigationPaneItemType.SHORTCUT_NOTE: {
             const note = item.note;
             const isMissing = Boolean(item.isMissing);
+            // A periodic shortcut row shows today's note, or no note before it is created
+            const periodicShortcut = isPeriodicShortcut(item.shortcut) ? item.shortcut : null;
             const canInteract = Boolean(note) && !isMissing;
             const notePath = isNoteShortcut(item.shortcut) ? item.shortcut.path : '';
             const noteDisplayName = canInteract && note ? getFileDisplayName(note) : '';
             const extensionSuffix = canInteract && note && shouldShowExtensionSuffix(note) ? getExtensionSuffix(note) : '';
             const defaultLabel = (() => {
+                if (periodicShortcut) {
+                    return strings.shortcuts.periodicNotes[periodicShortcut.kind];
+                }
                 if (!note || !canInteract) {
                     return shortcuts.getMissingNoteLabel(notePath);
                 }
                 return extensionSuffix ? `${noteDisplayName}${extensionSuffix}` : noteDisplayName;
             })();
-            const noteAlias = isNoteShortcut(item.shortcut) ? item.shortcut.alias : undefined;
+            const noteAlias = periodicShortcut ? periodicShortcut.alias : isNoteShortcut(item.shortcut) ? item.shortcut.alias : undefined;
             const label = noteAlias && noteAlias.length > 0 ? noteAlias : defaultLabel;
-            const contextTarget: ShortcutContextMenuTarget =
-                canInteract && note ? { type: 'note', key: item.key, file: note } : { type: 'missing', key: item.key, kind: 'note' };
+            const contextTarget: ShortcutContextMenuTarget = periodicShortcut
+                ? { type: 'periodic', key: item.key, shortcut: periodicShortcut, defaultLabel }
+                : canInteract && note
+                  ? { type: 'note', key: item.key, file: note }
+                  : { type: 'missing', key: item.key, kind: 'note' };
             const shortcutBackground = isMissing ? undefined : getSolidBackground(item.backgroundColor);
             const tooltip =
                 canInteract && note && shouldShowTooltip ? (
@@ -214,10 +224,11 @@ export function NavigationPaneShortcutRow({ item, context, adjacentFilledClassNa
                     ? 'lucide-alert-triangle'
                     : item.isExcluded && !showHiddenItems
                       ? 'lucide-eye-off'
-                      : (item.icon ?? 'lucide-file-text'),
+                      : (item.icon ?? (periodicShortcut ? 'lucide-calendar' : 'lucide-file-text')),
                 color: isMissing ? undefined : item.color,
                 backgroundColor: shortcutBackground,
                 adjacentFilledClassName,
+                isSelected,
                 label,
                 description: undefined,
                 level: item.level,
@@ -229,6 +240,10 @@ export function NavigationPaneShortcutRow({ item, context, adjacentFilledClassNa
                 isDisabled: isMissing,
                 isMissing,
                 onClick: (event: React.MouseEvent<HTMLDivElement>) => {
+                    if (periodicShortcut) {
+                        shortcuts.handleShortcutPeriodicActivate(periodicShortcut.kind, item.key, event);
+                        return;
+                    }
                     if (!note) {
                         return;
                     }
@@ -238,6 +253,10 @@ export function NavigationPaneShortcutRow({ item, context, adjacentFilledClassNa
                     runAsyncAction(() => shortcuts.removeShortcut(item.key));
                 },
                 onMouseDown: (event: React.MouseEvent<HTMLDivElement>) => {
+                    if (periodicShortcut) {
+                        shortcuts.handleShortcutPeriodicMouseDown(event, periodicShortcut.kind);
+                        return;
+                    }
                     if (!note || !canInteract) {
                         return;
                     }
@@ -318,6 +337,7 @@ export function NavigationPaneShortcutRow({ item, context, adjacentFilledClassNa
                 color: isMissing ? undefined : item.color,
                 backgroundColor: shortcutBackground,
                 adjacentFilledClassName,
+                isSelected,
                 label: tagLabel,
                 description: undefined,
                 level: item.level,
@@ -371,6 +391,7 @@ export function NavigationPaneShortcutRow({ item, context, adjacentFilledClassNa
                 color: isMissing ? undefined : item.color,
                 backgroundColor: isMissing ? undefined : getSolidBackground(item.backgroundColor),
                 adjacentFilledClassName,
+                isSelected,
                 label: propertyLabel,
                 description: undefined,
                 level: item.level,

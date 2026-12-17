@@ -21,6 +21,11 @@
  * Organized by feature/component for easy maintenance
  */
 export const STRINGS_ZH_CN = {
+    language: {
+        downloading: '正在下载语言…',
+        continueInEnglish: '继续使用英语',
+        downloadFailed: '语言下载失败。Notebook Navigator 正在使用英语。'
+    },
     // Common UI elements
     common: {
         cancel: '取消', // Button text for canceling dialogs and operations (English: Cancel)
@@ -30,7 +35,6 @@ export const STRINGS_ZH_CN = {
         restoreDefault: '恢复默认', // Button text for restoring values to defaults (English: Restore default)
         submit: '提交', // Button text for submitting forms and dialogs (English: Submit)
         save: '保存', // Button text for saving settings and dialogs (English: Save)
-        configure: '配置', // Generic button label used when opening a configuration dialog (English: Configure)
         lightMode: '浅色模式', // Label for light theme mode (English: Light mode)
         darkMode: '深色模式', // Label for dark theme mode (English: Dark mode)
         noSelection: '未选择', // Placeholder text when no folder or tag is selected (English: No selection)
@@ -58,6 +62,14 @@ export const STRINGS_ZH_CN = {
         manualSortHint: '拖动以重新排序。顺序以数字索引值的形式保存在属性“{property}”中。',
         manualSortNonMarkdownHint: '非 Markdown 文件显示在底部，无法重新排序。',
         unsortedSection: '未排序',
+        // MarkdownPoint presentation rows: the cover slide count and the presentation.mdpoint detail labels
+        presentation: {
+            slideCount: '{count} 张幻灯片',
+            slideCountOne: '1 张幻灯片',
+            theme: '主题',
+            slides: '幻灯片',
+            size: '尺寸'
+        },
         propertyGroupNoValue: '无',
         manualSortDone: '完成',
         manualSortMultipleWriteFailure: '{count} 个文件失败；第一个：{path}: {message}'
@@ -79,12 +91,14 @@ export const STRINGS_ZH_CN = {
         reorderRootFoldersTitle: '重新排列导航',
         reorderRootFoldersHint: '使用箭头或拖动来重新排列',
         vaultRootLabel: '仓库',
-        resetRootToAlpha: '重置为字母顺序',
-        resetRootToFrequency: '重置为频率排序',
+        resetAllFolders: '重置所有文件夹',
+        resetAllTags: '重置所有标签',
+        resetAllProperties: '重置所有属性',
         pinShortcuts: '固定快捷方式',
         pinShortcutsAndRecentFiles: '固定快捷方式和最近文件',
         unpinShortcuts: '取消固定快捷方式',
         unpinShortcutsAndRecentFiles: '取消固定快捷方式和最近文件',
+        resizePinnedShortcuts: '调整固定快捷方式的大小',
         profileMenuAria: '更改仓库配置文件'
     },
 
@@ -115,8 +129,17 @@ export const STRINGS_ZH_CN = {
     },
 
     dailyNotes: {
-        templateReadFailed: '读取日记模板失败。',
         createFailed: '创建日记失败。'
+    },
+
+    templates: {
+        invalidTokens: '模板“{name}”包含无效的占位符：{tokens}',
+        invalidFileNameTokens: '“{name}”的文件名格式包含无效的占位符：{tokens}',
+        readFailed: '无法读取模板“{name}”。笔记已在没有模板的情况下创建。',
+        folderNotSet: '从模板新建笔记前，请先在文件操作与模板 > 模板中设置模板文件夹。',
+        templateNotFound: '未找到模板“{name}”。',
+        folderNotFound: '未找到文件夹“{name}”。',
+        templaterMissing: '未安装 Templater 插件。请在文件操作与模板 > 模板中更改模板引擎。'
     },
 
     shortcuts: {
@@ -135,7 +158,15 @@ export const STRINGS_ZH_CN = {
         remove: '从快捷方式移除',
         removeAll: '移除所有快捷方式',
         removeAllConfirm: '移除所有快捷方式？',
-        folderNotesPinned: '已固定 {count} 个文件夹笔记'
+        folderNotesPinned: '已固定 {count} 个文件夹笔记',
+        addPeriodicNote: '添加周期笔记',
+        periodicNotes: {
+            day: '日记',
+            week: '周记',
+            month: '月记',
+            quarter: '季度笔记',
+            year: '年记'
+        }
     },
 
     // Pane header
@@ -231,10 +262,12 @@ export const STRINGS_ZH_CN = {
                     items: [
                         '`.key` 包含属性键以 `key` 开头的笔记。',
                         '`.key=value` 包含属性值含有 `value` 的笔记。',
+                        '`.key=null` 包含具有属性 `key` 但其值为空的笔记。`.key="null"` 搜索文本 `null`。',
                         '`."Reading Status"` 包含属性键包含空格的笔记。',
                         '`."Reading Status"="In Progress"` 包含空格的键和值必须用双引号括起来。',
                         '`-.key` 排除属性键以 `key` 开头的笔记。',
                         '`-.key=value` 排除属性值含有 `value` 的笔记。',
+                        '`-.key=null` 排除具有属性 `key` 但其值为空的笔记。',
                         'Cmd/Ctrl+点击属性以 AND 方式添加。Cmd/Ctrl+Shift+点击以 OR 方式添加。'
                     ]
                 },
@@ -365,6 +398,9 @@ export const STRINGS_ZH_CN = {
             duplicateFolder: '复制文件夹',
             searchInFolder: '在文件夹中搜索',
             createFolderNote: '创建文件夹笔记',
+            setFolderTemplate: '设置文件夹模板...',
+            changeFolderTemplate: '更改文件夹模板...',
+            removeFolderTemplate: '移除文件夹模板',
             detachFolderNote: '解除文件夹笔记关联',
             deleteFolderNote: '删除文件夹笔记',
             changeIcon: '更改图标',
@@ -399,6 +435,7 @@ export const STRINGS_ZH_CN = {
         },
         copy: {
             title: '复制',
+            name: '名称',
             noteLink: '笔记链接',
             fileLink: '文件链接',
             noteLinkAsFootnote: '脚注形式的笔记链接',
@@ -514,8 +551,59 @@ export const STRINGS_ZH_CN = {
             moveSourcesToTrash: '合并后将源笔记移至回收站',
             mergeButton: '合并'
         },
-        navRainbowSection: {
-            title: (section: string) => `彩虹颜色：${section}`
+        navRainbowThemes: {
+            title: '彩虹主题',
+            builtInHeading: '内置主题',
+            customHeading: '自定义主题',
+            noCustomThemes: '复制内置主题或新建主题。',
+            newTheme: '新建主题',
+            defaultName: '自定义主题',
+            copyName: (name: string) => `${name} 副本`,
+            duplicate: '复制',
+            edit: '编辑',
+            deleteTitle: '删除彩虹主题',
+            deleteMessage: (name: string) => `删除“${name}”？使用此主题的分区将设为“无”。`,
+            builtInNames: {
+                rainbow: '彩虹',
+                'color-cycle': '色彩循环',
+                pastel: '粉彩',
+                fire: '火焰',
+                ice: '冰霜',
+                ocean: '海洋',
+                forest: '森林',
+                sunset: '日落',
+                '70s': '70年代',
+                '80s': '80年代'
+            }
+        },
+        navRainbowThemeEditor: {
+            newTitle: '新建彩虹主题',
+            editTitle: '编辑彩虹主题',
+            name: '名称',
+            transitionStyle: {
+                name: '过渡样式',
+                desc: '颜色之间使用的插值。',
+                options: {
+                    hue: '色相',
+                    rgb: 'RGB'
+                }
+            },
+            consistentBrightness: {
+                name: '色相间一致的亮度',
+                desc: '在色相过渡期间在各颜色之间插值亮度。'
+            },
+            separateDarkColors: {
+                name: '分别设置浅色和深色模式颜色',
+                desc: '为浅色模式和深色模式使用不同的颜色。'
+            },
+            colors: '颜色',
+            addColor: '添加颜色',
+            removeColor: '移除颜色',
+            reverseColors: '反转颜色顺序',
+            colorStop: (index: number) => `颜色 ${index}`,
+            position: '位置',
+            preview: '预览',
+            previewItem: (index: number) => `文件夹 ${index}`
         },
         iconPicker: {
             searchPlaceholder: '搜索图标...',
@@ -712,7 +800,28 @@ export const STRINGS_ZH_CN = {
                 dismiss: '取消'
             }
         },
-        calendarTemplate: {
+        templateCommand: {
+            titleAdd: '添加命令',
+            titleEdit: '编辑命令',
+            name: '命令名称',
+            namePlaceholder: '新建会议笔记',
+            template: '模板',
+            templateDesc: '可选。未设置模板时，若目标文件夹有文件夹模板则使用它。',
+            templatePlaceholder: 'Templates/Meeting.md',
+            fileNameFormat: '文件名格式',
+            fileNameFormatDesc:
+                '{{date:YYYYMMDD}}、{{prompt:Title}} 等占位符会在运行命令时被替换。每个提示都会询问一个值，模板中相同的标签会获得相同的值。{{number}} 比文件夹中名称模式相同的笔记所用的最大编号大 1，{{number:00}} 会用零补齐位数。模板中也可以使用 {{number}}，{{title}} 会插入生成的文件名。',
+            fileNameFormatPlaceholder: '{{date:YYYYMMDD}} {{prompt:Title}}',
+            location: '位置',
+            folder: '文件夹',
+            folderPlaceholder: 'Meetings',
+            icon: '图标',
+            placement: '按钮',
+            placementNone: '无',
+            placementRibbon: '功能区',
+            placementTabBar: '标签栏'
+        },
+        templateFile: {
             placeholder: '搜索模板...',
             instructions: {
                 navigate: '导航',
@@ -835,6 +944,7 @@ export const STRINGS_ZH_CN = {
             folderNoteConversionSuccess: '已在“{name}”中将文件转换为文件夹笔记',
             folderMoved: '已移动文件夹“{name}”',
             deepLinkCopied: 'Obsidian URL 已复制到剪贴板',
+            nameCopied: '名称已复制到剪贴板',
             pathCopied: '路径已复制到剪贴板',
             relativePathCopied: '相对路径已复制到剪贴板',
             linkCopied: '链接已复制到剪贴板',
@@ -878,6 +988,7 @@ export const STRINGS_ZH_CN = {
             cannotMoveIntoSelf: '无法将文件夹移动到自身或其子文件夹中。',
             itemAlreadyExists: '此位置已存在名为“{name}”的项目。',
             failedToMove: '移动失败：{error}',
+            failedToCopy: '复制“{name}”失败：{error}',
             failedToAddTag: '添加标签“{tag}”失败',
             failedToSetProperty: '更新属性失败：{error}',
             failedToClearTags: '清除标签失败',
@@ -890,7 +1001,9 @@ export const STRINGS_ZH_CN = {
             filesAlreadyHaveProperty: '{count} 个文件已拥有此属性',
             noTagsToClear: '没有要清除的标签',
             fileImported: '已导入 1 个文件',
-            filesImported: '已导入 {count} 个文件'
+            filesImported: '已导入 {count} 个文件',
+            fileCopied: '已复制 1 个文件',
+            filesCopied: '已复制 {count} 个文件'
         }
     },
 
@@ -913,6 +1026,9 @@ export const STRINGS_ZH_CN = {
         openMonthlyNote: '打开月记',
         openQuarterlyNote: '打开季度笔记',
         openYearlyNote: '打开年记',
+        openNextPeriodicNote: '打开下一个周期笔记',
+        openPreviousPeriodicNote: '打开上一个周期笔记',
+        openParentPeriodicNote: '打开上级周期笔记',
         revealFile: '定位文件', // Command palette: Reveals and selects the currently active file in the navigator (English: Reveal file)
         search: '搜索', // Command palette: Toggle search in the file list (English: Search)
         searchVaultRoot: '搜索整个仓库', // Command palette: Selects the vault root folder and focuses search with subfolders included (English: Search whole vault)
@@ -1013,8 +1129,6 @@ export const STRINGS_ZH_CN = {
             exportFailed: '导出元数据报告失败'
         },
         index: {
-            label: '通用',
-            description: '发行说明、支持、仓库配置文件、文件类型和属性键。',
             groups: {
                 about: '关于'
             }
@@ -1032,11 +1146,13 @@ export const STRINGS_ZH_CN = {
             },
             appearanceAndBehavior: {
                 label: '外观和行为',
-                description: '行为、键盘导航、鼠标按钮、外观和格式。',
+                description: '行为、键盘导航、鼠标按钮、双窗格、外观和格式。',
                 groups: {
                     startup: '启动',
                     keyboardNavigation: '键盘导航',
+                    multiSelection: '多选',
                     mouseButtons: '鼠标按钮',
+                    dualPane: '双窗格',
                     desktopAppearance: '桌面外观',
                     mobileAppearance: '移动端外观',
                     appearance: '外观',
@@ -1095,10 +1211,11 @@ export const STRINGS_ZH_CN = {
                 }
             },
             fileOperations: {
-                label: '文件操作',
-                description: '模板、删除确认、附件和文件移动冲突行为。',
+                label: '文件操作与模板',
+                description: '模板、新建笔记命令、删除确认、附件以及移动文件冲突时的行为。',
                 groups: {
-                    templates: '模板'
+                    templates: '模板',
+                    templateCommands: '新建笔记命令'
                 }
             },
             frontmatterFields: {
@@ -1140,7 +1257,8 @@ export const STRINGS_ZH_CN = {
                 description: '诊断、元数据清理、导入/导出和重置。',
                 groups: {
                     maintenance: '维护',
-                    resetSettings: '重置设置'
+                    resetSettings: '重置设置',
+                    thirdPartyLicenses: '第三方许可证'
                 }
             }
         },
@@ -1158,6 +1276,10 @@ export const STRINGS_ZH_CN = {
                     listPane: '显示在列表窗格',
                     hidden: '不显示'
                 }
+            },
+            colorListPaneTitle: {
+                name: '为列表窗格标题着色',
+                desc: '将所选文件夹、标签或属性的颜色应用于列表窗格标题。'
             },
             defaultSortOrder: {
                 name: '默认排序方式',
@@ -1278,7 +1400,7 @@ export const STRINGS_ZH_CN = {
             },
             defaultGrouping: {
                 name: '默认分组',
-                desc: '不分组会将排序结果保持为单一列表。**标题**在不改变顺序的情况下为其添加标注：自定义显示在 frontmatter 中定义的标题，日期插入日期标题。**分组**会重新排列列表：文件夹和属性分组按自身顺序排列，每个分组内的笔记遵循排序方式。',
+                desc: '不分组会将排序结果保持为单一列表。**标题**在不改变顺序的情况下为其添加标注：自定义显示在 frontmatter 中定义的标题，日期插入日期标题。**分组**会重新排列列表：文件夹、文件类型和属性分组按自身顺序排列，每个分组内的笔记遵循排序方式。',
                 families: {
                     headers: '标题',
                     groups: '分组'
@@ -1287,7 +1409,8 @@ export const STRINGS_ZH_CN = {
                     none: '不分组',
                     custom: '自定义',
                     date: '日期',
-                    folder: '文件夹'
+                    folder: '文件夹',
+                    'file-type': '文件类型'
                 }
             },
             alwaysShowAllTagAndPropertyPills: {
@@ -1487,6 +1610,10 @@ export const STRINGS_ZH_CN = {
                 name: '在新标签页中打开新笔记',
                 desc: '启用后，“创建新笔记”命令会在新标签页中打开笔记。禁用后，笔记将替换当前标签页。'
             },
+            inlineRename: {
+                name: '内联重命名',
+                desc: '禁用后，重命名文件、文件夹、标签或属性键时会打开对话框。'
+            },
             autoRevealActiveNote: {
                 name: '自动定位活动笔记',
                 desc: '从快速切换器、链接或搜索打开笔记时自动显示。'
@@ -1511,10 +1638,6 @@ export const STRINGS_ZH_CN = {
             autoSelectFirstNote: {
                 name: '自动选择第一个笔记',
                 desc: '切换文件夹、标签或属性时自动打开第一个笔记。'
-            },
-            disableShortcutAutoScroll: {
-                name: '禁用快捷方式自动滚动',
-                desc: '点击快捷方式中的项目时不滚动导航窗格。'
             },
             expandOnSelection: {
                 name: '选中时展开',
@@ -1602,7 +1725,6 @@ export const STRINGS_ZH_CN = {
             calendarLocale: {
                 name: '日历语言',
                 desc: '控制日历日期格式、周编号和每周的第一天。',
-                weekPathMismatchWarning: '可见日历和周记路径使用了不同的每周起始日或周编号方式。',
                 options: {
                     systemDefault: '系统默认'
                 }
@@ -1703,11 +1825,11 @@ export const STRINGS_ZH_CN = {
                 name: '模板文件夹位置',
                 desc: '模板文件选择器显示此文件夹中的笔记。',
                 placeholder: '模板',
-                usage: '用于日历笔记和文件夹笔记。在导航日历 > 日历集成和文件夹和文件夹笔记 > 文件夹笔记文件中配置模板。'
+                usage: '模板文件夹中的模板用于日历笔记、文件夹笔记、文件夹模板和从模板新建笔记。在导航日历 > 日历集成中配置日历模板，在文件夹和文件夹笔记 > 文件夹笔记文件中配置文件夹笔记模板。'
             },
             calendarDailyNotePattern: {
                 name: '日记',
-                desc: '使用 Moment 日期格式设置路径。将子文件夹名称用方括号括起来，例如 [Work]/YYYY。点击模板图标设置模板。在文件操作 > 模板中设置模板文件夹位置。',
+                desc: '使用 Moment 日期格式设置路径。将子文件夹名称用方括号括起来，例如 [Work]/YYYY。点击模板图标设置模板。在文件操作与模板 > 模板中设置模板文件夹位置。',
                 placeholder: 'YYYY/YYYYMMDD',
                 parsingError: '模式必须能格式化并重新解析为完整日期（年、月、日）。'
             },
@@ -1715,21 +1837,60 @@ export const STRINGS_ZH_CN = {
                 momentDescPrefix: '使用 ',
                 momentLinkText: 'Moment 日期格式',
                 momentDescSuffix:
-                    ' 设置路径。将子文件夹名称用方括号括起来，例如 [Work]/YYYY。点击模板图标设置模板。在文件操作 > 模板中设置模板文件夹位置。',
-                templateTokenNoticeLabel: '重要！',
-                templateTokenNotice: '模板功能需要 Templater 插件。{{date}} 和 {{title}} 等内置格式仅在{source}设置为{option}时可用。',
-                example: '当前语法：{path}'
+                    ' 设置路径。将子文件夹名称用方括号括起来，例如 [Work]/YYYY。点击模板图标设置模板。在文件操作与模板 > 模板中设置模板文件夹位置。',
+                example: '当前语法：{path}',
+                weekYearWarning: '"gggg" 和 "GGGG" 是周年份，因此新年前后的日期可能得到错误的年份。请使用 "YYYY"。'
             },
-            templaterSupport: {
-                installed: '✅ 已安装 Templater 插件，支持完整模板功能。',
-                missing: '⚠️ 安装 Templater 插件以支持模板功能。'
+            templateEngine: {
+                name: '模板引擎',
+                desc: 'Notebook Navigator 创建笔记时处理模板文件的引擎。 自动模式在已安装 Templater 插件时，对包含 <% 的模板使用 Templater，其他模板使用内置引擎。',
+                options: {
+                    automatic: '自动',
+                    builtin: 'Notebook Navigator',
+                    templater: 'Templater'
+                },
+                templaterInstalled: 'Templater 插件：已安装',
+                templaterNotInstalled: 'Templater 插件：未安装',
+                templaterAutomatic: '包含 Templater 命令（<%）的模板由 Templater 处理，其他模板由内置引擎处理。',
+                templaterUsage: '所有模板都由 Templater 处理。模板文件中的内置占位符不会被替换。',
+                templaterMissingWarning:
+                    '无法从模板创建笔记。请在{location}中将{setting}更改为{automatic}或{builtin}，或安装并启用 Templater 插件。',
+                tokens: '内置占位符：{{title}}, {{folder}}, {{path}}, {{date}}, {{date:FORMAT}}, {{date+1d}}, {{time}}, {{today}}, {{now}}, {{yesterday}}, {{tomorrow}}, {{monday}} 至 {{sunday}}, {{cursor}}。写 {{!date}} 可将 {{date}} 保留为文本。',
+                usage: '{{title}}、{{date}} 等模板占位符会在创建笔记时被替换。请在文件操作与模板 > 模板中配置模板引擎。'
+            },
+            showFolderTemplateIcons: {
+                name: '显示文件夹模板图标',
+                desc: '在导航窗格中用图标标记设置了自己模板的文件夹。'
+            },
+            templateCommands: {
+                name: '命令',
+                desc: '每个命令都会用自己的模板或文件夹模板创建一篇笔记并自动生成文件名。可从命令面板运行，或绑定到快捷键或按钮。',
+                empty: '尚未添加命令。',
+                add: '添加命令',
+                edit: '编辑',
+                unnamed: '未命名命令',
+                locationCurrent: '当前文件夹',
+                locationFolder: '指定文件夹'
+            },
+            folderTemplates: {
+                name: '文件夹模板',
+                desc: '新笔记使用其所在文件夹或最近的上级文件夹的模板。在文件夹右键菜单中设置模板。日历、日记和文件夹笔记的模板优先。',
+                empty: '未设置文件夹模板。',
+                scopeSubfolders: '文件夹及子文件夹',
+                scopeFolder: '仅此文件夹'
             },
             calendarWeeklyNotePattern: {
                 name: '周记',
-                parsingError: '模式必须能格式化并重新解析为完整周（周年、周数）。',
-                weekPathMismatchWarning: '周记路径使用周期笔记语言。请使用匹配的语言，或使用 "GGGG" 与 "WW" 以星期一为基准的周。',
+                parsingError: '模式必须能格式化并重新解析为完整周（年份和周数，或 "YYYY"、月和日）。',
+                dailyNotePathError: '该模式生成的路径与日记模式相同。请为周记使用其他模式。',
+                isoWeeksWarning:
+                    '周记使用 ISO 周（"W" 或 "G"），因此日历以星期一作为每周的第一天，并显示 ISO 周数。若要让周遵循语言设置，请使用 "gggg" 与 "ww"。',
+                calendarYearWarning:
+                    '周记从 "YYYY" 取年份，因此始于十二月的第 1 周会得到上一年。请使用 "GGGG" 与 "WW"，或 "gggg" 与 "ww"。',
                 mixedWeekTokensWarning:
-                    '此模式混用了基于星期一的周标记（"W" 或 "G"）和基于语言的周标记（"w" 或 "g"）。请始终使用同一组：以星期一为基准的周使用 "GGGG" 与 "WW"，如果周记应遵循所选语言设置，则使用 "gggg" 与 "ww"。'
+                    '周记混用了 ISO 周标记（"W" 或 "G"）和语言周标记（"w" 或 "g"）。ISO 周请使用 "GGGG" 与 "WW"，遵循语言设置的周请使用 "gggg" 与 "ww"。',
+                weekPathMismatchWarning:
+                    '日历语言与周期笔记语言的每周起始日或周编号不同，因此周记路径与日历中的周不一致。请将两者设为相同的语言，或在 ISO 周中使用 "GGGG" 与 "WW"。'
             },
             calendarMonthlyNotePattern: {
                 name: '月记',
@@ -1801,7 +1962,10 @@ export const STRINGS_ZH_CN = {
                     downloadButtonText: '下载',
                     copyNotice: '设置已复制到剪贴板。',
                     downloadNotice: '设置已导出。',
-                    downloadError: '下载设置失败：{message}'
+                    downloadError: '下载设置失败：{message}',
+                    saveButtonText: '保存到仓库',
+                    saveNotice: '设置已保存到 {path}。',
+                    saveError: '保存设置失败：{message}'
                 }
             },
             resetAllSettings: {
@@ -1821,6 +1985,10 @@ export const STRINGS_ZH_CN = {
                     cmdCtrl: 'Cmd/Ctrl 点击',
                     optionAlt: 'Option/Alt 点击'
                 }
+            },
+            openFilesOnMultiSelect: {
+                name: '多选时打开文件',
+                desc: '禁用后，选择多个文件时不会打开文件。'
             },
             enterToOpenFiles: {
                 name: '按 Enter 键打开文件',
@@ -1859,7 +2027,7 @@ export const STRINGS_ZH_CN = {
             },
             vaultProfiles: {
                 name: '仓库配置文件',
-                desc: '配置文件存储文件类型可见性、隐藏文件、隐藏文件夹、隐藏标签、隐藏笔记的属性规则、快捷方式和导航横幅。从导航窗格标题切换配置文件。',
+                desc: '配置文件存储文件类型可见性、隐藏文件、隐藏文件夹、隐藏标签、隐藏笔记的属性规则、快捷方式和导航横幅。在此处或从导航窗格中的仓库配置文件切换器切换配置文件。',
                 defaultName: '默认',
                 addButton: '添加配置文件',
                 editProfilesButton: '编辑配置文件',
@@ -1878,9 +2046,9 @@ export const STRINGS_ZH_CN = {
                     duplicateName: '配置文件名称已存在'
                 }
             },
-            vaultTitlePlacement: {
-                name: '仓库标题位置',
-                desc: '选择仓库标题显示的位置。',
+            vaultProfileSwitcher: {
+                name: '仓库配置文件切换器',
+                desc: '选择仓库配置文件切换器显示的位置。',
                 options: {
                     header: '显示在标题栏',
                     navigation: '显示在导航窗格'
@@ -1942,7 +2110,7 @@ export const STRINGS_ZH_CN = {
             },
             showFileTags: {
                 name: '显示文件标签',
-                desc: '在文件项中显示可点击的标签。'
+                desc: '在文件项中显示标签。'
             },
             showFullTagPaths: {
                 name: '显示完整标签路径',
@@ -1959,6 +2127,10 @@ export const STRINGS_ZH_CN = {
             showFileTagsInCompactMode: {
                 name: '在精简模式中显示文件标签',
                 desc: '当日期、预览和图像被隐藏时显示标签。'
+            },
+            selectTagsOnClick: {
+                name: '点击时选中标签',
+                desc: '点击标签标记会在导航窗格中选中该标签。'
             },
             showFileProperties: {
                 name: '显示文件属性',
@@ -2036,13 +2208,17 @@ export const STRINGS_ZH_CN = {
                 name: '在单独的行中显示属性',
                 desc: '将每个属性显示在单独的行中。'
             },
-            linkPropertyPillsToNotes: {
-                name: '将属性标记链接到笔记',
-                desc: '点击属性标记以打开链接的笔记。'
+            selectPropertiesOnClick: {
+                name: '点击时选中属性',
+                desc: '点击属性标记会在导航窗格中选中该属性。'
             },
-            linkPropertyPillsToUrls: {
-                name: '将属性标记链接到 URL',
-                desc: '点击属性标记以打开链接的 URL。'
+            openLinkedNotesOnClick: {
+                name: '点击时打开链接的笔记',
+                desc: '点击包含笔记链接的属性标记会打开链接的笔记。'
+            },
+            openUrlsOnClick: {
+                name: '点击时打开 URL',
+                desc: '点击包含 URL 的属性标记会打开该 URL。'
             },
             dateFormat: {
                 name: '日期格式',
@@ -2217,78 +2393,45 @@ export const STRINGS_ZH_CN = {
                     backgroundColor: '背景颜色'
                 }
             },
-            navRainbowFirstColor: {
-                name: '第一种颜色',
-                desc: '彩虹渐变中的第一种颜色。'
+            navRainbowIntensity: {
+                name: '颜色强度（仓库配置文件）',
+                desc: '使用背景颜色时，设置彩虹颜色的不透明度。使用文字颜色时，设置混入文字颜色的彩虹颜色比例。'
             },
-            navRainbowLastColor: {
-                name: '最后一种颜色',
-                desc: '彩虹渐变中的最后一种颜色。'
+            navRainbowShortcuts: {
+                name: '快捷方式',
+                desc: '使用所选彩虹主题为快捷方式着色。'
             },
-            navRainbowTransitionStyle: {
-                name: '过渡样式',
-                desc: '第一种和最后一种颜色之间使用的插值。',
-                options: {
-                    hue: '色相',
-                    rgb: 'RGB'
-                }
+            navRainbowRecentItems: {
+                name: '最近项目',
+                desc: '使用所选彩虹主题为最近项目着色。'
             },
-            navRainbowApplyToShortcuts: {
-                name: '应用到快捷方式',
-                desc: '将彩虹颜色应用到快捷方式。'
+            navRainbowFolders: {
+                name: '文件夹',
+                desc: '使用所选彩虹主题为文件夹着色。'
             },
-            navRainbowApplyToRecentItems: {
-                name: '应用到最近项目',
-                desc: '将彩虹颜色应用到最近项目。'
+            navRainbowFolderScope: '文件夹范围',
+            navRainbowTags: {
+                name: '标签',
+                desc: '使用所选彩虹主题为标签着色。'
             },
-            navRainbowApplyToFolders: {
-                name: '应用到文件夹',
-                desc: '将彩虹颜色应用到文件夹。'
+            navRainbowTagScope: '标签范围',
+            navRainbowProperties: {
+                name: '属性',
+                desc: '使用所选彩虹主题为属性着色。'
             },
-            navRainbowFolderScope: {
-                name: '文件夹范围',
-                desc: '选择哪些文件夹级别开始颜色分配。',
-                options: {
-                    root: '根级别',
-                    child: '子级别',
-                    all: '每个级别'
-                }
+            navRainbowPropertyScope: '属性范围',
+            navRainbowScopeOptions: {
+                root: '根级别',
+                child: '子级别',
+                all: '每个级别'
             },
-            navRainbowApplyToTags: {
-                name: '应用到标签',
-                desc: '将彩虹颜色应用到标签。'
-            },
-            navRainbowTagScope: {
-                name: '标签范围',
-                desc: '选择哪些标签级别开始颜色分配。',
-                options: {
-                    root: '根级别',
-                    child: '子级别',
-                    all: '每个级别'
-                }
-            },
-            navRainbowApplyToProperties: {
-                name: '应用到属性',
-                desc: '将彩虹颜色应用到属性。'
-            },
-            navRainbowConsistentBrightness: {
-                name: '色相间一致的亮度', // (English: Consistent brightness across hues)
-                desc: '在色相过渡期间在起始颜色和结束颜色之间插值亮度。' // (English: Interpolates brightness between the start and end colors during hue transitions.)
-            },
-            navRainbowSeparateThemeColors: {
-                name: '分别设置浅色和深色模式颜色', // (English: Separate light and dark mode colors)
-                desc: '为浅色模式和深色模式使用不同的彩虹颜色。' // (English: Use different rainbow colors for light mode and dark mode.)
+            navRainbowNoTheme: '无',
+            navRainbowThemes: {
+                name: '彩虹主题',
+                desc: '创建、编辑和删除自定义彩虹主题。',
+                buttonText: '管理主题'
             },
             navRainbowCopyLightToDark: '将浅色模式颜色复制到深色模式', // (English: Copy light mode color to dark mode)
-            navRainbowPropertyScope: {
-                name: '属性范围',
-                desc: '选择哪些属性级别开始颜色分配。',
-                options: {
-                    root: '根级别',
-                    child: '子级别',
-                    all: '每个级别'
-                }
-            },
             collapseItems: {
                 name: '折叠项目',
                 desc: '选择展开/折叠全部按钮影响的内容。',
@@ -2340,6 +2483,14 @@ export const STRINGS_ZH_CN = {
             showTags: {
                 name: '显示标签',
                 desc: '在导航器中显示标签部分。'
+            },
+            tagSource: {
+                name: '标签来源',
+                desc: '仅使用 frontmatter 时，笔记正文中的标签会被隐藏，并且在重命名、移除或删除标签时保持不变。',
+                options: {
+                    all: 'Frontmatter 和笔记正文',
+                    frontmatter: '仅 frontmatter'
+                }
             },
             showTagIcons: {
                 name: '显示标签图标',
@@ -2426,7 +2577,7 @@ export const STRINGS_ZH_CN = {
             },
             folderNoteType: {
                 name: '默认文件夹笔记类型',
-                desc: '从上下文菜单创建的文件夹笔记类型。',
+                desc: '从上下文菜单创建的文件夹笔记类型；当文件夹有多种类型的文件夹笔记时优先使用此类型。',
                 options: {
                     ask: '创建时询问',
                     markdown: 'Markdown',
@@ -2440,7 +2591,7 @@ export const STRINGS_ZH_CN = {
             },
             folderNoteTemplate: {
                 name: '文件夹笔记模板',
-                desc: '创建文件夹笔记时使用的模板文件。Markdown 模板可以使用 Templater。Canvas 和 Base 模板会作为文件内容复制。在文件操作 > 模板中设置模板文件夹位置。',
+                desc: '创建文件夹笔记时使用的模板文件。Markdown 模板可以使用 Templater。Canvas 和 Base 模板会作为文件内容复制。在文件操作与模板 > 模板中设置模板文件夹位置。',
                 formatWarning: '模板格式必须与所选文件夹笔记类型匹配：.md、.canvas 或 .base。'
             },
             folderNamesOpenFolderNotes: {
@@ -2528,6 +2679,11 @@ export const STRINGS_ZH_CN = {
                 desc: '逗号分隔的前置元数据字段列表。使用第一个非空值。回退到文件名。',
                 placeholder: 'title, name'
             },
+            frontmatterNameFormat: {
+                name: '笔记名称格式',
+                desc: '为具有前置元数据名称的笔记显示的名称。{{name}} 是前置元数据名称，{{filename}} 是文件名，{{date}} 或 {{date:FORMAT}} 是日记的日期。格式包含 {{date}} 时，非日记笔记只显示前置元数据名称。',
+                placeholder: '{{name}}'
+            },
             frontmatterIconField: {
                 name: '图标字段',
                 desc: '文件图标的前置元数据字段。留空使用存储在设置中的图标。',
@@ -2576,10 +2732,14 @@ export const STRINGS_ZH_CN = {
                 buttonText: '❤️ 赞助',
                 coffeeButton: '☕️ 请我喝咖啡'
             },
-            otherPlugins: {
-                name: '看看我的其他插件',
-                betterPaste: '整理粘贴的文本、链接和图片',
-                pixelPerfectImage: '精确的图片缩放等'
+            markdownPointBanner: {
+                atTop: {
+                    name: '在设置顶部显示 MarkdownPoint 横幅',
+                    desc: '关闭后，横幅显示在设置下方。'
+                },
+                notes: '记笔记，用 {app}。',
+                slides: '做幻灯片，用 {app}。',
+                platforms: 'Linux、Mac 和 Windows 上均可免费使用。'
             },
             checkForNewVersionOnStart: {
                 name: '启动时检查新版本',

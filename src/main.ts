@@ -42,6 +42,7 @@ import { CommandQueueService } from './services/CommandQueueService';
 import { OmnisearchService } from './services/OmnisearchService';
 import { FileSystemOperations } from './services/FileSystemService';
 import { getIconService } from './services/icons';
+import { refreshRegisteredIconIds } from './utils/iconizeFormat';
 import { VaultIconProvider } from './services/icons/providers/VaultIconProvider';
 import { RecentNotesService } from './services/RecentNotesService';
 import type { ExternalIconProviderController } from './services/icons/external/ExternalIconProviderController';
@@ -51,7 +52,7 @@ import ReleaseCheckService, { type ReleaseUpdateNotice } from './services/Releas
 import { isNotebookNavigatorCalendarView, isNotebookNavigatorView } from './view/viewGuards';
 import { LEGACY_STORAGE_KEYS, localStorage } from './utils/localStorage';
 import { INTERNAL_NOTEBOOK_NAVIGATOR_API, NotebookNavigatorAPI } from './api/NotebookNavigatorAPI';
-import { initializeDatabase, shutdownDatabase } from './storage/fileOperations';
+import { initializeDatabase, shutdownDatabase, waitForDatabaseInitialization } from './storage/fileOperations';
 import { ExtendedApp } from './types/obsidian-extended';
 import { getLeafSplitLocation } from './utils/workspaceSplit';
 import { sanitizeRecord } from './utils/recordUtils';
@@ -59,6 +60,12 @@ import { runAsyncAction } from './utils/async';
 import WorkspaceCoordinator from './services/workspace/WorkspaceCoordinator';
 import HomepageController from './services/workspace/HomepageController';
 import { FolderNoteSidebarService } from './services/workspace/FolderNoteSidebarService';
+import {
+    disposeTemplateCommandButtons,
+    startTemplateCommandButtons,
+    syncTemplateCommandButtons,
+    syncTemplateCommands
+} from './services/commands/templateCommands';
 import registerWorkspaceEvents from './services/workspace/registerWorkspaceEvents';
 import registerNavigatorCommands from './services/commands/registerNavigatorCommands';
 import type { RevealFileOptions } from './hooks/useNavigatorReveal';
@@ -70,11 +77,14 @@ import {
     type FeatureImagePixelSizeSetting,
     type FeatureImageSizeSetting,
     isSettingSyncMode,
+    type ListDisplayMode,
     type SettingSyncMode,
     type SyncModeSettingId,
     type TagSortOrder
 } from './settings/types';
 import { NOTEBOOK_NAVIGATOR_ICON_ID, NOTEBOOK_NAVIGATOR_ICON_SVG } from './constants/notebookNavigatorIcon';
+import { MARKDOWNPOINT_ICON_ID, MARKDOWNPOINT_ICON_SVG } from './constants/markdownPointIcon';
+import { PresentationService, setPresentationService } from './services/PresentationService';
 import { PluginSettingsController, type SettingsLoadResult } from './services/settings/PluginSettingsController';
 import { PluginPreferencesController } from './services/settings/PluginPreferencesController';
 import { clearPendingPdfProcessingDiagnostic, consumePendingPdfProcessingDiagnostic } from './services/content/pdf/pdfCrashDiagnostics';
@@ -89,6 +99,8 @@ import { DEFAULT_SETTINGS } from './settings/defaultSettings';
 import { buildFilePathInFolder, generateUniqueFilename } from './utils/fileCreationUtils';
 import { showNotice } from './utils/noticeUtils';
 import { strings } from './i18n';
+import { LanguageService } from './i18n/LanguageService';
+import { LanguageDatabase } from './i18n/LanguageCache';
 import { refreshMarkdownWordCountConsumerSettings } from './utils/markdownPipelineContentTypes';
 
 interface ObsidianSettingsModal {
@@ -146,6 +158,7 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
     // Map of callbacks to notify open React views when files are renamed
     private fileRenameListeners = new Map<string, (oldPath: string, newPath: string) => void>();
     private updateNoticeListeners = new Map<string, (notice: ReleaseUpdateNotice | null) => void>();
+    languageService!: LanguageService;
     // Flag indicating plugin is being unloaded to prevent operations during shutdown
     private isUnloading = false;
     // Set when completeStartup finishes with established settings, from onload or from the user-enable recovery
@@ -166,6 +179,7 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
     // Handles homepage file opening and startup behavior
     private homepageController: HomepageController | null = null;
     private folderNoteSidebarService: FolderNoteSidebarService | null = null;
+    private presentationService: PresentationService | null = null;
     private settingTab: LazyNotebookNavigatorSettingTab | null = null;
     private pendingUpdateNotice: ReleaseUpdateNotice | null = null;
     private hasWorkspaceLayoutReady = false;
@@ -375,6 +389,21 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
     }
 
     /**
+     * Reads Obsidian's icon list again and redraws icons when it changed.
+     *
+     * Obsidian loads plugins one at a time, so the icon list read while this plugin loads its settings misses
+     * icons that plugins loading after it add with `addIcon()`. Views call this before they render: they open
+     * after all plugins have loaded, and the navigator view reads note frontmatter right away. A note read
+     * with the old list is stored without its icon until the note changes, and interface icons from those
+     * plugins show the default icon until settings change.
+     */
+    public refreshIconList(): void {
+        if (refreshRegisteredIconIds()) {
+            getIconService().notifyIconAssetsChanged();
+        }
+    }
+
+    /**
      * Checks if the given file is open in the right sidebar
      */
     public isFileInRightSidebar(file: TFile): boolean {
@@ -414,10 +443,27 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
 
         if (typeof addIcon === 'function') {
             addIcon(NOTEBOOK_NAVIGATOR_ICON_ID, NOTEBOOK_NAVIGATOR_ICON_SVG);
+            addIcon(MARKDOWNPOINT_ICON_ID, MARKDOWNPOINT_ICON_SVG);
         }
 
         // Initialize database early for StorageContext consumers
         const appId = (this.app as ExtendedApp).appId || '';
+        this.languageService = new LanguageService(this.manifest.version, new LanguageDatabase(appId));
+        recordStartupDiagnostic('languages.cache.start');
+        const languageInitialization = this.languageService.initialize();
+        this.register(
+            this.languageService.subscribe(() => {
+                if (this.languageService.getSnapshot().failed && this.languageService.locale !== 'en') {
+                    showNotice(this.languageService.bootstrap.downloadFailed);
+                }
+            })
+        );
+        // Read the small language cache before bulk vault-cache hydration can consume its timeout.
+        // Only the local cache is awaited; downloads must not block settings or workspace restoration.
+        await languageInitialization;
+        if (this.isUnloading) return;
+        recordStartupDiagnostic('languages.cache.complete', { ready: this.languageService.getSnapshot().ready });
+
         // Use a fixed per-platform LRU size for feature image blobs.
         const featureImageCacheMaxEntries = Platform.isMobile ? 200 : 1000;
         // Use a fixed per-platform LRU size for preview text strings.
@@ -699,7 +745,7 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
         // Initialize recent data management
         this.preferencesController.initializeRecentDataManager();
 
-        this.recentNotesService = new RecentNotesService(this);
+        this.recentNotesService = new RecentNotesService(this.app, this);
 
         // Initialize workspace and homepage coordination
         this.workspaceCoordinator = new WorkspaceCoordinator(this);
@@ -743,6 +789,10 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
             this
         );
         this.omnisearchService = new OmnisearchService(this.app);
+        // Registered before views mount so file visibility and row estimates read one role map from the start;
+        // it begins indexing presentations when the workspace layout is ready
+        this.presentationService = new PresentationService(this.app, waitForDatabaseInitialization);
+        setPresentationService(this.presentationService);
         this.api = new NotebookNavigatorAPI(this, this.app);
         this.metadataService.setFolderStyleChangeListener(folderPath => {
             if (this.isUnloading || !this.api) {
@@ -769,25 +819,43 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
 
         // Register view
         this.registerView(NOTEBOOK_NAVIGATOR_VIEW, leaf => {
-            // eslint-disable-next-line @typescript-eslint/no-require-imports -- Obsidian registerView callbacks must construct views synchronously.
+            // Obsidian registerView callbacks must construct views synchronously.
+            // eslint-disable-next-line @typescript-eslint/no-require-imports -- loaded on first use
             const { NotebookNavigatorView } = require('./view/NotebookNavigatorView') as typeof import('./view/NotebookNavigatorView');
             return new NotebookNavigatorView(leaf, this);
         });
         this.registerView(NOTEBOOK_NAVIGATOR_CALENDAR_VIEW, leaf => {
             const { NotebookNavigatorCalendarView } =
-                // eslint-disable-next-line @typescript-eslint/no-require-imports -- Obsidian registerView callbacks must construct views synchronously.
+                // Obsidian registerView callbacks must construct views synchronously.
+                // eslint-disable-next-line @typescript-eslint/no-require-imports -- loaded on first use
                 require('./view/NotebookNavigatorCalendarView') as typeof import('./view/NotebookNavigatorCalendarView');
             return new NotebookNavigatorCalendarView(leaf, this);
         });
         this.registerView(NOTEBOOK_NAVIGATOR_FOLDER_NOTE_SIDEBAR_VIEW, leaf => {
             const { FolderNoteSidebarPlaceholderView } =
-                // eslint-disable-next-line @typescript-eslint/no-require-imports -- Obsidian registerView callbacks must construct views synchronously.
+                // Obsidian registerView callbacks must construct views synchronously.
+                // eslint-disable-next-line @typescript-eslint/no-require-imports -- loaded on first use
                 require('./view/FolderNoteSidebarPlaceholderView') as typeof import('./view/FolderNoteSidebarPlaceholderView');
             return new FolderNoteSidebarPlaceholderView(leaf);
         });
 
-        // Register commands
-        registerNavigatorCommands(this);
+        // Commands capture their displayed names at registration. Wait for the initial language choice;
+        // settings stay available in English while the navigator shows the download skeleton.
+        runAsyncAction(async () => {
+            await this.languageService.ready;
+            if (this.isUnloading) return;
+            this.settingTab?.refreshLanguage();
+            // Register commands
+            registerNavigatorCommands(this);
+            // Template commands come from settings, so they are registered now and again whenever settings change.
+            syncTemplateCommands(this);
+            startTemplateCommandButtons(this);
+            this.registerSettingsUpdateListener('template-commands', () => {
+                syncTemplateCommands(this);
+                syncTemplateCommandButtons(this);
+            });
+            recordStartupDiagnostic('languages.ready');
+        });
 
         // ==== Settings tab ====
         this.settingTab = new LazyNotebookNavigatorSettingTab(this.app, this);
@@ -803,6 +871,8 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
         this.app.workspace.onLayoutReady(() => {
             this.hasWorkspaceLayoutReady = true;
             recordStartupDiagnostic('layout.ready');
+            // Started after layout ready because the vault emits a create event per file while it loads
+            this.presentationService?.start();
             // Execute startup tasks asynchronously to avoid blocking the layout
             runAsyncAction(async () => {
                 recordStartupDiagnostic('layout.readyTasks.start');
@@ -812,6 +882,9 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
 
                 await this.homepageController?.handleWorkspaceReady({ shouldActivateOnStartup });
                 await this.folderNoteSidebarService?.handleWorkspaceReady();
+
+                await this.languageService.ready;
+                if (this.isUnloading) return;
 
                 if (isFirstLaunch) {
                     const { WelcomeModal } = await import('./modals/WelcomeModal');
@@ -1123,6 +1196,13 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
     }
 
     /**
+     * Updates the default list mode and persists to local storage.
+     */
+    public setDefaultListMode(mode: ListDisplayMode): void {
+        this.preferencesController.setDefaultListMode(mode);
+    }
+
+    /**
      * Updates compact list item height and persists to local storage.
      */
     public setCompactItemHeight(height: number): void {
@@ -1267,11 +1347,11 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
     }
 
     public async downloadExternalIconProvider(providerId: ExternalIconProviderId): Promise<void> {
-        await this.getExternalIconController().installProvider(providerId);
+        await (await this.getExternalIconController()).installProvider(providerId);
     }
 
     public async removeExternalIconProvider(providerId: ExternalIconProviderId): Promise<void> {
-        await this.getExternalIconController().removeProvider(providerId);
+        await (await this.getExternalIconController()).removeProvider(providerId);
     }
 
     private hasEnabledExternalIconProviders(): boolean {
@@ -1279,12 +1359,13 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
         return Object.values(providers).some(Boolean);
     }
 
-    private getExternalIconController(): ExternalIconProviderController {
+    private async getExternalIconController(): Promise<ExternalIconProviderController> {
         if (!this.externalIconController) {
-            const { ExternalIconProviderController } =
-                // eslint-disable-next-line @typescript-eslint/no-require-imports -- External icon pack controller is only needed when packs are enabled or managed.
-                require('./services/icons/external/ExternalIconProviderController') as typeof import('./services/icons/external/ExternalIconProviderController');
-            this.externalIconController = new ExternalIconProviderController(this.app, getIconService(), this);
+            // External icon pack controller is only needed when packs are enabled or managed.
+            const { ExternalIconProviderController } = await import('./services/icons/external/ExternalIconProviderController');
+            // Two callers can both find no controller before the import resolves. Only the first creates one,
+            // because unload disposes only the stored controller and a second one would keep its database and queue.
+            this.externalIconController ??= new ExternalIconProviderController(this.app, getIconService(), this);
         }
         return this.externalIconController;
     }
@@ -1292,7 +1373,7 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
     private syncExternalIconController(): void {
         runAsyncAction(
             async () => {
-                const controller = this.getExternalIconController();
+                const controller = await this.getExternalIconController();
                 await controller.initialize();
                 await controller.syncWithSettings();
             },
@@ -1340,6 +1421,7 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
         }
 
         this.isUnloading = true;
+        this.languageService?.dispose();
         this.startupSettingsAbortController?.abort();
         this.startupSettingsAbortController = null;
         this.missingSettingsAwaitingUserEnable = false;
@@ -1407,6 +1489,10 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
 
         this.folderNoteSidebarService?.dispose();
         this.folderNoteSidebarService = null;
+        this.presentationService?.dispose();
+        setPresentationService(null);
+        this.presentationService = null;
+        disposeTemplateCommandButtons(this);
 
         // Clear all listeners first to prevent any callbacks during cleanup
         this.settingsUpdateListeners.clear();
@@ -1470,11 +1556,15 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
         return JSON.stringify(createModifiedSettingsTransfer(this.settings, this.manifest.version), null, 2);
     }
 
-    public async saveSettingsTransferBackupToVaultRoot(): Promise<string> {
+    /**
+     * Writes settings JSON to a new timestamped file in the vault root and returns its path.
+     * Defaults to the current settings; the mobile export passes the edited JSON from its editor.
+     */
+    public async saveSettingsTransferToVaultRoot(content = this.createSettingsTransferJson()): Promise<string> {
         const baseName = createSettingsTransferBaseName();
         const uniqueBaseName = generateUniqueFilename('', baseName, 'json', this.app);
         const filename = buildFilePathInFolder('', uniqueBaseName, 'json');
-        const created = await this.app.vault.create(filename, this.createSettingsTransferJson());
+        const created = await this.app.vault.create(filename, content);
         return created.path;
     }
 
@@ -1510,7 +1600,7 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
 
     /**
      * Resets all persisted settings and local preferences back to defaults.
-     * Clears plugin localStorage state (except IndexedDB version markers) and clears persisted settings so defaults apply.
+     * Clears plugin localStorage state (except the IndexedDB version and tag source markers) and clears persisted settings so defaults apply.
      */
     public async resetAllSettings(): Promise<void> {
         if (this.isUnloading) {
@@ -1980,7 +2070,7 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
 
         // A newer shared marker can come from a device running a newer plugin version. Downgrades
         // never auto-display because recording the older version would reopen the dialog elsewhere.
-        const { getReleaseNotesBetweenVersions, compareVersions, isReleaseAutoDisplayEnabled } = await import('./releaseNotes');
+        const { getReleaseNotesBetweenVersions, compareVersions, isUpdateAutoDisplayEnabled } = await import('./releaseNotes');
         if (compareVersions(currentVersion, lastShownVersion) <= 0) {
             return;
         }
@@ -1992,9 +2082,9 @@ export default class NotebookNavigatorPlugin extends Plugin implements ISettings
             return;
         }
 
-        // Only the current release decides whether startup should open the dialog. Advance the
-        // marker when it opts out so the skipped dialog is not reconsidered on the next startup.
-        if (!isReleaseAutoDisplayEnabled(currentVersion)) {
+        // Open the dialog when any release since the marker opts in, so a release that opts out does not
+        // hide an earlier one. Otherwise advance the marker so the skipped releases are not reconsidered.
+        if (!isUpdateAutoDisplayEnabled(lastShownVersion, currentVersion)) {
             await this.advanceLastShownVersion(currentVersion);
             return;
         }

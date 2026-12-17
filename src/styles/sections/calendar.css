@@ -423,6 +423,26 @@ button.nn-navigation-calendar-today {
     gap: 4px;
 }
 
+/* Balance the disclosure button so the year stays centered. */
+.nn-navigation-calendar-year-nav::before {
+    content: "";
+    width: var(--nn-calendar-nav-button-size);
+    margin-inline-end: auto;
+}
+
+button.nn-navigation-calendar-year-toggle {
+    margin-inline-start: auto;
+}
+
+button.nn-navigation-calendar-year-toggle:focus-visible {
+    outline: 2px solid var(--interactive-accent);
+    outline-offset: -2px;
+}
+
+.nn-navigation-calendar-year-grid[hidden] {
+    display: none;
+}
+
 button.nn-navigation-calendar-nav-button.nn-navigation-calendar-year-nav-button {
     width: 24px;
     height: var(--nn-calendar-nav-button-size);
@@ -454,6 +474,9 @@ button.nn-navigation-calendar-year-label {
     aspect-ratio: 16 / 9;
 }
 
+/* No overflow clip, because the active outline and the feature-image overlay extend 0.5px past the cell; clipping them
+   cuts each side by a different amount as the cell's subpixel position changes, so the outline's thickness changes on resize.
+   Labels without feature images clip and truncate themselves. */
 button.nn-navigation-calendar-year-month {
     position: relative;
     background-color: transparent;
@@ -465,8 +488,6 @@ button.nn-navigation-calendar-year-month {
     padding: 6px;
     text-align: center;
     white-space: nowrap;
-    text-overflow: ellipsis;
-    overflow: hidden;
     font-variant-numeric: tabular-nums;
     display: flex;
     align-items: center;
@@ -1096,7 +1117,16 @@ button.nn-navigation-calendar-day {
 
 .nn-calendar-right-sidebar {
     --nn-calendar-right-sidebar-bg: var(--background-secondary);
-    overflow: auto;
+    /* The sidebar never scrolls. The calendar height follows its width (square day cells and
+       container-unit font sizes), so with overflow: auto the layout-consuming scrollbar on Windows
+       and Linux shrinks the calendar until it fits, disappears, and reappears on the next hover
+       relayout, which makes the calendar shake. clip rather than hidden because hidden still accepts
+       programmatic scrolling, such as focus() on a partly clipped button, which would shift the
+       content permanently with no way to scroll back. min-height: 0 because clip is not a scroll
+       container, so without it the flex item's automatic minimum size grows to the content height
+       and the surrounding view content starts scrolling instead. */
+    overflow: clip;
+    min-height: 0;
     background-color: var(--nn-calendar-right-sidebar-bg);
 }
 

@@ -21,6 +21,11 @@
  * Organized by feature/component for easy maintenance
  */
 export const STRINGS_FA = {
+    language: {
+        downloading: 'در حال دانلود زبان‌ها…',
+        continueInEnglish: 'ادامه به انگلیسی',
+        downloadFailed: 'دانلود زبان‌ها ناموفق بود. Notebook Navigator از انگلیسی استفاده می‌کند.'
+    },
     // Common UI elements
     common: {
         cancel: 'لغو',
@@ -30,7 +35,6 @@ export const STRINGS_FA = {
         restoreDefault: 'بازگردانی پیش‌فرض', // Button text for restoring values to defaults (English: Restore default)
         submit: 'ارسال',
         save: 'ذخیره', // Button text for saving settings and dialogs (English: Save)
-        configure: 'پیکربندی', // Generic button label used when opening a configuration dialog (English: Configure)
         lightMode: 'حالت روشن', // Label for light theme mode (English: Light mode)
         darkMode: 'حالت تاریک', // Label for dark theme mode (English: Dark mode)
         noSelection: 'بدون انتخاب',
@@ -58,6 +62,14 @@ export const STRINGS_FA = {
         manualSortHint: 'برای تغییر ترتیب بکشید. ترتیب به صورت مقادیر شاخص عددی در ویژگی «{property}» ذخیره می‌شود.',
         manualSortNonMarkdownHint: 'فایل‌های غیر مارک‌داون در پایین نمایش داده می‌شوند و قابل مرتب‌سازی مجدد نیستند.',
         unsortedSection: 'مرتب‌نشده',
+        // MarkdownPoint presentation rows: the cover slide count and the presentation.mdpoint detail labels
+        presentation: {
+            slideCount: '{count} اسلاید',
+            slideCountOne: '1 اسلاید',
+            theme: 'پوسته',
+            slides: 'اسلایدها',
+            size: 'اندازه'
+        },
         propertyGroupNoValue: 'هیچ‌کدام',
         manualSortDone: 'انجام شد',
         manualSortMultipleWriteFailure: '{count} فایل ناموفق بود؛ اولین: {path}: {message}'
@@ -80,12 +92,14 @@ export const STRINGS_FA = {
         reorderRootFoldersTitle: 'مرتب‌سازی مجدد ناوبری',
         reorderRootFoldersHint: 'از فلش‌ها یا کشیدن برای مرتب‌سازی استفاده کنید',
         vaultRootLabel: 'خزانه',
-        resetRootToAlpha: 'بازنشانی به ترتیب الفبایی',
-        resetRootToFrequency: 'بازنشانی به ترتیب فراوانی',
+        resetAllFolders: 'بازنشانی همه پوشه‌ها',
+        resetAllTags: 'بازنشانی همه برچسب‌ها',
+        resetAllProperties: 'بازنشانی همه ویژگی‌ها',
         pinShortcuts: 'سنجاق کردن میانبرها',
         pinShortcutsAndRecentFiles: 'سنجاق کردن میانبرها و فایل‌های اخیر',
         unpinShortcuts: 'برداشتن سنجاق میانبرها',
         unpinShortcutsAndRecentFiles: 'برداشتن سنجاق میانبرها و فایل‌های اخیر',
+        resizePinnedShortcuts: 'تغییر اندازه میانبرهای سنجاق‌شده',
         profileMenuAria: 'تغییر پروفایل خزانه'
     },
 
@@ -116,8 +130,17 @@ export const STRINGS_FA = {
     },
 
     dailyNotes: {
-        templateReadFailed: 'خواندن الگوی یادداشت روزانه ناموفق بود.',
         createFailed: 'ایجاد یادداشت روزانه ممکن نیست.'
+    },
+
+    templates: {
+        invalidTokens: 'الگوی "{name}" شامل توکن‌های نامعتبر است: {tokens}',
+        invalidFileNameTokens: 'قالب نام فایل "{name}" شامل توکن‌های نامعتبر است: {tokens}',
+        readFailed: 'خواندن الگوی "{name}" ممکن نبود. یادداشت بدون الگو ایجاد شد.',
+        folderNotSet: 'پیش از ایجاد یادداشت از الگو، پوشه الگوها را در عملیات فایل و الگوها > الگوها تنظیم کنید.',
+        templateNotFound: 'الگوی "{name}" پیدا نشد.',
+        folderNotFound: 'پوشه "{name}" پیدا نشد.',
+        templaterMissing: 'افزونه Templater نصب نیست. موتور الگو را در عملیات فایل و الگوها > الگوها تغییر دهید.'
     },
 
     shortcuts: {
@@ -136,7 +159,15 @@ export const STRINGS_FA = {
         remove: 'حذف از میانبرها',
         removeAll: 'حذف همه میانبرها',
         removeAllConfirm: 'حذف همه میانبرها؟',
-        folderNotesPinned: '{count} یادداشت پوشه سنجاق شد'
+        folderNotesPinned: '{count} یادداشت پوشه سنجاق شد',
+        addPeriodicNote: 'افزودن یادداشت دوره‌ای',
+        periodicNotes: {
+            day: 'یادداشت روزانه',
+            week: 'یادداشت هفتگی',
+            month: 'یادداشت ماهانه',
+            quarter: 'یادداشت فصلی',
+            year: 'یادداشت سالانه'
+        }
     },
 
     // Pane header
@@ -233,10 +264,12 @@ export const STRINGS_FA = {
                     items: [
                         '`.key` شامل کردن یادداشت‌هایی که کلید ویژگی آن‌ها با `key` شروع می‌شود.',
                         '`.key=value` شامل کردن یادداشت‌هایی که مقدار ویژگی آن‌ها شامل `value` است.',
+                        '`.key=null` شامل کردن یادداشت‌هایی که ویژگی `key` را دارند ولی مقداری برای آن ندارند. `.key="null"` متن `null` را جستجو می‌کند.',
                         '`."Reading Status"` شامل کردن یادداشت‌هایی با کلید ویژگی حاوی فاصله.',
                         '`."Reading Status"="In Progress"` کلیدها و مقادیر حاوی فاصله باید در گیومه دوتایی قرار گیرند.',
                         '`-.key` حذف یادداشت‌هایی که کلید ویژگی آن‌ها با `key` شروع می‌شود.',
                         '`-.key=value` حذف یادداشت‌هایی که مقدار ویژگی آن‌ها شامل `value` است.',
+                        '`-.key=null` حذف یادداشت‌هایی که ویژگی `key` را دارند ولی مقداری برای آن ندارند.',
                         'Cmd/Ctrl+کلیک روی ویژگی برای افزودن با AND. Cmd/Ctrl+Shift+کلیک برای افزودن با OR.'
                     ]
                 },
@@ -366,6 +399,9 @@ export const STRINGS_FA = {
             duplicateFolder: 'کپی پوشه',
             searchInFolder: 'جستجو در پوشه',
             createFolderNote: 'ایجاد یادداشت پوشه',
+            setFolderTemplate: 'تنظیم الگوی پوشه...',
+            changeFolderTemplate: 'تغییر الگوی پوشه...',
+            removeFolderTemplate: 'حذف الگوی پوشه',
             detachFolderNote: 'جدا کردن یادداشت پوشه',
             deleteFolderNote: 'حذف یادداشت پوشه',
             changeIcon: 'تغییر آیکون',
@@ -400,6 +436,7 @@ export const STRINGS_FA = {
         },
         copy: {
             title: 'کپی',
+            name: 'نام',
             noteLink: 'پیوند یادداشت',
             fileLink: 'پیوند فایل',
             noteLinkAsFootnote: 'پیوند یادداشت به‌صورت پاورقی',
@@ -517,8 +554,59 @@ export const STRINGS_FA = {
             moveSourcesToTrash: 'انتقال یادداشت‌های مبدأ به زباله‌دان پس از ادغام',
             mergeButton: 'ادغام'
         },
-        navRainbowSection: {
-            title: (section: string) => `رنگ‌های رنگین‌کمان: ${section}`
+        navRainbowThemes: {
+            title: 'پوسته‌های رنگین‌کمان',
+            builtInHeading: 'پوسته‌های داخلی',
+            customHeading: 'پوسته‌های سفارشی',
+            noCustomThemes: 'از یک پوسته داخلی کپی بگیرید یا پوسته جدیدی بسازید.',
+            newTheme: 'پوسته جدید',
+            defaultName: 'پوسته سفارشی',
+            copyName: (name: string) => `${name} (کپی)`,
+            duplicate: 'ایجاد کپی',
+            edit: 'ویرایش',
+            deleteTitle: 'حذف پوسته رنگین‌کمان',
+            deleteMessage: (name: string) => `حذف «${name}»؟ بخش‌هایی که از آن استفاده می‌کنند روی «هیچ‌کدام» تنظیم می‌شوند.`,
+            builtInNames: {
+                rainbow: 'رنگین‌کمان',
+                'color-cycle': 'چرخه رنگ',
+                pastel: 'پاستلی',
+                fire: 'آتش',
+                ice: 'یخ',
+                ocean: 'اقیانوس',
+                forest: 'جنگل',
+                sunset: 'غروب',
+                '70s': 'دهه ۷۰',
+                '80s': 'دهه ۸۰'
+            }
+        },
+        navRainbowThemeEditor: {
+            newTitle: 'پوسته رنگین‌کمان جدید',
+            editTitle: 'ویرایش پوسته رنگین‌کمان',
+            name: 'نام',
+            transitionStyle: {
+                name: 'سبک انتقال',
+                desc: 'درون‌یابی استفاده‌شده بین رنگ‌ها.',
+                options: {
+                    hue: 'فام',
+                    rgb: 'RGB'
+                }
+            },
+            consistentBrightness: {
+                name: 'روشنایی یکنواخت در بین رنگ‌ها',
+                desc: 'روشنایی را بین رنگ‌ها در طول انتقال‌های فام درون‌یابی می‌کند.'
+            },
+            separateDarkColors: {
+                name: 'جداسازی رنگ‌های حالت روشن و تاریک',
+                desc: 'استفاده از رنگ‌های متفاوت برای حالت روشن و حالت تاریک.'
+            },
+            colors: 'رنگ‌ها',
+            addColor: 'افزودن رنگ',
+            removeColor: 'حذف رنگ',
+            reverseColors: 'معکوس کردن ترتیب رنگ‌ها',
+            colorStop: (index: number) => `رنگ ${index}`,
+            position: 'موقعیت',
+            preview: 'پیش‌نمایش',
+            previewItem: (index: number) => `پوشه ${index}`
         },
         iconPicker: {
             searchPlaceholder: 'جستجوی آیکون...',
@@ -720,7 +808,28 @@ export const STRINGS_FA = {
                 dismiss: 'برای بستن'
             }
         },
-        calendarTemplate: {
+        templateCommand: {
+            titleAdd: 'افزودن فرمان',
+            titleEdit: 'ویرایش فرمان',
+            name: 'نام فرمان',
+            namePlaceholder: 'یادداشت جلسه جدید',
+            template: 'الگو',
+            templateDesc: 'اختیاری. بدون الگو، در صورت تنظیم، الگوی پوشه مقصد اعمال می‌شود.',
+            templatePlaceholder: 'Templates/Meeting.md',
+            fileNameFormat: 'قالب نام فایل',
+            fileNameFormatDesc:
+                'توکن‌هایی مانند {{date:YYYYMMDD}} و {{prompt:Title}} هنگام اجرای فرمان جایگزین می‌شوند. هر پرسش یک مقدار می‌خواهد و همان برچسب در الگو همان مقدار را دریافت می‌کند. {{number}} یک واحد بیشتر از بزرگ‌ترین شماره‌ای است که یادداشت‌های پوشه با همان الگوی نام استفاده کرده‌اند و {{number:00}} آن را با صفر پر می‌کند. الگو نیز می‌تواند از {{number}} استفاده کند و {{title}} نام فایل تولیدشده را درج می‌کند.',
+            fileNameFormatPlaceholder: '{{date:YYYYMMDD}} {{prompt:Title}}',
+            location: 'محل',
+            folder: 'پوشه',
+            folderPlaceholder: 'Meetings',
+            icon: 'آیکون',
+            placement: 'دکمه',
+            placementNone: 'هیچ',
+            placementRibbon: 'ریبون',
+            placementTabBar: 'نوار زبانه‌ها'
+        },
+        templateFile: {
             placeholder: 'جستجوی الگوها...',
             instructions: {
                 navigate: 'برای ناوبری',
@@ -844,6 +953,7 @@ export const STRINGS_FA = {
             folderNoteConversionSuccess: 'فایل به یادداشت پوشه در "{name}" تبدیل شد',
             folderMoved: 'پوشه "{name}" منتقل شد',
             deepLinkCopied: 'URL Obsidian در کلیپ‌بورد کپی شد',
+            nameCopied: 'نام در کلیپ‌بورد کپی شد',
             pathCopied: 'مسیر در کلیپ‌بورد کپی شد',
             relativePathCopied: 'مسیر نسبی در کلیپ‌بورد کپی شد',
             linkCopied: 'پیوند در کلیپ‌بورد کپی شد',
@@ -887,6 +997,7 @@ export const STRINGS_FA = {
             cannotMoveIntoSelf: 'نمی‌توان پوشه را به خود یا زیرپوشه آن منتقل کرد.',
             itemAlreadyExists: 'آیتمی با نام "{name}" در این مکان وجود دارد.',
             failedToMove: 'انتقال ناموفق بود: {error}',
+            failedToCopy: 'کپی "{name}" ناموفق بود: {error}',
             failedToAddTag: 'افزودن برچسب "{tag}" ناموفق بود',
             failedToSetProperty: 'خطا در به‌روزرسانی ویژگی: {error}',
             failedToClearTags: 'پاک کردن برچسب‌ها ناموفق بود',
@@ -899,7 +1010,9 @@ export const STRINGS_FA = {
             filesAlreadyHaveProperty: '{count} فایل از قبل این ویژگی را دارد',
             noTagsToClear: 'برچسبی برای پاک کردن نیست',
             fileImported: '۱ فایل وارد شد',
-            filesImported: '{count} فایل وارد شد'
+            filesImported: '{count} فایل وارد شد',
+            fileCopied: '۱ فایل کپی شد',
+            filesCopied: '{count} فایل کپی شد'
         }
     },
 
@@ -922,6 +1035,9 @@ export const STRINGS_FA = {
         openMonthlyNote: 'باز کردن یادداشت ماهانه',
         openQuarterlyNote: 'باز کردن یادداشت فصلی',
         openYearlyNote: 'باز کردن یادداشت سالانه',
+        openNextPeriodicNote: 'باز کردن یادداشت دوره‌ای بعدی',
+        openPreviousPeriodicNote: 'باز کردن یادداشت دوره‌ای قبلی',
+        openParentPeriodicNote: 'باز کردن یادداشت دوره‌ای بالاتر',
         revealFile: 'نمایش فایل',
         search: 'جستجو',
         searchVaultRoot: 'جستجو در کل خزانه',
@@ -1022,8 +1138,6 @@ export const STRINGS_FA = {
             exportFailed: 'صادر کردن گزارش متادیتا ناموفق بود'
         },
         index: {
-            label: 'عمومی',
-            description: 'یادداشت‌های انتشار، پشتیبانی، پروفایل خزانه، انواع فایل و کلیدهای ویژگی.',
             groups: {
                 about: 'درباره'
             }
@@ -1041,11 +1155,13 @@ export const STRINGS_FA = {
             },
             appearanceAndBehavior: {
                 label: 'ظاهر و رفتار',
-                description: 'رفتار، پیمایش با صفحه‌کلید، دکمه‌های ماوس، ظاهر و قالب‌بندی.',
+                description: 'رفتار، پیمایش با صفحه‌کلید، دکمه‌های ماوس، پنل دوگانه، ظاهر و قالب‌بندی.',
                 groups: {
                     startup: 'راه‌اندازی',
                     keyboardNavigation: 'پیمایش با صفحه‌کلید',
+                    multiSelection: 'انتخاب چندگانه',
                     mouseButtons: 'دکمه‌های ماوس',
+                    dualPane: 'پنل دوگانه',
                     desktopAppearance: 'ظاهر دسکتاپ',
                     mobileAppearance: 'ظاهر موبایل',
                     appearance: 'ظاهر',
@@ -1104,10 +1220,11 @@ export const STRINGS_FA = {
                 }
             },
             fileOperations: {
-                label: 'عملیات فایل',
-                description: 'الگوها، تأییدیه‌های حذف، پیوست‌ها و رفتار تعارض در جابجایی فایل.',
+                label: 'عملیات فایل و الگوها',
+                description: 'الگوها، فرمان‌های ایجاد یادداشت، تأیید حذف، پیوست‌ها و رفتار در تعارض هنگام انتقال فایل.',
                 groups: {
-                    templates: 'الگوها'
+                    templates: 'الگوها',
+                    templateCommands: 'فرمان‌های ایجاد یادداشت'
                 }
             },
             frontmatterFields: {
@@ -1149,7 +1266,8 @@ export const STRINGS_FA = {
                 description: 'تشخیص، پاکسازی متادیتا، واردکردن/صادرکردن و بازنشانی.',
                 groups: {
                     maintenance: 'نگهداری',
-                    resetSettings: 'بازنشانی تنظیمات'
+                    resetSettings: 'بازنشانی تنظیمات',
+                    thirdPartyLicenses: 'مجوزهای شخص ثالث'
                 }
             }
         },
@@ -1167,6 +1285,10 @@ export const STRINGS_FA = {
                     listPane: 'نمایش در پنل لیست',
                     hidden: 'نمایش نده'
                 }
+            },
+            colorListPaneTitle: {
+                name: 'رنگ‌آمیزی عنوان پنل لیست',
+                desc: 'رنگ پوشه، برچسب یا ویژگی انتخاب‌شده را روی عنوان پنل لیست اعمال می‌کند.'
             },
             defaultSortOrder: {
                 name: 'ترتیب پیش‌فرض مرتب‌سازی',
@@ -1290,7 +1412,7 @@ export const STRINGS_FA = {
             },
             defaultGrouping: {
                 name: 'گروه‌بندی پیش‌فرض',
-                desc: 'با گزینهٔ «بدون گروه‌بندی»، فهرست مرتب‌شده به گروه‌ها تقسیم نمی‌شود. **سرصفحه‌ها** فهرست مرتب‌شده را بدون تغییر ترتیب آن نشانه‌گذاری می‌کنند: «سفارشی» سرصفحه‌های تعریف‌شده در فرانت‌متر را نمایش می‌دهد و «تاریخ» سرصفحه‌های تاریخ را درج می‌کند. **گروه‌ها** فهرست را دوباره مرتب می‌کنند: گروه‌های پوشه و ویژگی به‌طور مستقل مرتب می‌شوند و یادداشت‌های درون هر گروه از ترتیب مرتب‌سازی پیروی می‌کنند.',
+                desc: 'با گزینهٔ «بدون گروه‌بندی»، فهرست مرتب‌شده به گروه‌ها تقسیم نمی‌شود. **سرصفحه‌ها** فهرست مرتب‌شده را بدون تغییر ترتیب آن نشانه‌گذاری می‌کنند: «سفارشی» سرصفحه‌های تعریف‌شده در فرانت‌متر را نمایش می‌دهد و «تاریخ» سرصفحه‌های تاریخ را درج می‌کند. **گروه‌ها** فهرست را دوباره مرتب می‌کنند: گروه‌های پوشه، نوع فایل و ویژگی به‌طور مستقل مرتب می‌شوند و یادداشت‌های درون هر گروه از ترتیب مرتب‌سازی پیروی می‌کنند.',
                 families: {
                     headers: 'سرصفحه‌ها',
                     groups: 'گروه‌ها'
@@ -1299,7 +1421,8 @@ export const STRINGS_FA = {
                     none: 'بدون گروه‌بندی',
                     custom: 'سفارشی',
                     date: 'تاریخ',
-                    folder: 'پوشه'
+                    folder: 'پوشه',
+                    'file-type': 'نوع فایل'
                 }
             },
             alwaysShowAllTagAndPropertyPills: {
@@ -1499,6 +1622,10 @@ export const STRINGS_FA = {
                 name: 'باز کردن یادداشت‌های جدید در زبانه جدید',
                 desc: 'وقتی فعال باشد، فرمان ایجاد یادداشت جدید یادداشت‌ها را در زبانه جدید باز می‌کند. وقتی غیرفعال باشد، یادداشت‌ها جایگزین زبانه فعلی می‌شوند.'
             },
+            inlineRename: {
+                name: 'تغییر نام درون‌خطی',
+                desc: 'وقتی غیرفعال باشد، تغییر نام فایل‌ها، پوشه‌ها، برچسب‌ها یا کلیدهای ویژگی یک گفتگو باز می‌کند.'
+            },
             autoRevealActiveNote: {
                 name: 'نمایش خودکار یادداشت فعال',
                 desc: 'یادداشت‌ها را هنگام باز شدن از پرش سریع، لینک‌ها یا جستجو به طور خودکار نمایش دهید.'
@@ -1523,10 +1650,6 @@ export const STRINGS_FA = {
             autoSelectFirstNote: {
                 name: 'انتخاب خودکار اولین یادداشت',
                 desc: 'هنگام تعویض پوشه‌ها، برچسب‌ها یا ویژگی‌ها به طور خودکار اولین یادداشت را باز کنید.'
-            },
-            disableShortcutAutoScroll: {
-                name: 'غیرفعال کردن اسکرول خودکار برای میانبرها',
-                desc: 'هنگام کلیک روی آیتم‌ها در میانبرها پنل ناوبری را اسکرول نکنید.'
             },
             expandOnSelection: {
                 name: 'باز کردن هنگام انتخاب',
@@ -1614,8 +1737,6 @@ export const STRINGS_FA = {
             calendarLocale: {
                 name: 'زبان',
                 desc: 'قالب‌بندی تاریخ تقویم، شماره‌گذاری هفته و اولین روز هفته را کنترل می‌کند.',
-                weekPathMismatchWarning:
-                    'تقویم قابل مشاهده و مسیرهای یادداشت‌های هفتگی از شروع‌های هفته یا شماره‌گذاری هفته متفاوتی استفاده می‌کنند.',
                 options: {
                     systemDefault: 'پیش‌فرض'
                 }
@@ -1716,11 +1837,11 @@ export const STRINGS_FA = {
                 name: 'محل پوشه الگوها',
                 desc: 'انتخابگر فایل الگو یادداشت‌های این پوشه را نمایش می‌دهد.',
                 placeholder: 'الگوها',
-                usage: 'برای یادداشت‌های تقویم و یادداشت‌های پوشه استفاده می‌شود. الگوها را در تقویم > یکپارچه‌سازی تقویم و پوشه‌ها و یادداشت‌های پوشه > فایل‌های یادداشت پوشه پیکربندی کنید.'
+                usage: 'الگوهای موجود در پوشه الگوها برای یادداشت‌های تقویم، یادداشت‌های پوشه، الگوهای پوشه و یادداشت جدید از الگو استفاده می‌شوند. الگوهای تقویم را در تقویم > یکپارچه‌سازی تقویم و الگوهای یادداشت پوشه را در پوشه‌ها و یادداشت‌های پوشه > فایل‌های یادداشت پوشه پیکربندی کنید.'
             },
             calendarDailyNotePattern: {
                 name: 'یادداشت‌های روزانه',
-                desc: 'قالب‌بندی مسیر با استفاده از قالب تاریخ Moment. نام زیرپوشه‌ها را در کروشه قرار دهید، مثال [Work]/YYYY. روی آیکون الگو کلیک کنید تا الگو تنظیم شود. محل پوشه الگوها را در عملیات فایل > الگوها تنظیم کنید.',
+                desc: 'قالب‌بندی مسیر با استفاده از قالب تاریخ Moment. نام زیرپوشه‌ها را در کروشه قرار دهید، مثال [Work]/YYYY. روی آیکون الگو کلیک کنید تا الگو تنظیم شود. محل پوشه الگوها را در عملیات فایل و الگوها > الگوها تنظیم کنید.',
                 placeholder: 'YYYY/YYYYMMDD',
                 parsingError: 'الگو باید بتواند به یک تاریخ کامل (سال، ماه، روز) قالب‌بندی شود و دوباره به همان تاریخ تجزیه شود.'
             },
@@ -1728,23 +1849,63 @@ export const STRINGS_FA = {
                 momentDescPrefix: 'قالب‌بندی مسیر با استفاده از ',
                 momentLinkText: 'فرمت تاریخ Moment',
                 momentDescSuffix:
-                    '. نام زیرپوشه‌ها را در کروشه قرار دهید، مثال [Work]/YYYY. روی آیکون الگو کلیک کنید تا الگو تنظیم شود. محل پوشه الگوها را در عملیات فایل > الگوها تنظیم کنید.',
-                templateTokenNoticeLabel: 'مهم!',
-                templateTokenNotice:
-                    'پشتیبانی از الگوها به افزونه Templater نیاز دارد. قالب‌های داخلی مانند {{date}} و {{title}} فقط زمانی کار می‌کنند که {source} روی {option} تنظیم شده باشد.',
-                example: 'نحوه نگارش فعلی: {path}'
+                    '. نام زیرپوشه‌ها را در کروشه قرار دهید، مثال [Work]/YYYY. روی آیکون الگو کلیک کنید تا الگو تنظیم شود. محل پوشه الگوها را در عملیات فایل و الگوها > الگوها تنظیم کنید.',
+                example: 'نحوه نگارش فعلی: {path}',
+                weekYearWarning:
+                    '"gggg" و "GGGG" سال‌های هفته‌ای هستند، بنابراین تاریخ‌های نزدیک به سال نو ممکن است سال اشتباه بگیرند. از "YYYY" استفاده کنید.'
             },
-            templaterSupport: {
-                installed: '✅ افزونه Templater با پشتیبانی کامل از الگوها نصب شده است.',
-                missing: '⚠️ برای پشتیبانی از الگوها، افزونه Templater را نصب کنید.'
+            templateEngine: {
+                name: 'موتور الگو',
+                desc: 'موتوری که هنگام ایجاد یادداشت توسط Notebook Navigator فایل‌های الگو را پردازش می‌کند. حالت خودکار در صورت نصب بودن افزونه Templater، برای الگوهایی که شامل <% هستند از Templater استفاده می‌کند. سایر الگوها از موتور داخلی استفاده می‌کنند.',
+                options: {
+                    automatic: 'خودکار',
+                    builtin: 'Notebook Navigator',
+                    templater: 'Templater'
+                },
+                templaterInstalled: 'افزونه Templater: نصب شده',
+                templaterNotInstalled: 'افزونه Templater: نصب نشده',
+                templaterAutomatic:
+                    'الگوهایی که شامل دستورات Templater (<%) هستند توسط Templater پردازش می‌شوند. سایر الگوها توسط موتور داخلی پردازش می‌شوند.',
+                templaterUsage: 'همه الگوها توسط Templater پردازش می‌شوند. توکن‌های داخلی در فایل‌های الگو جایگزین نمی‌شوند.',
+                templaterMissingWarning:
+                    'نمی‌توان یادداشت‌ها را از الگوها ایجاد کرد. در {location}، {setting} را به {automatic} یا {builtin} تغییر دهید، یا افزونه Templater را نصب و فعال کنید.',
+                tokens: 'توکن‌های داخلی: {{title}}, {{folder}}, {{path}}, {{date}}, {{date:FORMAT}}, {{date+1d}}, {{time}}, {{today}}, {{now}}, {{yesterday}}, {{tomorrow}}, {{monday}} تا {{sunday}}, {{cursor}}. برای حفظ {{date}} به‌صورت متن، {{!date}} بنویسید.',
+                usage: 'توکن‌های الگو مانند {{title}} و {{date}} هنگام ایجاد یادداشت جایگزین می‌شوند. موتور الگو را در عملیات فایل و الگوها > الگوها پیکربندی کنید.'
+            },
+            showFolderTemplateIcons: {
+                name: 'نمایش آیکون الگوی پوشه',
+                desc: 'پوشه‌هایی را که الگوی اختصاصی دارند با یک آیکون در پنجره ناوبری مشخص می‌کند.'
+            },
+            templateCommands: {
+                name: 'فرمان‌ها',
+                desc: 'هر فرمان یادداشتی با نام فایل تولیدشده، از الگوی خودش یا الگوی پوشه می‌سازد. آن را از پالت فرمان اجرا کنید یا به یک کلید میانبر یا دکمه اختصاص دهید.',
+                empty: 'فرمانی افزوده نشده است.',
+                add: 'افزودن فرمان',
+                edit: 'ویرایش',
+                unnamed: 'فرمان بی‌نام',
+                locationCurrent: 'پوشه فعلی',
+                locationFolder: 'پوشه مشخص'
+            },
+            folderTemplates: {
+                name: 'الگوهای پوشه',
+                desc: 'یادداشت‌های جدید از الگوی پوشه خود یا نزدیک‌ترین پوشه والد استفاده می‌کنند. الگوها را از منوی زمینه پوشه تنظیم کنید. الگوهای تقویم، یادداشت روزانه و یادداشت پوشه اولویت دارند.',
+                empty: 'هیچ الگوی پوشه‌ای تنظیم نشده است.',
+                scopeSubfolders: 'پوشه و زیرپوشه‌ها',
+                scopeFolder: 'فقط این پوشه'
             },
             calendarWeeklyNotePattern: {
                 name: 'یادداشت‌های هفتگی',
-                parsingError: 'الگو باید بتواند به یک هفته کامل (سال هفته، شماره هفته) قالب‌بندی شود و دوباره تجزیه شود.',
-                weekPathMismatchWarning:
-                    'مسیرهای یادداشت‌های هفتگی از زبان یادداشت‌های دوره‌ای استفاده می‌کنند. از زبان‌های مطابق استفاده کنید، یا از "GGGG" با "WW" برای هفته‌های مبتنی بر دوشنبه استفاده کنید.',
+                parsingError: 'الگو باید بتواند به یک هفته کامل (سال و شماره هفته، یا "YYYY"، ماه و روز) قالب‌بندی شود و دوباره تجزیه شود.',
+                dailyNotePathError:
+                    'الگو همان مسیرهای الگوی یادداشت‌های روزانه را می‌سازد. برای یادداشت‌های هفتگی از الگوی دیگری استفاده کنید.',
+                isoWeeksWarning:
+                    'یادداشت‌های هفتگی از هفته‌های ISO ("W" یا "G") استفاده می‌کنند، بنابراین تقویم هفته‌ها را از دوشنبه شروع می‌کند و شماره هفته‌های ISO را نشان می‌دهد. برای هفته‌هایی که از زبان پیروی می‌کنند از "gggg" با "ww" استفاده کنید.',
+                calendarYearWarning:
+                    'یادداشت‌های هفتگی سال را از "YYYY" می‌گیرند، بنابراین هفته ۱ که در دسامبر شروع می‌شود سال قبل را می‌گیرد. از "GGGG" با "WW" یا "gggg" با "ww" استفاده کنید.',
                 mixedWeekTokensWarning:
-                    'این الگو توکن‌های هفته مبتنی بر دوشنبه ("W" یا "G") را با توکن‌های هفته مبتنی بر زبان ("w" یا "g") ترکیب می‌کند. به طور مداوم از یک مجموعه استفاده کنید: "GGGG" با "WW" برای هفته‌های مبتنی بر دوشنبه، یا "gggg" با "ww" اگر یادداشت‌های هفتگی باید از زبان انتخاب‌شده پیروی کنند.'
+                    'یادداشت‌های هفتگی توکن‌های هفته ISO ("W" یا "G") را با توکن‌های هفته زبان ("w" یا "g") ترکیب می‌کنند. برای هفته‌های ISO از "GGGG" با "WW" و برای هفته‌هایی که از زبان پیروی می‌کنند از "gggg" با "ww" استفاده کنید.',
+                weekPathMismatchWarning:
+                    'زبان تقویم و زبان یادداشت‌های دوره‌ای هفته‌ها را متفاوت شروع یا شماره‌گذاری می‌کنند، بنابراین مسیرهای یادداشت‌های هفتگی با هفته‌های تقویم مطابقت ندارند. هر دو را روی یک زبان تنظیم کنید، یا برای هفته‌های ISO از "GGGG" با "WW" استفاده کنید.'
             },
             calendarMonthlyNotePattern: {
                 name: 'یادداشت‌های ماهانه',
@@ -1816,7 +1977,10 @@ export const STRINGS_FA = {
                     downloadButtonText: 'دانلود',
                     copyNotice: 'تنظیمات به کلیپ‌بورد کپی شد.',
                     downloadNotice: 'تنظیمات صادر شد.',
-                    downloadError: 'صادر کردن تنظیمات ناموفق بود: {message}'
+                    downloadError: 'صادر کردن تنظیمات ناموفق بود: {message}',
+                    saveButtonText: 'ذخیره در خزانه',
+                    saveNotice: 'تنظیمات در {path} ذخیره شد.',
+                    saveError: 'ذخیره تنظیمات ناموفق بود: {message}'
                 }
             },
             resetAllSettings: {
@@ -1836,6 +2000,10 @@ export const STRINGS_FA = {
                     cmdCtrl: 'کلیک Cmd/Ctrl',
                     optionAlt: 'کلیک Option/Alt'
                 }
+            },
+            openFilesOnMultiSelect: {
+                name: 'باز کردن فایل‌ها هنگام انتخاب چندگانه',
+                desc: 'وقتی غیرفعال باشد، انتخاب چند فایل آن‌ها را باز نمی‌کند.'
             },
             enterToOpenFiles: {
                 name: 'فشار Enter برای باز کردن فایل‌ها',
@@ -1906,7 +2074,7 @@ export const STRINGS_FA = {
             },
             vaultProfiles: {
                 name: 'پروفایل خزانه',
-                desc: 'پروفایل‌ها نمایش انواع فایل، فایل‌های مخفی، پوشه‌های مخفی، برچسب‌های مخفی، قوانین ویژگی برای یادداشت‌های مخفی، میانبرها و بنر ناوبری را ذخیره می‌کنند. پروفایل‌ها را از هدر پنل ناوبری تعویض کنید.',
+                desc: 'پروفایل‌ها نمایش انواع فایل، فایل‌های مخفی، پوشه‌های مخفی، برچسب‌های مخفی، قوانین ویژگی برای یادداشت‌های مخفی، میانبرها و بنر ناوبری را ذخیره می‌کنند. پروفایل‌ها را از اینجا یا از تعویض‌کننده پروفایل خزانه در پنل ناوبری تعویض کنید.',
                 defaultName: 'پیش‌فرض',
                 addButton: 'افزودن پروفایل',
                 editProfilesButton: 'ویرایش پروفایل‌ها',
@@ -1926,9 +2094,9 @@ export const STRINGS_FA = {
                     duplicateName: 'نام پروفایل وجود دارد'
                 }
             },
-            vaultTitlePlacement: {
-                name: 'محل عنوان خزانه',
-                desc: 'انتخاب کنید عنوان خزانه کجا نمایش داده شود.',
+            vaultProfileSwitcher: {
+                name: 'تعویض‌کننده پروفایل خزانه',
+                desc: 'انتخاب کنید تعویض‌کننده پروفایل خزانه کجا نمایش داده شود.',
                 options: {
                     header: 'نمایش در سربرگ',
                     navigation: 'نمایش در پنل ناوبری'
@@ -1958,7 +2126,7 @@ export const STRINGS_FA = {
             },
             showFileTags: {
                 name: 'نمایش برچسب‌های فایل',
-                desc: 'برچسب‌های قابل کلیک را در آیتم‌های فایل نمایش دهید.'
+                desc: 'برچسب‌ها را در آیتم‌های فایل نمایش دهید.'
             },
             showFullTagPaths: {
                 name: 'نمایش مسیرهای کامل برچسب',
@@ -1975,6 +2143,10 @@ export const STRINGS_FA = {
             showFileTagsInCompactMode: {
                 name: 'نمایش برچسب‌های فایل در حالت فشرده',
                 desc: 'برچسب‌ها را هنگامی که تاریخ، پیش‌نمایش و تصویر مخفی هستند نمایش دهید.'
+            },
+            selectTagsOnClick: {
+                name: 'انتخاب برچسب‌ها با کلیک',
+                desc: 'کلیک روی نشان برچسب، برچسب را در پنل ناوبری انتخاب می‌کند.'
             },
             showFileProperties: {
                 name: 'نمایش ویژگی‌های فایل',
@@ -2052,13 +2224,17 @@ export const STRINGS_FA = {
                 name: 'نمایش ویژگی‌ها در ردیف‌های جداگانه',
                 desc: 'هر ویژگی را در ردیف جداگانه نمایش می‌دهد.'
             },
-            linkPropertyPillsToNotes: {
-                name: 'پیوند نشان‌های ویژگی به یادداشت‌ها',
-                desc: 'روی نشان ویژگی کلیک کنید تا یادداشت مرتبط باز شود.'
+            selectPropertiesOnClick: {
+                name: 'انتخاب ویژگی‌ها با کلیک',
+                desc: 'کلیک روی نشان ویژگی، ویژگی را در پنل ناوبری انتخاب می‌کند.'
             },
-            linkPropertyPillsToUrls: {
-                name: 'پیوند نشان‌های ویژگی به نشانی‌ها',
-                desc: 'روی نشان ویژگی کلیک کنید تا نشانی مرتبط باز شود.'
+            openLinkedNotesOnClick: {
+                name: 'باز کردن یادداشت‌های مرتبط با کلیک',
+                desc: 'کلیک روی نشان ویژگی دارای پیوند یادداشت، یادداشت مرتبط را باز می‌کند.'
+            },
+            openUrlsOnClick: {
+                name: 'باز کردن URLها با کلیک',
+                desc: 'کلیک روی نشان ویژگی دارای URL، آن URL را باز می‌کند.'
             },
             dateFormat: {
                 name: 'قالب تاریخ',
@@ -2233,78 +2409,45 @@ export const STRINGS_FA = {
                     backgroundColor: 'رنگ پس‌زمینه'
                 }
             },
-            navRainbowFirstColor: {
-                name: 'رنگ اول',
-                desc: 'رنگ اول در گرادیان رنگین‌کمان.'
+            navRainbowIntensity: {
+                name: 'شدت رنگ (پروفایل خزانه)',
+                desc: 'با «رنگ پس‌زمینه» میزان شفافیت رنگ‌های رنگین‌کمان را تنظیم می‌کند. با «رنگ متن» تعیین می‌کند چه مقدار از رنگ رنگین‌کمان با رنگ متن ترکیب شود.'
             },
-            navRainbowLastColor: {
-                name: 'رنگ آخر',
-                desc: 'رنگ آخر در گرادیان رنگین‌کمان.'
+            navRainbowShortcuts: {
+                name: 'میانبرها',
+                desc: 'رنگ‌آمیزی میانبرها با پوسته رنگین‌کمان انتخاب‌شده.'
             },
-            navRainbowTransitionStyle: {
-                name: 'سبک انتقال',
-                desc: 'درون‌یابی استفاده‌شده بین رنگ اول و آخر.',
-                options: {
-                    hue: 'فام',
-                    rgb: 'RGB'
-                }
+            navRainbowRecentItems: {
+                name: 'موارد اخیر',
+                desc: 'رنگ‌آمیزی موارد اخیر با پوسته رنگین‌کمان انتخاب‌شده.'
             },
-            navRainbowApplyToShortcuts: {
-                name: 'اعمال بر میانبرها',
-                desc: 'اعمال رنگ‌های رنگین‌کمان بر میانبرها.'
+            navRainbowFolders: {
+                name: 'پوشه‌ها',
+                desc: 'رنگ‌آمیزی پوشه‌ها با پوسته رنگین‌کمان انتخاب‌شده.'
             },
-            navRainbowApplyToRecentItems: {
-                name: 'اعمال بر موارد اخیر',
-                desc: 'اعمال رنگ‌های رنگین‌کمان بر موارد اخیر.'
+            navRainbowFolderScope: 'محدوده پوشه‌ها',
+            navRainbowTags: {
+                name: 'برچسب‌ها',
+                desc: 'رنگ‌آمیزی برچسب‌ها با پوسته رنگین‌کمان انتخاب‌شده.'
             },
-            navRainbowApplyToFolders: {
-                name: 'اعمال بر پوشه‌ها',
-                desc: 'اعمال رنگ‌های رنگین‌کمان بر پوشه‌ها.'
+            navRainbowTagScope: 'محدوده برچسب‌ها',
+            navRainbowProperties: {
+                name: 'ویژگی‌ها',
+                desc: 'رنگ‌آمیزی ویژگی‌ها با پوسته رنگین‌کمان انتخاب‌شده.'
             },
-            navRainbowFolderScope: {
-                name: 'محدوده پوشه‌ها',
-                desc: 'انتخاب سطوح پوشه‌ای که تخصیص رنگ از آن‌ها شروع می‌شود.',
-                options: {
-                    root: 'سطح ریشه',
-                    child: 'سطح فرزند',
-                    all: 'هر سطح'
-                }
+            navRainbowPropertyScope: 'محدوده ویژگی‌ها',
+            navRainbowScopeOptions: {
+                root: 'سطح ریشه',
+                child: 'سطح فرزند',
+                all: 'هر سطح'
             },
-            navRainbowApplyToTags: {
-                name: 'اعمال بر برچسب‌ها',
-                desc: 'اعمال رنگ‌های رنگین‌کمان بر برچسب‌ها.'
-            },
-            navRainbowTagScope: {
-                name: 'محدوده برچسب‌ها',
-                desc: 'انتخاب سطوح برچسبی که تخصیص رنگ از آن‌ها شروع می‌شود.',
-                options: {
-                    root: 'سطح ریشه',
-                    child: 'سطح فرزند',
-                    all: 'هر سطح'
-                }
-            },
-            navRainbowApplyToProperties: {
-                name: 'اعمال بر ویژگی‌ها',
-                desc: 'اعمال رنگ‌های رنگین‌کمان بر ویژگی‌ها.'
-            },
-            navRainbowConsistentBrightness: {
-                name: 'روشنایی یکنواخت در بین رنگ‌ها', // (English: Consistent brightness across hues)
-                desc: 'روشنایی را بین رنگ‌های شروع و پایان در طول انتقال‌های رنگی درون‌یابی می‌کند.' // (English: Interpolates brightness between the start and end colors during hue transitions.)
-            },
-            navRainbowSeparateThemeColors: {
-                name: 'جداسازی رنگ‌های حالت روشن و تاریک', // (English: Separate light and dark mode colors)
-                desc: 'استفاده از رنگ‌های رنگین‌کمان متفاوت برای حالت روشن و حالت تاریک.' // (English: Use different rainbow colors for light mode and dark mode.)
+            navRainbowNoTheme: 'هیچ‌کدام',
+            navRainbowThemes: {
+                name: 'پوسته‌های رنگین‌کمان',
+                desc: 'ایجاد، ویرایش و حذف پوسته‌های رنگین‌کمان سفارشی.',
+                buttonText: 'مدیریت پوسته‌ها'
             },
             navRainbowCopyLightToDark: 'کپی رنگ حالت روشن به حالت تاریک', // (English: Copy light mode color to dark mode)
-            navRainbowPropertyScope: {
-                name: 'محدوده ویژگی‌ها',
-                desc: 'انتخاب سطوح ویژگی که تخصیص رنگ از آن‌ها شروع می‌شود.',
-                options: {
-                    root: 'سطح ریشه',
-                    child: 'سطح فرزند',
-                    all: 'هر سطح'
-                }
-            },
             collapseItems: {
                 name: 'جمع کردن آیتم‌ها',
                 desc: 'انتخاب کنید دکمه باز/بسته کردن همه چه چیزی را تحت تأثیر قرار دهد.',
@@ -2356,6 +2499,14 @@ export const STRINGS_FA = {
             showTags: {
                 name: 'نمایش برچسب‌ها',
                 desc: 'بخش برچسب‌ها را در ناوبر نمایش دهید.'
+            },
+            tagSource: {
+                name: 'منبع برچسب',
+                desc: 'با انتخاب «فقط فرانت‌متر»، برچسب‌های متن یادداشت پنهان می‌شوند و هنگام تغییر نام یا حذف برچسب‌ها تغییر نمی‌کنند.',
+                options: {
+                    all: 'فرانت‌متر و متن یادداشت',
+                    frontmatter: 'فقط فرانت‌متر'
+                }
             },
             showTagIcons: {
                 name: 'نمایش آیکون‌های برچسب',
@@ -2442,7 +2593,7 @@ export const STRINGS_FA = {
             },
             folderNoteType: {
                 name: 'نوع پیش‌فرض یادداشت پوشه',
-                desc: 'نوع یادداشت پوشه ایجاد شده از منوی راست‌کلیک.',
+                desc: 'نوع یادداشت پوشه ایجاد شده از منوی راست‌کلیک، که وقتی پوشه یادداشت‌های پوشه از چند نوع دارد ترجیح داده می‌شود.',
                 options: {
                     ask: 'سؤال هنگام ایجاد',
                     markdown: 'مارک‌داون',
@@ -2456,7 +2607,7 @@ export const STRINGS_FA = {
             },
             folderNoteTemplate: {
                 name: 'الگوی یادداشت پوشه',
-                desc: 'فایل الگویی که هنگام ایجاد یادداشت‌های پوشه استفاده می‌شود. الگوهای Markdown می‌توانند از Templater استفاده کنند. الگوهای Canvas و Base به‌عنوان محتوای فایل کپی می‌شوند. محل پوشه الگوها را در عملیات فایل > الگوها تنظیم کنید.',
+                desc: 'فایل الگویی که هنگام ایجاد یادداشت‌های پوشه استفاده می‌شود. الگوهای Markdown می‌توانند از Templater استفاده کنند. الگوهای Canvas و Base به‌عنوان محتوای فایل کپی می‌شوند. محل پوشه الگوها را در عملیات فایل و الگوها > الگوها تنظیم کنید.',
                 formatWarning: 'قالب الگو باید با نوع یادداشت پوشه انتخاب‌شده مطابقت داشته باشد: .md، .canvas یا .base.'
             },
             folderNamesOpenFolderNotes: {
@@ -2569,6 +2720,11 @@ export const STRINGS_FA = {
                 desc: 'لیست فیلدهای فرانت‌متر جداشده با کاما. اولین مقدار غیرخالی استفاده می‌شود. به نام فایل برمی‌گردد.',
                 placeholder: 'title, name'
             },
+            frontmatterNameFormat: {
+                name: 'قالب نام یادداشت',
+                desc: 'نامی که برای یادداشت‌های دارای نام در فرانت‌متر نمایش داده می‌شود. {{name}} نام فرانت‌متر، {{filename}} نام فایل و {{date}} یا {{date:FORMAT}} تاریخ یادداشت روزانه است. اگر قالب شامل {{date}} باشد، یادداشت‌هایی که روزانه نیستند فقط نام فرانت‌متر را نشان می‌دهند.',
+                placeholder: '{{name}}'
+            },
             frontmatterCreatedField: {
                 name: 'فیلد زمان ایجاد',
                 desc: 'نام فیلد فرانت‌متر برای زمان ایجاد. برای استفاده فقط از تاریخ سیستم فایل خالی بگذارید.',
@@ -2592,10 +2748,14 @@ export const STRINGS_FA = {
                 buttonText: '❤️ حمایت مالی',
                 coffeeButton: '☕️ یک قهوه مهمانم کن'
             },
-            otherPlugins: {
-                name: 'افزونه‌های دیگرم را ببینید',
-                betterPaste: 'پاکسازی متن، پیوندها و تصاویر چسبانده‌شده',
-                pixelPerfectImage: 'تغییر اندازه دقیق تصویر و بیشتر'
+            markdownPointBanner: {
+                atTop: {
+                    name: 'نمایش بنر MarkdownPoint در بالای تنظیمات',
+                    desc: 'برای نمایش بنر در پایین تنظیمات، این گزینه را خاموش کنید.'
+                },
+                notes: '{app} برای یادداشت‌های شما.',
+                slides: '{app} برای اسلایدهای شما.',
+                platforms: 'رایگان برای لینوکس، مک و ویندوز.'
             },
             checkForNewVersionOnStart: {
                 name: 'بررسی نسخه جدید هنگام شروع',

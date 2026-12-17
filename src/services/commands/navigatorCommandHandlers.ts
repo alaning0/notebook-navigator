@@ -16,9 +16,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { FileView, Platform, TFile, TFolder, type WorkspaceLeaf } from 'obsidian';
+import { FileView, Platform, TFile, TFolder, View, type WorkspaceLeaf } from 'obsidian';
 import type NotebookNavigatorPlugin from '../../main';
-import { getCurrentLanguage, strings } from '../../i18n';
+import { strings } from '../../i18n';
 import {
     createDailyNote,
     getDailyNoteFile,
@@ -38,13 +38,15 @@ import { getFolderNote, getFolderNoteDetectionSettings, isFolderNote, isSupporte
 import { createFrontmatterPropertyExclusionMatcher, isFolderInExcludedFolder, shouldExcludeFileWithMatcher } from '../../utils/fileFilters';
 import { getEffectiveFrontmatterExclusions } from '../../utils/exclusionUtils';
 import { runAsyncAction } from '../../utils/async';
+import { getMomentApi, resolveDailyNoteLocale, type MomentInstance } from '../../utils/moment';
 import {
-    getMomentApi,
-    resolveCalendarLocales,
-    resolveCalendarPeriodicNotesLocale,
-    resolveDailyNoteLocale,
-    type MomentInstance
-} from '../../utils/moment';
+    createPeriodicNotePathParser,
+    getOrCreateCurrentPeriodicNote,
+    getPeriodicNoteLocaleContext,
+    isPeriodicNoteKindEnabled,
+    PERIODIC_NOTE_KINDS,
+    type PeriodicNoteLocaleContext
+} from '../../components/calendar/calendarNoteResolution';
 import type { NotebookNavigatorView } from '../../view/NotebookNavigatorView';
 import { isNotebookNavigatorView } from '../../view/viewGuards';
 import { getActiveHiddenFolders, getActiveVaultProfile } from '../../utils/vaultProfiles';
@@ -60,10 +62,10 @@ import {
     type VisibilityPreferences
 } from '../../types';
 import { normalizeTagPath } from '../../utils/tagUtils';
-import { isNoteShortcut, type ShortcutEntry } from '../../types/shortcuts';
-import { getTemplaterCreateNewNoteFromTemplate } from '../../utils/templaterIntegration';
+import { getShortcutKey, isNoteShortcut, isPeriodicShortcut, type ShortcutEntry } from '../../types/shortcuts';
 import { getLeafSplitLocation } from '../../utils/workspaceSplit';
 import { openFileInContext } from '../../utils/openFileInContext';
+import { applyPendingTemplateCursor } from '../../utils/templateCursor';
 import { resolveNoteShortcutTarget } from '../../utils/shortcutPathResolver';
 import {
     canRestorePropertySelectionNodeId,
@@ -73,7 +75,13 @@ import {
     parseStoredPropertySelectionNodeId,
     type PropertySelectionNodeId
 } from '../../utils/propertyTree';
-import { getAdjacentFile, getFilesForNavigationSelection, getPinnedSectionCollapseKey } from '../../utils/selectionUtils';
+import {
+    getAdjacentFile,
+    getFilesForNavigationSelection,
+    getPinnedSectionCollapseKey,
+    type ShortcutCommandContext
+} from '../../utils/selectionUtils';
+import { supportsKeyboardInteractions } from '../../utils/paneLayout';
 
 /**
  * Reveals the navigator view and focuses whichever pane is currently visible
@@ -86,7 +94,9 @@ async function focusNavigatorVisiblePane(plugin: NotebookNavigatorPlugin, existi
         const previousActiveLeaf = getLeafToRestoreAfterNavigatorFocus(plugin, leaf);
         await plugin.app.workspace.revealLeaf(leaf);
         const view = leaf.view;
-        if (isNotebookNavigatorView(view)) {
+        // Revealing a deferred view mounts it after this point, and the mount focuses the navigator and makes its
+        // leaf active again. Waiting for it keeps the restore below last, otherwise Cmd+W closes the navigator.
+        if (isNotebookNavigatorView(view) && (await view.whenReady())) {
             view.focusVisiblePane();
             if (previousActiveLeaf) {
                 plugin.app.workspace.setActiveLeaf(previousActiveLeaf, { focus: false });
@@ -142,9 +152,13 @@ function getLeafToRestoreAfterNavigatorFocus(plugin: NotebookNavigatorPlugin, na
 }
 
 /**
- * Opens the navigator view if not already open, otherwise reveals the existing view
- * @param plugin - The plugin instance
- * @returns The workspace leaf containing the navigator view
+ * Opens the navigator view if not already open, otherwise reveals the existing view, and returns it without waiting
+ * for it to mount. Revealing a deferred view or creating one runs onOpen before React installs the component handle,
+ * so view methods called right after do nothing on that first invocation. The new note, delete, move, merge, Search
+ * whole vault and open shortcut commands rely on that: a newly mounted view still holds the selection restored from
+ * the previous session until startup auto-reveal moves it to the active file, so after waiting they would act on the
+ * restored selection, or have their navigation replaced by the startup reveal. Other commands use
+ * ensureNavigatorReady.
  */
 async function ensureNavigatorOpen(
     plugin: NotebookNavigatorPlugin,
@@ -167,6 +181,18 @@ async function ensureNavigatorOpen(
 }
 
 /**
+ * Opens or reveals the navigator view like ensureNavigatorOpen, then waits until its React tree has mounted, so view
+ * methods act on the first invocation. Returns null when no view opens or the view closes before it mounts.
+ */
+async function ensureNavigatorReady(
+    plugin: NotebookNavigatorPlugin,
+    existingLeaves?: WorkspaceLeaf[]
+): Promise<NotebookNavigatorView | null> {
+    const view = await ensureNavigatorOpen(plugin, existingLeaves);
+    return view && (await view.whenReady()) ? view : null;
+}
+
+/**
  * Returns the existing navigator view without revealing or opening it.
  * Used for commands that should not force the navigator to become visible.
  */
@@ -179,6 +205,85 @@ function getNavigatorViewIfMounted(plugin: NotebookNavigatorPlugin, existingLeav
     const leaf = navigatorLeaves[0];
     const view = leaf.view;
     return isNotebookNavigatorView(view) ? view : null;
+}
+
+/**
+ * Returns whether a mounted navigator shows its selection: it has finished loading, and it is not in a collapsed
+ * sidebar or closed mobile drawer or behind another tab in its tab group.
+ */
+function isNavigatorSelectionVisible(plugin: NotebookNavigatorPlugin, leaf: WorkspaceLeaf, view: NotebookNavigatorView): boolean {
+    const { workspace } = plugin.app;
+    const splitLocation = getLeafSplitLocation(plugin.app, leaf);
+
+    // A navigator that is still loading shows a placeholder, and its selection can still be the restored one
+    if (!view.isReady()) {
+        return false;
+    }
+
+    // The split's collapsed state is the public signal for both a collapsed sidebar and a closed mobile drawer
+    if (splitLocation === 'left-sidebar' && workspace.leftSplit.collapsed) {
+        return false;
+    }
+    if (splitLocation === 'right-sidebar' && workspace.rightSplit.collapsed) {
+        return false;
+    }
+
+    return view.containerEl.isShown();
+}
+
+/**
+ * Returns the files a tag or property command acts on when the navigator does not show its selection: the file in
+ * the active file view, or an empty list when no file view is active. Returns undefined when the navigator shows its
+ * selection, so the command acts on that selection. Must run before the navigator is revealed, because revealing
+ * makes it visible. A navigator that is not loaded yet still holds the selection restored from the previous session
+ * until startup auto-reveal moves it to the active file after it mounts.
+ */
+function getActiveFileTargetIfNavigatorHidden(plugin: NotebookNavigatorPlugin, navigatorLeaves: WorkspaceLeaf[]): TFile[] | undefined {
+    const mountedView = getNavigatorViewIfMounted(plugin, navigatorLeaves);
+    if (mountedView && isNavigatorSelectionVisible(plugin, navigatorLeaves[0], mountedView)) {
+        return undefined;
+    }
+
+    // The active file view, not getActiveFile(), which falls back to the last file when another view type is active
+    const activeFile = plugin.app.workspace.getActiveViewOfType(FileView)?.file ?? null;
+    return activeFile ? [activeFile] : [];
+}
+
+/**
+ * Returns whether the Add to shortcuts command should act on the navigator selection instead of
+ * the file open in the editor. Must run before the navigator is revealed, because revealing can
+ * move focus into it and would make every invocation look like it came from the navigator.
+ */
+function isNavigatorSelectionContext(plugin: NotebookNavigatorPlugin, leaf: WorkspaceLeaf, view: NotebookNavigatorView): boolean {
+    const { workspace } = plugin.app;
+    const splitLocation = getLeafSplitLocation(plugin.app, leaf);
+
+    // A collapsed sidebar or closed mobile drawer hides the navigator, so the user is working
+    // in the editor even though the navigator still holds an earlier folder, tag, or file selection.
+    if (splitLocation === 'left-sidebar' && workspace.leftSplit.collapsed) {
+        return false;
+    }
+    if (splitLocation === 'right-sidebar' && workspace.rightSplit.collapsed) {
+        return false;
+    }
+
+    // Phones skip navigator focus tracking, so an open drawer is the only signal that the user
+    // is working in the navigator.
+    if (!supportsKeyboardInteractions()) {
+        return true;
+    }
+
+    // Keyboard focus inside the navigator covers hotkeys and the command palette alike, because
+    // Obsidian restores focus to the previously focused element before running a palette command.
+    const containerEl = view.containerEl;
+    const activeElement = containerEl.ownerDocument.activeElement;
+    if (activeElement && containerEl.contains(activeElement)) {
+        return true;
+    }
+
+    // Closing a context menu can leave focus on the document body while the navigator is still
+    // the active leaf, so the active leaf is the second signal.
+    return workspace.getActiveViewOfType(View)?.leaf === leaf;
 }
 
 /**
@@ -522,6 +627,7 @@ async function openFileInActiveLeaf(plugin: NotebookNavigatorPlugin, file: TFile
             return;
         }
         await leaf.openFile(file, { active: true });
+        applyPendingTemplateCursor(plugin.app, file);
     };
 
     if (plugin.commandQueue) {
@@ -537,25 +643,23 @@ async function createAndOpenCustomCalendarNote(plugin: NotebookNavigatorPlugin, 
     const settings = { calendarCustomRootFolder: getActiveVaultProfile(plugin.settings).periodicNotesFolder };
     const templatePath = getCalendarTemplatePath(kind, plugin.settings);
 
-    const { folderPath, fileName, filePath } = buildCustomCalendarFilePathForPattern(
-        date,
-        settings,
-        config.calendarCustomFilePattern,
-        config.fallbackPattern
-    );
+    const target = buildCustomCalendarFilePathForPattern(date, settings, config.calendarCustomFilePattern, config.fallbackPattern);
 
-    const existing = plugin.app.vault.getAbstractFileByPath(filePath);
+    const existing = plugin.app.vault.getAbstractFileByPath(target.filePath);
     if (existing instanceof TFile) {
         await openFileInActiveLeaf(plugin, existing);
         return;
     }
 
-    let created: TFile;
+    let created: TFile | null;
     try {
-        created = await createCalendarMarkdownFile(plugin.app, folderPath, fileName, templatePath);
+        created = await createCalendarMarkdownFile(plugin.app, kind, target, templatePath, plugin.settings);
     } catch (error) {
         console.error('Failed to create calendar note', error);
         showNotice(strings.common.unknownError, { variant: 'warning' });
+        return;
+    }
+    if (!created) {
         return;
     }
 
@@ -569,14 +673,20 @@ async function openCalendarNoteForToday(plugin: NotebookNavigatorPlugin, kind: C
         return;
     }
 
-    const currentLanguage = getCurrentLanguage();
-    const { calendarRulesLocale } = resolveCalendarLocales(plugin.settings.calendarLocale, momentApi, currentLanguage);
-    const periodicNotesLocale = resolveCalendarPeriodicNotesLocale(
-        plugin.settings.calendarPeriodicNotesLocaleSource,
-        calendarRulesLocale,
-        momentApi
-    );
-    const date: MomentInstance = momentApi().startOf('day');
+    await openCalendarNote(plugin, kind, momentApi().startOf('day'));
+}
+
+/**
+ * Opens the calendar note of `kind` that covers `date`. A missing note is created, after a confirmation dialog when
+ * the calendar setting to confirm before creating notes is on.
+ */
+async function openCalendarNote(plugin: NotebookNavigatorPlugin, kind: CalendarNoteKind, date: MomentInstance): Promise<void> {
+    const localeContext = getPeriodicNoteLocaleContext(plugin.settings);
+    if (!localeContext) {
+        showNotice(strings.common.unknownError, { variant: 'warning' });
+        return;
+    }
+    const { momentApi, periodicNotesLocale } = localeContext;
 
     if (kind === 'day' && plugin.settings.calendarIntegrationMode === 'daily-notes') {
         const dailyNoteSettings = getCoreDailyNoteSettings(plugin.app);
@@ -591,7 +701,7 @@ async function openCalendarNoteForToday(plugin: NotebookNavigatorPlugin, kind: C
             const filename = getDailyNoteFilename(dailyNoteDate, dailyNoteSettings);
 
             const createFile = async () => {
-                const created = await createDailyNote(plugin.app, dailyNoteDate, dailyNoteSettings);
+                const created = await createDailyNote(plugin.app, dailyNoteDate, dailyNoteSettings, plugin.settings);
                 if (!created) {
                     return;
                 }
@@ -655,6 +765,86 @@ async function openCalendarNoteForToday(plugin: NotebookNavigatorPlugin, kind: C
     await openFileInActiveLeaf(plugin, file);
 }
 
+/** The active file as a periodic note. */
+interface ActivePeriodicNote {
+    kind: CalendarNoteKind;
+    /** Start of the period the note covers. */
+    date: MomentInstance;
+    localeContext: PeriodicNoteLocaleContext;
+}
+
+/**
+ * Returns the active file as a periodic note, or null when it is not one. Kinds are tried from day to year, the order
+ * the calendar uses when it marks the active note, so a path that matches two patterns resolves the same way in both.
+ */
+function getActivePeriodicNote(plugin: NotebookNavigatorPlugin): ActivePeriodicNote | null {
+    const activeFile = plugin.app.workspace.getActiveFile();
+    if (!activeFile || activeFile.extension !== 'md') {
+        return null;
+    }
+
+    const localeContext = getPeriodicNoteLocaleContext(plugin.settings);
+    if (!localeContext) {
+        return null;
+    }
+
+    for (const kind of PERIODIC_NOTE_KINDS) {
+        const parsePath = createPeriodicNotePathParser(plugin.app, plugin.settings, kind, localeContext);
+        if (!parsePath) {
+            continue;
+        }
+
+        const date = parsePath(activeFile.path);
+        if (date) {
+            return { kind, date, localeContext };
+        }
+    }
+
+    return null;
+}
+
+/**
+ * Check callback of `Open next periodic note` and `Open previous periodic note`. Opens the note of the next or previous
+ * period, creating it when missing.
+ */
+function checkAdjacentPeriodicNoteCommand(plugin: NotebookNavigatorPlugin, direction: 1 | -1, checking: boolean): boolean {
+    const activeNote = getActivePeriodicNote(plugin);
+    if (!activeNote) {
+        return false;
+    }
+
+    if (!checking) {
+        // Each kind name is also a Moment unit, so the period start moves by exactly one day, week, month, quarter or year.
+        const date = activeNote.date.clone().add(direction, activeNote.kind);
+        runAsyncAction(() => openCalendarNote(plugin, activeNote.kind, date));
+    }
+    return true;
+}
+
+/**
+ * Check callback of `Open parent periodic note`. Opens the note of the next longer period that has notes, skipping kinds
+ * without a pattern, so a daily note opens its monthly note when weekly notes are off. A week that spans two months
+ * belongs to the month of its first day.
+ */
+function checkParentPeriodicNoteCommand(plugin: NotebookNavigatorPlugin, checking: boolean): boolean {
+    const activeNote = getActivePeriodicNote(plugin);
+    if (!activeNote) {
+        return false;
+    }
+
+    const parentKind = PERIODIC_NOTE_KINDS.slice(PERIODIC_NOTE_KINDS.indexOf(activeNote.kind) + 1).find(
+        kind => createPeriodicNotePathParser(plugin.app, plugin.settings, kind, activeNote.localeContext) !== null
+    );
+    if (!parentKind) {
+        return false;
+    }
+
+    if (!checking) {
+        runAsyncAction(() => openCalendarNote(plugin, parentKind, activeNote.date));
+    }
+    return true;
+}
+
 /**
  * Registers all navigator commands with the plugin
  */
@@ -708,12 +898,10 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
                         return;
                     }
 
+                    // Activating the new leaf moves the active file view away, so the focus helper restores the
+                    // most recent main area leaf instead, as it does for an existing navigator
                     await leftLeaf.setViewState({ type: NOTEBOOK_NAVIGATOR_VIEW, active: true });
-                    await workspace.revealLeaf(leftLeaf);
-                    const view = leftLeaf.view;
-                    if (isNotebookNavigatorView(view)) {
-                        view.focusVisiblePane();
-                    }
+                    await focusNavigatorVisiblePane(plugin, [leftLeaf]);
                 });
             }
         });
@@ -847,10 +1035,7 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
         id: 'toggle-compact-mode',
         name: strings.commands.toggleCompactMode,
         callback: () => {
-            runAsyncAction(async () => {
-                plugin.settings.defaultListMode = plugin.settings.defaultListMode === 'compact' ? 'standard' : 'compact';
-                await plugin.saveSettingsAndUpdate();
-            });
+            plugin.setDefaultListMode(plugin.settings.defaultListMode === 'compact' ? 'standard' : 'compact');
         }
     });
 
@@ -873,8 +1058,8 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
         name: strings.commands.collapseExpandListGroups,
         callback: () => {
             runAsyncAction(async () => {
-                const view = await ensureNavigatorOpen(plugin);
-                if (!view || !(await view.whenReady())) {
+                const view = await ensureNavigatorReady(plugin);
+                if (!view) {
                     return;
                 }
                 view.triggerListGroupCollapse();
@@ -889,7 +1074,7 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
         callback: () => {
             // Wrap pane toggle with error handling
             runAsyncAction(async () => {
-                const view = await ensureNavigatorOpen(plugin);
+                const view = await ensureNavigatorReady(plugin);
                 if (view?.isDualPaneAutoFallbackActive()) {
                     showNotice(strings.paneHeader.dualPaneAutoFallbackNotice, { variant: 'warning' });
                     return;
@@ -969,6 +1154,24 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
         }
     });
 
+    plugin.addCommand({
+        id: 'open-next-periodic-note',
+        name: strings.commands.openNextPeriodicNote,
+        checkCallback: (checking: boolean) => checkAdjacentPeriodicNoteCommand(plugin, 1, checking)
+    });
+
+    plugin.addCommand({
+        id: 'open-previous-periodic-note',
+        name: strings.commands.openPreviousPeriodicNote,
+        checkCallback: (checking: boolean) => checkAdjacentPeriodicNoteCommand(plugin, -1, checking)
+    });
+
+    plugin.addCommand({
+        id: 'open-parent-periodic-note',
+        name: strings.commands.openParentPeriodicNote,
+        checkCallback: (checking: boolean) => checkParentPeriodicNoteCommand(plugin, checking)
+    });
+
     // Command to select the active vault profile via modal picker
     plugin.addCommand({
         id: 'select-profile',
@@ -1004,7 +1207,7 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
         callback: () => {
             // Wrap collapse/expand with error handling
             runAsyncAction(async () => {
-                const view = await ensureNavigatorOpen(plugin);
+                const view = await ensureNavigatorReady(plugin);
                 if (view) {
                     view.triggerCollapse();
                 }
@@ -1018,12 +1221,11 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
         name: strings.commands.collapseExpandSelectedItem,
         callback: () => {
             runAsyncAction(async () => {
-                const view = await ensureNavigatorOpen(plugin);
+                const view = await ensureNavigatorReady(plugin);
                 if (!view) {
                     return;
                 }
 
-                await view.whenReady();
                 view.triggerSelectedItemCollapse();
             });
         }
@@ -1044,28 +1246,17 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
         }
     });
 
-    // Command to create a new note from template in the currently selected folder (requires Templater)
+    // Command to create a new note from template in the currently selected folder
     plugin.addCommand({
         id: 'new-note-from-template',
         name: strings.commands.createNewNoteFromTemplate,
-        checkCallback: (checking: boolean) => {
-            const createNewNoteFromTemplate = getTemplaterCreateNewNoteFromTemplate(plugin.app);
-            if (!createNewNoteFromTemplate) {
-                return false;
-            }
-
-            if (checking) {
-                return true;
-            }
-
+        callback: () => {
             runAsyncAction(async () => {
                 const view = await ensureNavigatorOpen(plugin);
                 if (view) {
                     await view.createNoteFromTemplateInSelectedFolder();
                 }
             });
-
-            return true;
         }
     });
 
@@ -1142,7 +1333,7 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
         name: strings.commands.navigateBack,
         callback: () => {
             runAsyncAction(async () => {
-                const view = await ensureNavigatorOpen(plugin);
+                const view = await ensureNavigatorReady(plugin);
                 if (view) {
                     await view.navigateBack();
                 }
@@ -1156,7 +1347,7 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
         name: strings.commands.navigateForward,
         callback: () => {
             runAsyncAction(async () => {
-                const view = await ensureNavigatorOpen(plugin);
+                const view = await ensureNavigatorReady(plugin);
                 if (view) {
                     await view.navigateForward();
                 }
@@ -1386,6 +1577,10 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
         }
     });
 
+    // The tag and property commands act on the navigator selection, or on the file in the editor when the navigator
+    // is hidden. They still open the navigator, because its React tree populates the tag and property trees that
+    // the suggestion modals read.
+
     // Command to add a tag to selected files
     plugin.addCommand({
         id: 'add-tag',
@@ -1393,9 +1588,11 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
         callback: () => {
             // Wrap tag addition with error handling
             runAsyncAction(async () => {
-                const view = await ensureNavigatorOpen(plugin);
+                const navigatorLeaves = plugin.getNavigatorLeaves();
+                const targetFiles = getActiveFileTargetIfNavigatorHidden(plugin, navigatorLeaves);
+                const view = await ensureNavigatorReady(plugin, navigatorLeaves);
                 if (view) {
-                    await view.addTagToSelectedFiles();
+                    await view.addTagToSelectedFiles(targetFiles);
                 }
             });
         }
@@ -1407,9 +1604,11 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
         name: strings.commands.setProperty,
         callback: () => {
             runAsyncAction(async () => {
-                const view = await ensureNavigatorOpen(plugin);
+                const navigatorLeaves = plugin.getNavigatorLeaves();
+                const targetFiles = getActiveFileTargetIfNavigatorHidden(plugin, navigatorLeaves);
+                const view = await ensureNavigatorReady(plugin, navigatorLeaves);
                 if (view) {
-                    await view.setPropertyOnSelectedFiles();
+                    await view.setPropertyOnSelectedFiles(targetFiles);
                 }
             });
         }
@@ -1422,9 +1621,11 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
         callback: () => {
             // Wrap tag removal with error handling
             runAsyncAction(async () => {
-                const view = await ensureNavigatorOpen(plugin);
+                const navigatorLeaves = plugin.getNavigatorLeaves();
+                const targetFiles = getActiveFileTargetIfNavigatorHidden(plugin, navigatorLeaves);
+                const view = await ensureNavigatorReady(plugin, navigatorLeaves);
                 if (view) {
-                    await view.removeTagFromSelectedFiles();
+                    await view.removeTagFromSelectedFiles(targetFiles);
                 }
             });
         }
@@ -1437,9 +1638,11 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
         callback: () => {
             // Wrap tag removal with error handling
             runAsyncAction(async () => {
-                const view = await ensureNavigatorOpen(plugin);
+                const navigatorLeaves = plugin.getNavigatorLeaves();
+                const targetFiles = getActiveFileTargetIfNavigatorHidden(plugin, navigatorLeaves);
+                const view = await ensureNavigatorReady(plugin, navigatorLeaves);
                 if (view) {
-                    await view.removeAllTagsFromSelectedFiles();
+                    await view.removeAllTagsFromSelectedFiles(targetFiles);
                 }
             });
         }
@@ -1452,7 +1655,7 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
         callback: () => {
             // Wrap folder navigation with error handling
             runAsyncAction(async () => {
-                const view = await ensureNavigatorOpen(plugin);
+                const view = await ensureNavigatorReady(plugin);
                 if (view) {
                     await view.navigateToFolderWithModal();
                 }
@@ -1467,7 +1670,7 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
         callback: () => {
             // Wrap tag navigation with error handling
             runAsyncAction(async () => {
-                const view = await ensureNavigatorOpen(plugin);
+                const view = await ensureNavigatorReady(plugin);
                 if (view) {
                     await view.navigateToTagWithModal();
                 }
@@ -1482,7 +1685,7 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
         callback: () => {
             // Wrap property navigation with error handling
             runAsyncAction(async () => {
-                const view = await ensureNavigatorOpen(plugin);
+                const view = await ensureNavigatorReady(plugin);
                 if (view) {
                     await view.navigateToPropertyWithModal();
                 }
@@ -1490,16 +1693,26 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
         }
     });
 
-    // Command to add the current selection or active file to shortcuts
+    // Command to toggle the shortcut for the navigator selection or the active file
     plugin.addCommand({
         id: 'add-shortcut',
         name: strings.commands.addShortcut,
         callback: () => {
             // Wrap shortcut creation with error handling
             runAsyncAction(async () => {
-                const view = await ensureNavigatorOpen(plugin);
+                // Capture the context before ensureNavigatorReady runs: revealing the navigator can
+                // move focus into it, and creating the view activates its leaf, which would change
+                // both the focus signals and the file getActiveFile() reports.
+                const navigatorLeaves = plugin.getNavigatorLeaves();
+                const mountedView = getNavigatorViewIfMounted(plugin, navigatorLeaves);
+                const context: ShortcutCommandContext = {
+                    useNavigatorSelection: mountedView !== null && isNavigatorSelectionContext(plugin, navigatorLeaves[0], mountedView),
+                    activeFile: plugin.app.workspace.getActiveFile()
+                };
+
+                const view = await ensureNavigatorReady(plugin, navigatorLeaves);
                 if (view) {
-                    await view.addShortcutForCurrentSelection();
+                    await view.addShortcutForCurrentSelection(context);
                 }
             });
         }
@@ -1524,7 +1737,7 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
                     }
 
                     runAsyncAction(async () => {
-                        const didOpenDirectly = await openNoteShortcutWithoutNavigatorView(plugin, shortcut);
+                        const didOpenDirectly = await openNoteShortcut(plugin, shortcut);
                         if (didOpenDirectly) {
                             return;
                         }
@@ -1545,23 +1758,40 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
         });
     });
 
-    async function openNoteShortcutWithoutNavigatorView(plugin: NotebookNavigatorPlugin, shortcut: ShortcutEntry): Promise<boolean> {
+    /**
+     * Opens a note or periodic shortcut in the editor without opening or showing the navigator, creating today's
+     * periodic note when it does not exist. Returns false for other shortcut types, for a missing note and for a
+     * periodic kind the calendar has no notes of, so the caller runs the shortcut through the navigator instead.
+     */
+    async function openNoteShortcut(plugin: NotebookNavigatorPlugin, shortcut: ShortcutEntry): Promise<boolean> {
+        if (isPeriodicShortcut(shortcut)) {
+            if (!isPeriodicNoteKindEnabled(plugin.settings, shortcut.kind)) {
+                return false;
+            }
+
+            const note = await getOrCreateCurrentPeriodicNote(plugin.app, plugin.settings, shortcut.kind);
+            if (note) {
+                getNavigatorViewIfMounted(plugin)?.selectNoteShortcut(note, getShortcutKey(shortcut));
+                await openFileInActiveLeaf(plugin, note);
+            }
+            return true;
+        }
+
         if (!isNoteShortcut(shortcut)) {
             return false;
         }
 
-        const { app } = plugin;
-        const target = resolveNoteShortcutTarget(app, shortcut.path);
+        const target = resolveNoteShortcutTarget(plugin.app, shortcut.path);
         if (!target) {
             return false;
         }
 
-        const leaf = app.workspace.getLeaf(false);
-        if (!leaf) {
-            return false;
-        }
-
-        await leaf.openFile(target, { active: true });
+        // Selects the note and its shortcut in a mounted navigator before opening it, as a shortcut click does, so
+        // auto-reveal finds the note already selected and leaves the navigation pane as it is. The open goes through
+        // the command queue, which skips an open that a newer one replaces, so commands run in quick succession end
+        // with the editor on the selected note.
+        getNavigatorViewIfMounted(plugin)?.selectNoteShortcut(target, getShortcutKey(shortcut));
+        await openFileInActiveLeaf(plugin, target);
         return true;
     }
 
@@ -1572,7 +1802,7 @@ export default function registerNavigatorCommands(plugin: NotebookNavigatorPlugi
         callback: () => {
             // Wrap search toggle with error handling
             runAsyncAction(async () => {
-                const view = await ensureNavigatorOpen(plugin);
+                const view = await ensureNavigatorReady(plugin);
                 if (view) {
                     view.toggleSearch();
                 }

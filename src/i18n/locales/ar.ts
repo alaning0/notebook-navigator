@@ -21,6 +21,11 @@
  * Organized by feature/component for easy maintenance
  */
 export const STRINGS_AR = {
+    language: {
+        downloading: 'جارٍ تنزيل اللغات…',
+        continueInEnglish: 'المتابعة بالإنجليزية',
+        downloadFailed: 'تعذّر تنزيل اللغات. يستخدم Notebook Navigator اللغة الإنجليزية.'
+    },
     // Common UI elements
     common: {
         cancel: 'إلغاء', // Button text for canceling dialogs and operations (English: Cancel)
@@ -30,7 +35,6 @@ export const STRINGS_AR = {
         restoreDefault: 'استعادة الافتراضي', // Button text for restoring values to defaults (English: Restore default)
         submit: 'إرسال', // Button text for submitting forms and dialogs (English: Submit)
         save: 'حفظ', // Button text for saving settings and dialogs (English: Save)
-        configure: 'تكوين', // Generic button label used when opening a configuration dialog (English: Configure)
         lightMode: 'الوضع الفاتح', // Label for light theme mode (English: Light mode)
         darkMode: 'الوضع الداكن', // Label for dark theme mode (English: Dark mode)
         noSelection: 'لا يوجد تحديد', // Placeholder text when no folder or tag is selected (English: No selection)
@@ -58,6 +62,14 @@ export const STRINGS_AR = {
         manualSortHint: 'اسحب لإعادة الترتيب. يتم حفظ الترتيب كقيم رقمية للفهرس في الخاصية "{property}".',
         manualSortNonMarkdownHint: 'الملفات غير Markdown تظهر في الأسفل ولا يمكن إعادة ترتيبها.',
         unsortedSection: 'غير مرتبة',
+        // MarkdownPoint presentation rows: the cover slide count and the presentation.mdpoint detail labels
+        presentation: {
+            slideCount: 'الشرائح: {count}',
+            slideCountOne: 'شريحة واحدة',
+            theme: 'السمة',
+            slides: 'الشرائح',
+            size: 'الحجم'
+        },
         propertyGroupNoValue: 'بدون',
         manualSortDone: 'تم',
         manualSortMultipleWriteFailure: 'فشل {count} من الملفات؛ الأول: {path}: {message}'
@@ -80,12 +92,14 @@ export const STRINGS_AR = {
         reorderRootFoldersTitle: 'إعادة ترتيب التنقل',
         reorderRootFoldersHint: 'استخدم الأسهم أو اسحب لإعادة الترتيب',
         vaultRootLabel: 'الخزنة',
-        resetRootToAlpha: 'إعادة الترتيب الأبجدي',
-        resetRootToFrequency: 'إعادة الترتيب حسب التكرار',
+        resetAllFolders: 'إعادة تعيين كل المجلدات',
+        resetAllTags: 'إعادة تعيين كل الوسوم',
+        resetAllProperties: 'إعادة تعيين كل الخصائص',
         pinShortcuts: 'تثبيت الاختصارات',
         pinShortcutsAndRecentFiles: 'تثبيت الاختصارات والملفات الحديثة',
         unpinShortcuts: 'إلغاء تثبيت الاختصارات',
         unpinShortcutsAndRecentFiles: 'إلغاء تثبيت الاختصارات والملفات الحديثة',
+        resizePinnedShortcuts: 'تغيير حجم الاختصارات المثبتة',
         profileMenuAria: 'تغيير ملف تعريف الخزنة'
     },
 
@@ -116,8 +130,17 @@ export const STRINGS_AR = {
     },
 
     dailyNotes: {
-        templateReadFailed: 'فشل في قراءة قالب الملاحظة اليومية.',
         createFailed: 'تعذر إنشاء الملاحظة اليومية.'
+    },
+
+    templates: {
+        invalidTokens: 'القالب "{name}" يحتوي على رموز غير صالحة: {tokens}',
+        invalidFileNameTokens: 'تنسيق اسم الملف للأمر "{name}" يحتوي على رموز غير صالحة: {tokens}',
+        readFailed: 'تعذّر قراءة القالب "{name}". تم إنشاء الملاحظة بدونه.',
+        folderNotSet: 'اضبط مجلد القوالب في عمليات الملفات والقوالب > قوالب قبل إنشاء ملاحظات من القوالب.',
+        templateNotFound: 'لم يتم العثور على القالب "{name}".',
+        folderNotFound: 'لم يتم العثور على المجلد "{name}".',
+        templaterMissing: 'إضافة Templater غير مثبتة. غيّر محرك القوالب في عمليات الملفات والقوالب > قوالب.'
     },
 
     shortcuts: {
@@ -136,7 +159,15 @@ export const STRINGS_AR = {
         remove: 'إزالة من الاختصارات',
         removeAll: 'إزالة جميع الاختصارات',
         removeAllConfirm: 'إزالة جميع الاختصارات؟',
-        folderNotesPinned: 'تم تثبيت {count} من ملاحظات المجلدات'
+        folderNotesPinned: 'تم تثبيت {count} من ملاحظات المجلدات',
+        addPeriodicNote: 'إضافة ملاحظة دورية',
+        periodicNotes: {
+            day: 'ملاحظة يومية',
+            week: 'ملاحظة أسبوعية',
+            month: 'ملاحظة شهرية',
+            quarter: 'ملاحظة ربع سنوية',
+            year: 'ملاحظة سنوية'
+        }
     },
 
     // Pane header
@@ -233,10 +264,12 @@ export const STRINGS_AR = {
                     items: [
                         '`.key` تضمين الملاحظات التي يبدأ مفتاح الخاصية فيها بـ `key`.',
                         '`.key=value` تضمين الملاحظات التي تحتوي قيمة الخاصية فيها على `value`.',
+                        '`.key=null` تضمين الملاحظات التي توجد فيها الخاصية `key` دون قيمة. يبحث `.key="null"` عن النص `null`.',
                         '`."Reading Status"` تضمين الملاحظات التي تحتوي على مفتاح خاصية يتضمن مسافات.',
                         '`."Reading Status"="In Progress"` المفاتيح والقيم التي تحتوي على مسافات يجب وضعها بين علامات اقتباس مزدوجة.',
                         '`-.key` استبعاد الملاحظات التي يبدأ مفتاح الخاصية فيها بـ `key`.',
                         '`-.key=value` استبعاد الملاحظات التي تحتوي قيمة الخاصية فيها على `value`.',
+                        '`-.key=null` استبعاد الملاحظات التي توجد فيها الخاصية `key` دون قيمة.',
                         'انقر على خاصية مع Cmd/Ctrl لإضافتها بـ AND، ومع Cmd/Ctrl+Shift لإضافتها بـ OR.'
                     ]
                 },
@@ -366,6 +399,9 @@ export const STRINGS_AR = {
             duplicateFolder: 'تكرار المجلد',
             searchInFolder: 'البحث في المجلد',
             createFolderNote: 'إنشاء ملاحظة مجلد',
+            setFolderTemplate: 'تعيين قالب المجلد...',
+            changeFolderTemplate: 'تغيير قالب المجلد...',
+            removeFolderTemplate: 'إزالة قالب المجلد',
             detachFolderNote: 'فصل ملاحظة المجلد',
             deleteFolderNote: 'حذف ملاحظة المجلد',
             changeIcon: 'تغيير الأيقونة',
@@ -400,6 +436,7 @@ export const STRINGS_AR = {
         },
         copy: {
             title: 'نسخ',
+            name: 'الاسم',
             noteLink: 'رابط الملاحظة',
             fileLink: 'رابط الملف',
             noteLinkAsFootnote: 'رابط الملاحظة كحاشية سفلية',
@@ -516,8 +553,59 @@ export const STRINGS_AR = {
             moveSourcesToTrash: 'نقل الملاحظات المصدر إلى سلة المهملات بعد الدمج',
             mergeButton: 'دمج'
         },
-        navRainbowSection: {
-            title: (section: string) => `ألوان قوس قزح: ${section}`
+        navRainbowThemes: {
+            title: 'سمات قوس قزح',
+            builtInHeading: 'السمات المدمجة',
+            customHeading: 'السمات المخصصة',
+            noCustomThemes: 'كرّر سمة مدمجة أو أنشئ سمة جديدة.',
+            newTheme: 'سمة جديدة',
+            defaultName: 'سمة مخصصة',
+            copyName: (name: string) => `${name} (نسخة)`,
+            duplicate: 'إنشاء نسخة',
+            edit: 'تحرير',
+            deleteTitle: 'حذف سمة قوس قزح',
+            deleteMessage: (name: string) => `حذف "${name}"؟ تُضبط الأقسام التي تستخدمها على "لا شيء".`,
+            builtInNames: {
+                rainbow: 'قوس قزح',
+                'color-cycle': 'دورة الألوان',
+                pastel: 'باستيل',
+                fire: 'نار',
+                ice: 'جليد',
+                ocean: 'محيط',
+                forest: 'غابة',
+                sunset: 'غروب',
+                '70s': 'السبعينيات',
+                '80s': 'الثمانينيات'
+            }
+        },
+        navRainbowThemeEditor: {
+            newTitle: 'سمة قوس قزح جديدة',
+            editTitle: 'تحرير سمة قوس قزح',
+            name: 'الاسم',
+            transitionStyle: {
+                name: 'نمط الانتقال',
+                desc: 'الاستيفاء المستخدم بين الألوان.',
+                options: {
+                    hue: 'درجة اللون',
+                    rgb: 'RGB'
+                }
+            },
+            consistentBrightness: {
+                name: 'سطوع متسق عبر الألوان',
+                desc: 'استيفاء السطوع بين الألوان أثناء انتقالات درجة اللون.'
+            },
+            separateDarkColors: {
+                name: 'فصل ألوان الوضع الفاتح والداكن',
+                desc: 'استخدام ألوان مختلفة للوضع الفاتح والوضع الداكن.'
+            },
+            colors: 'الألوان',
+            addColor: 'إضافة لون',
+            removeColor: 'إزالة اللون',
+            reverseColors: 'عكس ترتيب الألوان',
+            colorStop: (index: number) => `اللون ${index}`,
+            position: 'الموضع',
+            preview: 'معاينة',
+            previewItem: (index: number) => `مجلد ${index}`
         },
         iconPicker: {
             searchPlaceholder: 'البحث عن أيقونات...',
@@ -717,7 +805,28 @@ export const STRINGS_AR = {
                 dismiss: 'للإغلاق'
             }
         },
-        calendarTemplate: {
+        templateCommand: {
+            titleAdd: 'إضافة أمر',
+            titleEdit: 'تحرير الأمر',
+            name: 'اسم الأمر',
+            namePlaceholder: 'ملاحظة اجتماع جديدة',
+            template: 'القالب',
+            templateDesc: 'اختياري. بدون قالب، يُطبَّق قالب مجلد المجلد الهدف إن كان معيّنًا.',
+            templatePlaceholder: 'Templates/Meeting.md',
+            fileNameFormat: 'صيغة اسم الملف',
+            fileNameFormatDesc:
+                'تُستبدل الرموز مثل {{date:YYYYMMDD}} و{{prompt:Title}} عند تشغيل الأمر. يطلب كل إدخال قيمة، وتحصل التسمية نفسها في القالب على القيمة نفسها. {{number}} أكبر بواحد من أعلى رقم تستخدمه الملاحظات في المجلد بنمط الاسم نفسه، و{{number:00}} يضيف أصفارًا في البداية. يمكن للقالب استخدام {{number}} أيضًا، ويُدرج {{title}} اسم الملف المُنشأ.',
+            fileNameFormatPlaceholder: '{{date:YYYYMMDD}} {{prompt:Title}}',
+            location: 'الموقع',
+            folder: 'المجلد',
+            folderPlaceholder: 'Meetings',
+            icon: 'أيقونة',
+            placement: 'زر',
+            placementNone: 'لا شيء',
+            placementRibbon: 'الشريط',
+            placementTabBar: 'شريط التبويبات'
+        },
+        templateFile: {
             placeholder: 'البحث عن القوالب...',
             instructions: {
                 navigate: 'للتنقل',
@@ -840,6 +949,7 @@ export const STRINGS_AR = {
             folderNoteConversionSuccess: 'تم تحويل الملف إلى ملاحظة مجلد في "{name}"',
             folderMoved: 'تم نقل المجلد "{name}"',
             deepLinkCopied: 'تم نسخ رابط Obsidian إلى الحافظة',
+            nameCopied: 'تم نسخ الاسم إلى الحافظة',
             pathCopied: 'تم نسخ المسار إلى الحافظة',
             relativePathCopied: 'تم نسخ المسار النسبي إلى الحافظة',
             linkCopied: 'تم نسخ الرابط إلى الحافظة',
@@ -883,6 +993,7 @@ export const STRINGS_AR = {
             cannotMoveIntoSelf: 'لا يمكن نقل مجلد إلى نفسه أو إلى مجلد فرعي.',
             itemAlreadyExists: 'عنصر باسم "{name}" موجود بالفعل في هذا الموقع.',
             failedToMove: 'فشل النقل: {error}',
+            failedToCopy: 'فشل نسخ "{name}": {error}',
             failedToAddTag: 'فشل إضافة الوسم "{tag}"',
             failedToSetProperty: 'فشل في تحديث الخاصية: {error}',
             failedToClearTags: 'فشل مسح الوسوم',
@@ -895,7 +1006,9 @@ export const STRINGS_AR = {
             filesAlreadyHaveProperty: '{count} من الملفات تحتوي بالفعل على هذه الخاصية',
             noTagsToClear: 'لا توجد وسوم لمسحها',
             fileImported: 'تم استيراد ملف واحد',
-            filesImported: 'تم استيراد {count} من الملفات'
+            filesImported: 'تم استيراد {count} من الملفات',
+            fileCopied: 'تم نسخ ملف واحد',
+            filesCopied: 'تم نسخ {count} من الملفات'
         }
     },
 
@@ -918,6 +1031,9 @@ export const STRINGS_AR = {
         openMonthlyNote: 'فتح الملاحظة الشهرية',
         openQuarterlyNote: 'فتح الملاحظة الفصلية',
         openYearlyNote: 'فتح الملاحظة السنوية',
+        openNextPeriodicNote: 'فتح الملاحظة الدورية التالية',
+        openPreviousPeriodicNote: 'فتح الملاحظة الدورية السابقة',
+        openParentPeriodicNote: 'فتح الملاحظة الدورية الأعلى',
         revealFile: 'الكشف عن الملف', // Command palette: Reveals and selects the currently active file in the navigator (English: Reveal file)
         search: 'بحث', // Command palette: Toggle search in the file list (English: Search)
         searchVaultRoot: 'البحث في الخزنة بالكامل', // Command palette: Selects the vault root folder and focuses search with subfolders included (English: Search whole vault)
@@ -1018,8 +1134,6 @@ export const STRINGS_AR = {
             exportFailed: 'فشل تصدير تقرير البيانات الوصفية'
         },
         index: {
-            label: 'عام',
-            description: 'ملاحظات الإصدار والدعم وملف تعريف الخزنة وأنواع الملفات ومفاتيح الخصائص.',
             groups: {
                 about: 'حول'
             }
@@ -1037,11 +1151,13 @@ export const STRINGS_AR = {
             },
             appearanceAndBehavior: {
                 label: 'المظهر والسلوك',
-                description: 'السلوك والتنقل بلوحة المفاتيح وأزرار الفأرة والمظهر والتنسيق.',
+                description: 'السلوك والتنقل بلوحة المفاتيح وأزرار الفأرة واللوحتان والمظهر والتنسيق.',
                 groups: {
                     startup: 'بدء التشغيل',
                     keyboardNavigation: 'التنقل بلوحة المفاتيح',
+                    multiSelection: 'التحديد المتعدد',
                     mouseButtons: 'أزرار الفأرة',
+                    dualPane: 'اللوحتان',
                     desktopAppearance: 'مظهر سطح المكتب',
                     mobileAppearance: 'مظهر الهاتف المحمول',
                     appearance: 'المظهر',
@@ -1100,10 +1216,11 @@ export const STRINGS_AR = {
                 }
             },
             fileOperations: {
-                label: 'عمليات الملفات',
-                description: 'قوالب، تأكيدات الحذف والمرفقات وسلوك تعارض نقل الملفات.',
+                label: 'عمليات الملفات والقوالب',
+                description: 'القوالب وأوامر إنشاء الملاحظات وتأكيدات الحذف والمرفقات وسلوك تعارض نقل الملفات.',
                 groups: {
-                    templates: 'قوالب'
+                    templates: 'قوالب',
+                    templateCommands: 'أوامر إنشاء الملاحظات'
                 }
             },
             frontmatterFields: {
@@ -1145,7 +1262,8 @@ export const STRINGS_AR = {
                 description: 'التشخيص وتنظيف البيانات الوصفية والاستيراد/التصدير وإعادة التعيين.',
                 groups: {
                     maintenance: 'الصيانة',
-                    resetSettings: 'إعادة ضبط الإعدادات'
+                    resetSettings: 'إعادة ضبط الإعدادات',
+                    thirdPartyLicenses: 'تراخيص الجهات الخارجية'
                 }
             }
         },
@@ -1163,6 +1281,10 @@ export const STRINGS_AR = {
                     listPane: 'إظهار في لوحة القائمة',
                     hidden: 'عدم الإظهار'
                 }
+            },
+            colorListPaneTitle: {
+                name: 'تلوين عنوان لوحة القائمة',
+                desc: 'تطبيق لون المجلد أو الوسم أو الخاصية المحددة على عنوان لوحة القائمة.'
             },
             defaultSortOrder: {
                 name: 'ترتيب الفرز الافتراضي',
@@ -1286,7 +1408,7 @@ export const STRINGS_AR = {
             },
             defaultGrouping: {
                 name: 'التجميع الافتراضي',
-                desc: 'يُبقي خيار "بدون تجميع" القائمة المرتبة دون تقسيمها إلى مجموعات. تضيف **العناوين** توضيحات إلى القائمة المرتبة دون تغيير ترتيبها: يعرض "مخصص" العناوين المعرفة في البيانات الأمامية، ويدرج "التاريخ" عناوين التواريخ. تعيد **المجموعات** ترتيب القائمة: تُرتب مجموعات المجلدات والخصائص بشكل مستقل، وتتبع الملاحظات داخل كل مجموعة ترتيب الفرز.',
+                desc: 'يُبقي خيار "بدون تجميع" القائمة المرتبة دون تقسيمها إلى مجموعات. تضيف **العناوين** توضيحات إلى القائمة المرتبة دون تغيير ترتيبها: يعرض "مخصص" العناوين المعرفة في البيانات الأمامية، ويدرج "التاريخ" عناوين التواريخ. تعيد **المجموعات** ترتيب القائمة: تُرتب مجموعات المجلدات وأنواع الملفات والخصائص بشكل مستقل، وتتبع الملاحظات داخل كل مجموعة ترتيب الفرز.',
                 families: {
                     headers: 'العناوين',
                     groups: 'المجموعات'
@@ -1295,7 +1417,8 @@ export const STRINGS_AR = {
                     none: 'بدون تجميع',
                     custom: 'مخصص',
                     date: 'التاريخ',
-                    folder: 'المجلد'
+                    folder: 'المجلد',
+                    'file-type': 'نوع الملف'
                 }
             },
             alwaysShowAllTagAndPropertyPills: {
@@ -1495,6 +1618,10 @@ export const STRINGS_AR = {
                 name: 'فتح الملاحظات الجديدة في علامة تبويب جديدة',
                 desc: 'عند التفعيل، يفتح أمر إنشاء ملاحظة جديدة الملاحظات في علامة تبويب جديدة. عند التعطيل، تحل الملاحظات محل علامة التبويب الحالية.'
             },
+            inlineRename: {
+                name: 'إعادة التسمية المضمّنة',
+                desc: 'عند التعطيل، تفتح إعادة تسمية الملفات أو المجلدات أو الوسوم أو مفاتيح الخصائص مربع حوار.'
+            },
             autoRevealActiveNote: {
                 name: 'الكشف التلقائي عن الملاحظة النشطة',
                 desc: 'الكشف تلقائيًا عن الملاحظات عند فتحها من المبدل السريع أو الروابط أو البحث.'
@@ -1519,10 +1646,6 @@ export const STRINGS_AR = {
             autoSelectFirstNote: {
                 name: 'التحديد التلقائي لأول ملاحظة',
                 desc: 'فتح أول ملاحظة تلقائيًا عند تبديل المجلدات أو الوسوم أو الخصائص.'
-            },
-            disableShortcutAutoScroll: {
-                name: 'تعطيل التمرير التلقائي للاختصارات',
-                desc: 'عدم تمرير لوحة التنقل عند النقر على عناصر في الاختصارات.'
             },
             expandOnSelection: {
                 name: 'التوسيع عند التحديد',
@@ -1610,7 +1733,6 @@ export const STRINGS_AR = {
             calendarLocale: {
                 name: 'اللغة',
                 desc: 'التحكم في تنسيق تواريخ التقويم وترقيم الأسابيع واليوم الأول من الأسبوع.',
-                weekPathMismatchWarning: 'التقويم المرئي ومسارات الملاحظات الأسبوعية تستخدم بدايات أسابيع أو ترقيم أسابيع مختلفة.',
                 options: {
                     systemDefault: 'افتراضي'
                 }
@@ -1711,11 +1833,11 @@ export const STRINGS_AR = {
                 name: 'موقع مجلد القوالب',
                 desc: 'يعرض منتقي ملفات القوالب الملاحظات من هذا المجلد.',
                 placeholder: 'قوالب',
-                usage: 'تُستخدم بواسطة ملاحظات التقويم وملاحظات المجلد. اضبط القوالب في التقويم > تكامل التقويم والمجلدات وملاحظات المجلد > ملفات ملاحظات المجلد.'
+                usage: 'تُستخدم القوالب الموجودة في مجلد القوالب بواسطة ملاحظات التقويم وملاحظات المجلد وقوالب المجلدات وملاحظة جديدة من قالب. اضبط قوالب التقويم في التقويم > تكامل التقويم وقوالب ملاحظات المجلد في المجلدات وملاحظات المجلد > ملفات ملاحظات المجلد.'
             },
             calendarDailyNotePattern: {
                 name: 'الملاحظات اليومية',
-                desc: 'تنسيق المسار باستخدام تنسيق تاريخ Moment. ضع أسماء المجلدات الفرعية بين أقواس معقوفة، مثال [Work]/YYYY. انقر على أيقونة القالب لتعيين قالب. حدد موقع مجلد القوالب في عمليات الملفات > قوالب.',
+                desc: 'تنسيق المسار باستخدام تنسيق تاريخ Moment. ضع أسماء المجلدات الفرعية بين أقواس معقوفة، مثال [Work]/YYYY. انقر على أيقونة القالب لتعيين قالب. حدد موقع مجلد القوالب في عمليات الملفات والقوالب > قوالب.',
                 placeholder: 'YYYY/YYYYMMDD',
                 parsingError: 'يجب أن يقوم النمط بتنسيق التاريخ ثم تحليله مرة أخرى كتاريخ كامل (السنة، الشهر، اليوم).'
             },
@@ -1723,23 +1845,62 @@ export const STRINGS_AR = {
                 momentDescPrefix: 'تنسيق المسار باستخدام ',
                 momentLinkText: 'تنسيق تاريخ Moment',
                 momentDescSuffix:
-                    '. ضع أسماء المجلدات الفرعية بين أقواس معقوفة، مثال [Work]/YYYY. انقر على أيقونة القالب لتعيين قالب. حدد موقع مجلد القوالب في عمليات الملفات > قوالب.',
-                templateTokenNoticeLabel: 'مهم!',
-                templateTokenNotice:
-                    'دعم القوالب يتطلب إضافة Templater. الصيغ المدمجة مثل {{date}} و {{title}} لا تعمل إلا عندما يكون {source} مضبوطًا على {option}.',
-                example: 'الصيغة الحالية: {path}'
+                    '. ضع أسماء المجلدات الفرعية بين أقواس معقوفة، مثال [Work]/YYYY. انقر على أيقونة القالب لتعيين قالب. حدد موقع مجلد القوالب في عمليات الملفات والقوالب > قوالب.',
+                example: 'الصيغة الحالية: {path}',
+                weekYearWarning: '"gggg" و"GGGG" سنوات أسبوعية، لذا قد تحصل التواريخ القريبة من رأس السنة على سنة خاطئة. استخدم "YYYY".'
             },
-            templaterSupport: {
-                installed: '✅ تم تثبيت إضافة Templater مع دعم كامل للقوالب.',
-                missing: '⚠️ ثبّت إضافة Templater للحصول على دعم القوالب.'
+            templateEngine: {
+                name: 'محرك القوالب',
+                desc: 'المحرك الذي يعالج ملفات القوالب عندما ينشئ Notebook Navigator الملاحظات. يستخدم الوضع التلقائي Templater للقوالب التي تحتوي على <% عندما تكون إضافة Templater مثبتة. تستخدم بقية القوالب المحرك المدمج.',
+                options: {
+                    automatic: 'تلقائي',
+                    builtin: 'Notebook Navigator',
+                    templater: 'Templater'
+                },
+                templaterInstalled: 'إضافة Templater: مثبتة',
+                templaterNotInstalled: 'إضافة Templater: غير مثبتة',
+                templaterAutomatic:
+                    'تتم معالجة القوالب التي تحتوي على أوامر Templater (<%) بواسطة Templater. تتم معالجة بقية القوالب بواسطة المحرك المدمج.',
+                templaterUsage: 'تتم معالجة جميع القوالب بواسطة Templater. لا يتم استبدال الرموز المدمجة في ملفات القوالب.',
+                templaterMissingWarning:
+                    'لا يمكن إنشاء الملاحظات من القوالب. غيّر {setting} إلى {automatic} أو {builtin} في {location}، أو ثبّت إضافة Templater وفعّلها.',
+                tokens: 'الرموز المدمجة: {{title}}, {{folder}}, {{path}}, {{date}}, {{date:FORMAT}}, {{date+1d}}, {{time}}, {{today}}, {{now}}, {{yesterday}}, {{tomorrow}}, {{monday}} إلى {{sunday}}, {{cursor}}. اكتب {{!date}} للإبقاء على {{date}} كنص.',
+                usage: 'تُستبدل رموز القالب مثل {{title}} و{{date}} عند إنشاء الملاحظة. اضبط محرك القوالب في عمليات الملفات والقوالب > قوالب.'
+            },
+            showFolderTemplateIcons: {
+                name: 'إظهار أيقونات قوالب المجلدات',
+                desc: 'يميّز المجلدات التي لها قالب خاص بأيقونة في لوحة التنقل.'
+            },
+            templateCommands: {
+                name: 'الأوامر',
+                desc: 'ينشئ كل أمر ملاحظة باسم ملف مُولَّد من قالبه الخاص أو من قالب المجلد. شغّله من لوحة الأوامر أو اربطه باختصار أو زر.',
+                empty: 'لم تتم إضافة أوامر.',
+                add: 'إضافة أمر',
+                edit: 'تحرير',
+                unnamed: 'أمر بلا اسم',
+                locationCurrent: 'المجلد الحالي',
+                locationFolder: 'مجلد محدد'
+            },
+            folderTemplates: {
+                name: 'قوالب المجلدات',
+                desc: 'تستخدم الملاحظات الجديدة قالب مجلدها أو أقرب مجلد أصل. عيّن القوالب من قائمة سياق المجلد. قوالب التقويم والملاحظات اليومية وملاحظات المجلد لها الأولوية.',
+                empty: 'لم يتم تعيين قوالب مجلدات.',
+                scopeSubfolders: 'المجلد والمجلدات الفرعية',
+                scopeFolder: 'هذا المجلد فقط'
             },
             calendarWeeklyNotePattern: {
                 name: 'الملاحظات الأسبوعية',
-                parsingError: 'يجب أن يقوم النمط بتنسيق الأسبوع ثم تحليله مرة أخرى كأسبوع كامل (سنة الأسبوع، رقم الأسبوع).',
-                weekPathMismatchWarning:
-                    'تستخدم مسارات الملاحظات الأسبوعية لغة الملاحظات الدورية. استخدم لغات متطابقة، أو استخدم "GGGG" مع "WW" للأسابيع المستندة إلى الإثنين.',
+                parsingError:
+                    'يجب أن يقوم النمط بتنسيق الأسبوع ثم تحليله مرة أخرى كأسبوع كامل (السنة ورقم الأسبوع، أو "YYYY" والشهر واليوم).',
+                dailyNotePathError: 'ينشئ النمط نفس مسارات نمط الملاحظات اليومية. استخدم نمطًا مختلفًا للملاحظات الأسبوعية.',
+                isoWeeksWarning:
+                    'تستخدم الملاحظات الأسبوعية أسابيع ISO ("W" أو "G")، لذا يبدأ التقويم الأسابيع يوم الإثنين ويعرض أرقام أسابيع ISO. استخدم "gggg" مع "ww" لأسابيع تتبع اللغة.',
+                calendarYearWarning:
+                    'تأخذ الملاحظات الأسبوعية السنة من "YYYY"، لذا يحصل الأسبوع 1 الذي يبدأ في ديسمبر على السنة السابقة. استخدم "GGGG" مع "WW"، أو "gggg" مع "ww".',
                 mixedWeekTokensWarning:
-                    'هذا النمط يخلط رموز الأسبوع المستندة إلى الإثنين ("W" أو "G") مع رموز الأسبوع المستندة إلى اللغة ("w" أو "g"). استخدم مجموعة واحدة باستمرار: "GGGG" مع "WW" للأسابيع المستندة إلى الإثنين، أو "gggg" مع "ww" إذا كانت الملاحظات الأسبوعية يجب أن تتبع اللغة المحددة.'
+                    'تخلط الملاحظات الأسبوعية رموز أسابيع ISO ("W" أو "G") مع رموز أسابيع اللغة ("w" أو "g"). استخدم "GGGG" مع "WW" لأسابيع ISO، أو "gggg" مع "ww" لأسابيع تتبع اللغة.',
+                weekPathMismatchWarning:
+                    'تختلف لغة التقويم ولغة الملاحظات الدورية في بداية الأسابيع أو ترقيمها، لذا لا تتطابق مسارات الملاحظات الأسبوعية مع الأسابيع في التقويم. اضبط كلتيهما على اللغة نفسها، أو استخدم "GGGG" مع "WW" لأسابيع ISO.'
             },
             calendarMonthlyNotePattern: {
                 name: 'الملاحظات الشهرية',
@@ -1811,7 +1972,10 @@ export const STRINGS_AR = {
                     downloadButtonText: 'تنزيل',
                     copyNotice: 'تم نسخ الإعدادات إلى الحافظة.',
                     downloadNotice: 'تم تصدير الإعدادات.',
-                    downloadError: 'فشل تنزيل الإعدادات: {message}'
+                    downloadError: 'فشل تنزيل الإعدادات: {message}',
+                    saveButtonText: 'حفظ في الخزنة',
+                    saveNotice: 'حُفظت الإعدادات في {path}.',
+                    saveError: 'فشل حفظ الإعدادات: {message}'
                 }
             },
             resetAllSettings: {
@@ -1831,6 +1995,10 @@ export const STRINGS_AR = {
                     cmdCtrl: 'النقر مع Cmd/Ctrl',
                     optionAlt: 'النقر مع Option/Alt'
                 }
+            },
+            openFilesOnMultiSelect: {
+                name: 'فتح الملفات عند التحديد المتعدد',
+                desc: 'عند التعطيل، لا تُفتح الملفات عند تحديد عدة ملفات.'
             },
             enterToOpenFiles: {
                 name: 'اضغط Enter لفتح الملفات',
@@ -1901,7 +2069,7 @@ export const STRINGS_AR = {
             },
             vaultProfiles: {
                 name: 'ملف تعريف الخزنة',
-                desc: 'تخزن ملفات التعريف رؤية أنواع الملفات والملفات المخفية والمجلدات المخفية والوسوم المخفية وقواعد الخصائص للملاحظات المخفية والاختصارات ولافتة التنقل. بدّل ملفات التعريف من رأس لوحة التنقل.',
+                desc: 'تخزن ملفات التعريف رؤية أنواع الملفات والملفات المخفية والمجلدات المخفية والوسوم المخفية وقواعد الخصائص للملاحظات المخفية والاختصارات ولافتة التنقل. بدّل ملفات التعريف من هنا أو من مبدّل ملف تعريف الخزنة في لوحة التنقل.',
                 defaultName: 'افتراضي',
                 addButton: 'إضافة ملف تعريف',
                 editProfilesButton: 'تحرير ملفات التعريف',
@@ -1921,9 +2089,9 @@ export const STRINGS_AR = {
                     duplicateName: 'اسم ملف التعريف موجود بالفعل'
                 }
             },
-            vaultTitlePlacement: {
-                name: 'موضع عنوان الخزنة',
-                desc: 'اختر مكان عرض عنوان الخزنة.',
+            vaultProfileSwitcher: {
+                name: 'مبدّل ملف تعريف الخزنة',
+                desc: 'اختر مكان عرض مبدّل ملف تعريف الخزنة.',
                 options: {
                     header: 'عرض في الرأس',
                     navigation: 'عرض في لوحة التنقل'
@@ -1953,7 +2121,7 @@ export const STRINGS_AR = {
             },
             showFileTags: {
                 name: 'إظهار وسوم الملفات',
-                desc: 'عرض وسوم قابلة للنقر في عناصر الملفات.'
+                desc: 'عرض الوسوم في عناصر الملفات.'
             },
             showFullTagPaths: {
                 name: 'إظهار مسارات الوسوم الكاملة',
@@ -1970,6 +2138,10 @@ export const STRINGS_AR = {
             showFileTagsInCompactMode: {
                 name: 'إظهار وسوم الملفات في الوضع المضغوط',
                 desc: 'عرض الوسوم عند إخفاء التاريخ والمعاينة والصورة.'
+            },
+            selectTagsOnClick: {
+                name: 'تحديد الوسوم عند النقر',
+                desc: 'النقر على شارة وسم يحدد الوسم في لوحة التنقل.'
             },
             showFileProperties: {
                 name: 'إظهار خصائص الملفات',
@@ -2047,13 +2219,17 @@ export const STRINGS_AR = {
                 name: 'إظهار الخصائص في صفوف منفصلة',
                 desc: 'عرض كل خاصية في صف منفصل.'
             },
-            linkPropertyPillsToNotes: {
-                name: 'ربط شارات الخصائص بالملاحظات',
-                desc: 'انقر على شارة خاصية لفتح الملاحظة المرتبطة.'
+            selectPropertiesOnClick: {
+                name: 'تحديد الخصائص عند النقر',
+                desc: 'النقر على شارة خاصية يحدد الخاصية في لوحة التنقل.'
             },
-            linkPropertyPillsToUrls: {
-                name: 'ربط شارات الخصائص بالروابط',
-                desc: 'انقر على شارة خاصية لفتح الرابط المرتبط.'
+            openLinkedNotesOnClick: {
+                name: 'فتح الملاحظات المرتبطة عند النقر',
+                desc: 'النقر على شارة خاصية تحتوي على رابط ملاحظة يفتح الملاحظة المرتبطة.'
+            },
+            openUrlsOnClick: {
+                name: 'فتح عناوين URL عند النقر',
+                desc: 'النقر على شارة خاصية تحتوي على عنوان URL يفتح العنوان.'
             },
             dateFormat: {
                 name: 'تنسيق التاريخ',
@@ -2228,78 +2404,45 @@ export const STRINGS_AR = {
                     backgroundColor: 'لون الخلفية'
                 }
             },
-            navRainbowFirstColor: {
-                name: 'اللون الأول',
-                desc: 'اللون الأول في تدرج قوس قزح.'
+            navRainbowIntensity: {
+                name: 'شدة الألوان (ملف تعريف الخزنة)',
+                desc: 'مع "لون الخلفية" يضبط شفافية ألوان قوس قزح. مع "لون النص" يحدد مقدار لون قوس قزح الممزوج بلون النص.'
             },
-            navRainbowLastColor: {
-                name: 'اللون الأخير',
-                desc: 'اللون الأخير في تدرج قوس قزح.'
+            navRainbowShortcuts: {
+                name: 'الاختصارات',
+                desc: 'تلوين الاختصارات بسمة قوس قزح المحددة.'
             },
-            navRainbowTransitionStyle: {
-                name: 'نمط الانتقال',
-                desc: 'الاستيفاء المستخدم بين اللون الأول والأخير.',
-                options: {
-                    hue: 'درجة اللون',
-                    rgb: 'RGB'
-                }
+            navRainbowRecentItems: {
+                name: 'العناصر الأخيرة',
+                desc: 'تلوين العناصر الأخيرة بسمة قوس قزح المحددة.'
             },
-            navRainbowApplyToShortcuts: {
-                name: 'تطبيق على الاختصارات',
-                desc: 'تطبيق ألوان قوس قزح على الاختصارات.'
+            navRainbowFolders: {
+                name: 'المجلدات',
+                desc: 'تلوين المجلدات بسمة قوس قزح المحددة.'
             },
-            navRainbowApplyToRecentItems: {
-                name: 'تطبيق على العناصر الأخيرة',
-                desc: 'تطبيق ألوان قوس قزح على العناصر الأخيرة.'
+            navRainbowFolderScope: 'نطاق المجلدات',
+            navRainbowTags: {
+                name: 'الوسوم',
+                desc: 'تلوين الوسوم بسمة قوس قزح المحددة.'
             },
-            navRainbowApplyToFolders: {
-                name: 'تطبيق على المجلدات',
-                desc: 'تطبيق ألوان قوس قزح على المجلدات.'
+            navRainbowTagScope: 'نطاق الوسوم',
+            navRainbowProperties: {
+                name: 'الخصائص',
+                desc: 'تلوين الخصائص بسمة قوس قزح المحددة.'
             },
-            navRainbowFolderScope: {
-                name: 'نطاق المجلدات',
-                desc: 'تحديد مستويات المجلدات التي تبدأ تعيينات الألوان.',
-                options: {
-                    root: 'المستوى الجذر',
-                    child: 'المستوى الفرعي',
-                    all: 'كل مستوى'
-                }
+            navRainbowPropertyScope: 'نطاق الخصائص',
+            navRainbowScopeOptions: {
+                root: 'المستوى الجذر',
+                child: 'المستوى الفرعي',
+                all: 'كل مستوى'
             },
-            navRainbowApplyToTags: {
-                name: 'تطبيق على الوسوم',
-                desc: 'تطبيق ألوان قوس قزح على الوسوم.'
-            },
-            navRainbowTagScope: {
-                name: 'نطاق الوسوم',
-                desc: 'تحديد مستويات الوسوم التي تبدأ تعيينات الألوان.',
-                options: {
-                    root: 'المستوى الجذر',
-                    child: 'المستوى الفرعي',
-                    all: 'كل مستوى'
-                }
-            },
-            navRainbowApplyToProperties: {
-                name: 'تطبيق على الخصائص',
-                desc: 'تطبيق ألوان قوس قزح على الخصائص.'
-            },
-            navRainbowConsistentBrightness: {
-                name: 'سطوع متسق عبر الألوان', // (English: Consistent brightness across hues)
-                desc: 'استيفاء السطوع بين لون البداية ولون النهاية أثناء انتقالات درجة اللون.' // (English: Interpolates brightness between the start and end colors during hue transitions.)
-            },
-            navRainbowSeparateThemeColors: {
-                name: 'فصل ألوان الوضع الفاتح والداكن', // (English: Separate light and dark mode colors)
-                desc: 'استخدام ألوان قوس قزح مختلفة للوضع الفاتح والوضع الداكن.' // (English: Use different rainbow colors for light mode and dark mode.)
+            navRainbowNoTheme: 'لا شيء',
+            navRainbowThemes: {
+                name: 'سمات قوس قزح',
+                desc: 'إنشاء سمات قوس قزح المخصصة وتحريرها وحذفها.',
+                buttonText: 'إدارة السمات'
             },
             navRainbowCopyLightToDark: 'نسخ لون الوضع الفاتح إلى الوضع الداكن', // (English: Copy light mode color to dark mode)
-            navRainbowPropertyScope: {
-                name: 'نطاق الخصائص',
-                desc: 'تحديد مستويات الخصائص التي تبدأ تعيينات الألوان.',
-                options: {
-                    root: 'المستوى الجذر',
-                    child: 'المستوى الفرعي',
-                    all: 'كل مستوى'
-                }
-            },
             collapseItems: {
                 name: 'طي العناصر',
                 desc: 'اختر ما يؤثر عليه زر توسيع/طي الكل.',
@@ -2351,6 +2494,14 @@ export const STRINGS_AR = {
             showTags: {
                 name: 'إظهار الوسوم',
                 desc: 'عرض قسم الوسوم في المتصفح.'
+            },
+            tagSource: {
+                name: 'مصدر الوسوم',
+                desc: 'مع البيانات الأمامية فقط، تُخفى الوسوم الموجودة في نص الملاحظة وتبقى دون تغيير عند إعادة تسمية الوسوم أو إزالتها أو حذفها.',
+                options: {
+                    all: 'البيانات الأمامية ونص الملاحظة',
+                    frontmatter: 'البيانات الأمامية فقط'
+                }
             },
             showTagIcons: {
                 name: 'إظهار أيقونات الوسوم',
@@ -2437,7 +2588,7 @@ export const STRINGS_AR = {
             },
             folderNoteType: {
                 name: 'نوع ملاحظة المجلد الافتراضي',
-                desc: 'نوع ملاحظة المجلد المنشأة من قائمة السياق.',
+                desc: 'نوع ملاحظة المجلد المنشأة من قائمة السياق، والمفضل عندما يحتوي المجلد على ملاحظات مجلد من أنواع متعددة.',
                 options: {
                     ask: 'السؤال عند الإنشاء',
                     markdown: 'Markdown',
@@ -2451,7 +2602,7 @@ export const STRINGS_AR = {
             },
             folderNoteTemplate: {
                 name: 'قالب ملاحظة المجلد',
-                desc: 'ملف قالب يُستخدم عند إنشاء ملاحظات المجلد. يمكن لقوالب Markdown استخدام Templater. تُنسخ قوالب Canvas وBase كمحتوى للملف. حدد موقع مجلد القوالب في عمليات الملفات > قوالب.',
+                desc: 'ملف قالب يُستخدم عند إنشاء ملاحظات المجلد. يمكن لقوالب Markdown استخدام Templater. تُنسخ قوالب Canvas وBase كمحتوى للملف. حدد موقع مجلد القوالب في عمليات الملفات والقوالب > قوالب.',
                 formatWarning: 'يجب أن يتطابق تنسيق القالب مع نوع ملاحظة المجلد المحدد: .md أو .canvas أو .base.'
             },
             folderNamesOpenFolderNotes: {
@@ -2564,6 +2715,11 @@ export const STRINGS_AR = {
                 desc: 'قائمة حقول البيانات الأمامية مفصولة بفواصل. يُستخدم أول قيمة غير فارغة. يعود لاسم الملف.',
                 placeholder: 'title, name'
             },
+            frontmatterNameFormat: {
+                name: 'تنسيق اسم الملاحظة',
+                desc: 'الاسم المعروض للملاحظات التي لها اسم في البيانات الأمامية. {{name}} هو اسم البيانات الأمامية، و {{filename}} اسم الملف، و {{date}} أو {{date:FORMAT}} تاريخ الملاحظة اليومية. عند وجود {{date}} في التنسيق، تعرض الملاحظات غير اليومية اسم البيانات الأمامية فقط.',
+                placeholder: '{{name}}'
+            },
             frontmatterCreatedField: {
                 name: 'حقل طابع وقت الإنشاء',
                 desc: 'اسم حقل البيانات الأمامية لطابع وقت الإنشاء. اتركه فارغًا لاستخدام تاريخ نظام الملفات فقط.',
@@ -2587,10 +2743,14 @@ export const STRINGS_AR = {
                 buttonText: '❤️ رعاية',
                 coffeeButton: '☕️ اشترِ لي قهوة'
             },
-            otherPlugins: {
-                name: 'اطّلع على إضافاتي الأخرى',
-                betterPaste: 'تنظيف النص والروابط والصور الملصقة',
-                pixelPerfectImage: 'تغيير حجم الصور بدقة والمزيد'
+            markdownPointBanner: {
+                atTop: {
+                    name: 'إظهار لافتة MarkdownPoint في أعلى الإعدادات',
+                    desc: 'عطّل هذا الخيار لإظهار اللافتة أسفل الإعدادات.'
+                },
+                notes: '{app} لملاحظاتك.',
+                slides: '{app} لشرائح عرضك.',
+                platforms: 'مجاني على Linux وMac وWindows.'
             },
             checkForNewVersionOnStart: {
                 name: 'التحقق من إصدار جديد عند البدء',

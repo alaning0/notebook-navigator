@@ -203,7 +203,7 @@ export function useSurfaceColorVariables(
          *
          * This function is called whenever:
          * - Component mounts (via RAF)
-         * - Theme changes (via body mutations or css-change event)
+         * - Theme changes (via body mutations, <style> elements added to or removed from the pane's document head, or the css-change event)
          * - Root container attributes change (via container observer)
          */
         const updateSurfaceColors = () => {
@@ -300,7 +300,28 @@ export function useSurfaceColorVariables(
         // 2. Watch document.body for global theme changes
         const unsubscribeBody = subscribeToBodyMutations(updateSurfaceColors);
 
-        // 3. Watch Obsidian's CSS change event (fired when snippets/themes change)
+        // 3. Watch the pane's own document head for stylesheets. When the plugin loads or updates, Obsidian adds its
+        // styles.css after the view mounts and fires no css-change, so the stylesheet's arrival is the only signal that
+        // the theme variables and the color resolver rule now apply; otherwise colors resolved before it stay cached as
+        // the inherited text color. The pane's document, not the active one, so panes in pop-out windows recover too.
+        // Only added or removed <style> elements count, because Obsidian adds plugin CSS as <style> and removes it when a
+        // plugin unloads. Other head changes must not update: Templater adds and removes a <script> for each user script
+        // on every template run, and each update forces a style recalculation, so repeated updates can stall a template
+        // run for seconds.
+        // Compared by nodeName because instanceof checks against one window's HTMLStyleElement and can miss nodes in a
+        // pop-out window.
+        const isStyleElement = (node: Node) => node.nodeName === 'STYLE';
+        const headObserver = new MutationObserver(records => {
+            const stylesChanged = records.some(
+                record => Array.from(record.addedNodes).some(isStyleElement) || Array.from(record.removedNodes).some(isStyleElement)
+            );
+            if (stylesChanged) {
+                updateSurfaceColors();
+            }
+        });
+        headObserver.observe(paneNode.ownerDocument.head, { childList: true });
+
+        // 4. Watch Obsidian's CSS change event (fired when snippets/themes change)
         let cssChangeRef: EventRef | null = null;
         if (app?.workspace) {
             cssChangeRef = app.workspace.on('css-change', updateSurfaceColors);
@@ -314,9 +335,9 @@ export function useSurfaceColorVariables(
             isDisposed = true;
 
             // Cancel pending animation frames
-            cancelAnimationFrame(rafId);
+            window.cancelAnimationFrame(rafId);
             if (containerObserverRaf !== null) {
-                cancelAnimationFrame(containerObserverRaf);
+                window.cancelAnimationFrame(containerObserverRaf);
             }
 
             // Disconnect observers
@@ -324,6 +345,7 @@ export function useSurfaceColorVariables(
                 containerObserver.disconnect();
             }
             unsubscribeBody();
+            headObserver.disconnect();
 
             // Remove Obsidian event listener
             if (cssChangeRef) {

@@ -21,6 +21,11 @@
  * Organized by feature/component for easy maintenance
  */
 export const STRINGS_PT = {
+    language: {
+        downloading: 'A transferir idiomas…',
+        continueInEnglish: 'Continuar em inglês',
+        downloadFailed: 'A transferência dos idiomas falhou. O Notebook Navigator está a usar inglês.'
+    },
     // Common UI elements
     common: {
         cancel: 'Cancelar', // Button text for canceling dialogs and operations (English: Cancel)
@@ -30,7 +35,6 @@ export const STRINGS_PT = {
         restoreDefault: 'Restaurar predefinição', // Button text for restoring values to defaults (English: Restore default)
         submit: 'Submeter', // Button text for submitting forms and dialogs (English: Submit)
         save: 'Guardar', // Button text for saving settings and dialogs (English: Save)
-        configure: 'Configurar', // Generic button label used when opening a configuration dialog (English: Configure)
         lightMode: 'Modo claro', // Label for light theme mode (English: Light mode)
         darkMode: 'Modo escuro', // Label for dark theme mode (English: Dark mode)
         noSelection: 'Sem seleção', // Placeholder text when no folder or tag is selected (English: No selection)
@@ -58,6 +62,14 @@ export const STRINGS_PT = {
         manualSortHint: 'Arraste para reordenar. A ordem é guardada como valores de índice numéricos na propriedade "{property}".',
         manualSortNonMarkdownHint: 'Os ficheiros não Markdown são mostrados no fundo e não podem ser reordenados.',
         unsortedSection: 'Sem ordenação',
+        // MarkdownPoint presentation rows: the cover slide count and the presentation.mdpoint detail labels
+        presentation: {
+            slideCount: '{count} diapositivos',
+            slideCountOne: '1 diapositivo',
+            theme: 'Tema',
+            slides: 'Diapositivos',
+            size: 'Tamanho'
+        },
         propertyGroupNoValue: 'Nenhum',
         manualSortDone: 'Concluído',
         manualSortMultipleWriteFailure: '{count} ficheiros falharam; primeiro: {path}: {message}'
@@ -80,12 +92,14 @@ export const STRINGS_PT = {
         reorderRootFoldersTitle: 'Reordenar navegação',
         reorderRootFoldersHint: 'Use setas ou arraste para reordenar',
         vaultRootLabel: 'Cofre',
-        resetRootToAlpha: 'Repor ordem alfabética',
-        resetRootToFrequency: 'Repor ordem por frequência',
+        resetAllFolders: 'Repor todas as pastas',
+        resetAllTags: 'Repor todas as etiquetas',
+        resetAllProperties: 'Repor todas as propriedades',
         pinShortcuts: 'Fixar atalhos',
         pinShortcutsAndRecentFiles: 'Fixar atalhos e ficheiros recentes',
         unpinShortcuts: 'Desafixar atalhos',
         unpinShortcutsAndRecentFiles: 'Desafixar atalhos e ficheiros recentes',
+        resizePinnedShortcuts: 'Redimensionar atalhos fixados',
         profileMenuAria: 'Alterar perfil do cofre'
     },
 
@@ -116,8 +130,17 @@ export const STRINGS_PT = {
     },
 
     dailyNotes: {
-        templateReadFailed: 'Falha ao ler o modelo de nota diária.',
         createFailed: 'Não foi possível criar a nota diária.'
+    },
+
+    templates: {
+        invalidTokens: 'O modelo "{name}" contém tokens inválidos: {tokens}',
+        invalidFileNameTokens: 'O formato de nome de ficheiro de "{name}" contém tokens inválidos: {tokens}',
+        readFailed: 'Não foi possível ler o modelo "{name}". A nota foi criada sem ele.',
+        folderNotSet: 'Defina a pasta de modelos em Operações de ficheiros e modelos > Modelos antes de criar notas a partir de modelos.',
+        templateNotFound: 'O modelo "{name}" não foi encontrado.',
+        folderNotFound: 'A pasta "{name}" não foi encontrada.',
+        templaterMissing: 'O plugin Templater não está instalado. Altere o motor de modelos em Operações de ficheiros e modelos > Modelos.'
     },
 
     shortcuts: {
@@ -136,7 +159,15 @@ export const STRINGS_PT = {
         remove: 'Remover dos atalhos',
         removeAll: 'Remover todos os atalhos',
         removeAllConfirm: 'Remover todos os atalhos?',
-        folderNotesPinned: '{count} notas de pasta fixadas'
+        folderNotesPinned: '{count} notas de pasta fixadas',
+        addPeriodicNote: 'Adicionar nota periódica',
+        periodicNotes: {
+            day: 'Nota diária',
+            week: 'Nota semanal',
+            month: 'Nota mensal',
+            quarter: 'Nota trimestral',
+            year: 'Nota anual'
+        }
     },
 
     // Pane header
@@ -234,10 +265,12 @@ export const STRINGS_PT = {
                     items: [
                         '`.key` Incluir notas com uma chave de propriedade que começa com `key`.',
                         '`.key=value` Incluir notas cujo valor de propriedade contenha `value`.',
+                        '`.key=null` Incluir notas em que a propriedade `key` existe sem valor. `.key="null"` procura o texto `null`.',
                         '`."Reading Status"` Incluir notas com uma chave de propriedade que contém espaços.',
                         '`."Reading Status"="In Progress"` Chaves e valores com espaços devem estar entre aspas duplas.',
                         '`-.key` Excluir notas com uma chave de propriedade que começa com `key`.',
                         '`-.key=value` Excluir notas cujo valor de propriedade contenha `value`.',
+                        '`-.key=null` Excluir notas em que a propriedade `key` existe sem valor.',
                         'Cmd/Ctrl+Clique numa propriedade para adicionar com AND. Cmd/Ctrl+Shift+Clique para adicionar com OR.'
                     ]
                 },
@@ -367,6 +400,9 @@ export const STRINGS_PT = {
             duplicateFolder: 'Duplicar pasta',
             searchInFolder: 'Pesquisar na pasta',
             createFolderNote: 'Criar nota de pasta',
+            setFolderTemplate: 'Definir modelo da pasta...',
+            changeFolderTemplate: 'Alterar modelo da pasta...',
+            removeFolderTemplate: 'Remover modelo da pasta',
             detachFolderNote: 'Desvincular nota de pasta',
             deleteFolderNote: 'Eliminar nota de pasta',
             changeIcon: 'Alterar ícone',
@@ -401,6 +437,7 @@ export const STRINGS_PT = {
         },
         copy: {
             title: 'Copiar',
+            name: 'nome',
             noteLink: 'ligação da nota',
             fileLink: 'ligação do ficheiro',
             noteLinkAsFootnote: 'ligação da nota como nota de rodapé',
@@ -518,8 +555,59 @@ export const STRINGS_PT = {
             moveSourcesToTrash: 'Mover notas de origem para o lixo após unir',
             mergeButton: 'Unir'
         },
-        navRainbowSection: {
-            title: (section: string) => `Cores arco-íris: ${section}`
+        navRainbowThemes: {
+            title: 'Temas arco-íris',
+            builtInHeading: 'Temas integrados',
+            customHeading: 'Temas personalizados',
+            noCustomThemes: 'Duplique um tema integrado ou crie um novo tema.',
+            newTheme: 'Novo tema',
+            defaultName: 'Tema personalizado',
+            copyName: (name: string) => `${name} (cópia)`,
+            duplicate: 'Duplicar',
+            edit: 'Editar',
+            deleteTitle: 'Eliminar tema arco-íris',
+            deleteMessage: (name: string) => `Eliminar "${name}"? As secções que o utilizam ficam definidas como Nenhum.`,
+            builtInNames: {
+                rainbow: 'Arco-íris',
+                'color-cycle': 'Ciclo de cores',
+                pastel: 'Pastel',
+                fire: 'Fogo',
+                ice: 'Gelo',
+                ocean: 'Oceano',
+                forest: 'Floresta',
+                sunset: 'Pôr do sol',
+                '70s': 'Anos 70',
+                '80s': 'Anos 80'
+            }
+        },
+        navRainbowThemeEditor: {
+            newTitle: 'Novo tema arco-íris',
+            editTitle: 'Editar tema arco-íris',
+            name: 'Nome',
+            transitionStyle: {
+                name: 'Estilo de transição',
+                desc: 'Interpolação utilizada entre as cores.',
+                options: {
+                    hue: 'Matiz',
+                    rgb: 'RGB'
+                }
+            },
+            consistentBrightness: {
+                name: 'Brilho consistente entre matizes',
+                desc: 'Interpola o brilho entre as cores durante as transições de matiz.'
+            },
+            separateDarkColors: {
+                name: 'Cores separadas para modo claro e escuro',
+                desc: 'Usar cores diferentes para o modo claro e o modo escuro.'
+            },
+            colors: 'Cores',
+            addColor: 'Adicionar cor',
+            removeColor: 'Remover cor',
+            reverseColors: 'Inverter cores',
+            colorStop: (index: number) => `Cor ${index}`,
+            position: 'Posição',
+            preview: 'Pré-visualização',
+            previewItem: (index: number) => `Pasta ${index}`
         },
         iconPicker: {
             searchPlaceholder: 'Pesquisar ícones...',
@@ -720,7 +808,28 @@ export const STRINGS_PT = {
                 dismiss: 'para fechar'
             }
         },
-        calendarTemplate: {
+        templateCommand: {
+            titleAdd: 'Adicionar comando',
+            titleEdit: 'Editar comando',
+            name: 'Nome do comando',
+            namePlaceholder: 'Nova nota de reunião',
+            template: 'Modelo',
+            templateDesc: 'Opcional. Sem modelo, aplica-se o modelo de pasta da pasta de destino, se existir.',
+            templatePlaceholder: 'Modelos/Reunião.md',
+            fileNameFormat: 'Formato do nome do ficheiro',
+            fileNameFormatDesc:
+                'Tokens como {{date:YYYYMMDD}} e {{prompt:Título}} são substituídos ao executar o comando. Cada pedido pede um valor, e a mesma etiqueta no modelo recebe o mesmo valor. {{number}} é um a mais que o maior número usado pelas notas da pasta com o mesmo padrão de nome, e {{number:00}} preenche-o com zeros. O modelo também pode usar {{number}}, e {{title}} insere o nome de ficheiro gerado.',
+            fileNameFormatPlaceholder: '{{date:YYYYMMDD}} {{prompt:Título}}',
+            location: 'Localização',
+            folder: 'Pasta',
+            folderPlaceholder: 'Reuniões',
+            icon: 'Ícone',
+            placement: 'Botão',
+            placementNone: 'Nenhum',
+            placementRibbon: 'Faixa lateral',
+            placementTabBar: 'Barra de separadores'
+        },
+        templateFile: {
             placeholder: 'Pesquisar modelos...',
             instructions: {
                 navigate: 'para navegar',
@@ -844,6 +953,7 @@ export const STRINGS_PT = {
             folderNoteConversionSuccess: 'Ficheiro convertido em nota de pasta em "{name}"',
             folderMoved: 'Pasta "{name}" movida',
             deepLinkCopied: 'URL do Obsidian copiado para a área de transferência',
+            nameCopied: 'Nome copiado para a área de transferência',
             pathCopied: 'Caminho copiado para a área de transferência',
             relativePathCopied: 'Caminho relativo copiado para a área de transferência',
             linkCopied: 'Ligação copiada para a área de transferência',
@@ -887,6 +997,7 @@ export const STRINGS_PT = {
             cannotMoveIntoSelf: 'Não é possível mover uma pasta para si mesma ou uma subpasta.',
             itemAlreadyExists: 'Já existe um item com o nome "{name}" nesta localização.',
             failedToMove: 'Falha ao mover: {error}',
+            failedToCopy: 'Falha ao copiar "{name}": {error}',
             failedToAddTag: 'Falha ao adicionar etiqueta "{tag}"',
             failedToSetProperty: 'Falha ao atualizar propriedade: {error}',
             failedToClearTags: 'Falha ao limpar etiquetas',
@@ -899,7 +1010,9 @@ export const STRINGS_PT = {
             filesAlreadyHaveProperty: '{count} ficheiros já têm esta propriedade',
             noTagsToClear: 'Sem etiquetas para limpar',
             fileImported: '1 ficheiro importado',
-            filesImported: '{count} ficheiros importados'
+            filesImported: '{count} ficheiros importados',
+            fileCopied: '1 ficheiro copiado',
+            filesCopied: '{count} ficheiros copiados'
         }
     },
 
@@ -922,6 +1035,9 @@ export const STRINGS_PT = {
         openMonthlyNote: 'Abrir nota mensal',
         openQuarterlyNote: 'Abrir nota trimestral',
         openYearlyNote: 'Abrir nota anual',
+        openNextPeriodicNote: 'Abrir nota periódica seguinte',
+        openPreviousPeriodicNote: 'Abrir nota periódica anterior',
+        openParentPeriodicNote: 'Abrir nota periódica superior',
         revealFile: 'Revelar ficheiro', // Command palette: Reveals and selects the currently active file in the navigator (English: Reveal file)
         search: 'Pesquisar', // Command palette: Toggle search in the file list (English: Search)
         searchVaultRoot: 'Pesquisar em todo o cofre', // Command palette: Selects the vault root folder and focuses search with subfolders included (English: Search whole vault)
@@ -1022,8 +1138,6 @@ export const STRINGS_PT = {
             exportFailed: 'Falha ao exportar relatório de metadados'
         },
         index: {
-            label: 'Geral',
-            description: 'Notas de versão, suporte, perfil do cofre, tipos de ficheiro e chaves de propriedades.',
             groups: {
                 about: 'Sobre'
             }
@@ -1041,11 +1155,13 @@ export const STRINGS_PT = {
             },
             appearanceAndBehavior: {
                 label: 'Aparência e comportamento',
-                description: 'Comportamento, navegação por teclado, botões do rato, aparência e formatação.',
+                description: 'Comportamento, navegação por teclado, botões do rato, painel duplo, aparência e formatação.',
                 groups: {
                     startup: 'Arranque',
                     keyboardNavigation: 'Navegação por teclado',
+                    multiSelection: 'Seleção múltipla',
                     mouseButtons: 'Botões do rato',
+                    dualPane: 'Painel duplo',
                     desktopAppearance: 'Aparência no computador',
                     mobileAppearance: 'Aparência móvel',
                     appearance: 'Aparência',
@@ -1104,10 +1220,12 @@ export const STRINGS_PT = {
                 }
             },
             fileOperations: {
-                label: 'Operações de ficheiros',
-                description: 'Modelos, confirmações de eliminação, anexos e comportamento de conflitos ao mover ficheiros.',
+                label: 'Operações de ficheiros e modelos',
+                description:
+                    'Modelos, comandos de criação de notas, confirmações de eliminação, anexos e comportamento em conflitos ao mover ficheiros.',
                 groups: {
-                    templates: 'Modelos'
+                    templates: 'Modelos',
+                    templateCommands: 'Comandos de criação de notas'
                 }
             },
             frontmatterFields: {
@@ -1150,7 +1268,8 @@ export const STRINGS_PT = {
                 description: 'Diagnósticos, limpeza de metadados, importação/exportação e reposição.',
                 groups: {
                     maintenance: 'Manutenção',
-                    resetSettings: 'Repor definições'
+                    resetSettings: 'Repor definições',
+                    thirdPartyLicenses: 'Licenças de terceiros'
                 }
             }
         },
@@ -1168,6 +1287,10 @@ export const STRINGS_PT = {
                     listPane: 'Mostrar no painel de lista',
                     hidden: 'Não mostrar'
                 }
+            },
+            colorListPaneTitle: {
+                name: 'Colorir o título do painel de lista',
+                desc: 'Aplica a cor da pasta, etiqueta ou propriedade selecionada ao título do painel de lista.'
             },
             defaultSortOrder: {
                 name: 'Ordem de ordenação predefinida',
@@ -1291,7 +1414,7 @@ export const STRINGS_PT = {
             },
             defaultGrouping: {
                 name: 'Agrupamento predefinido',
-                desc: 'Sem agrupamento, a lista ordenada mantém-se plana. Os **cabeçalhos** anotam a lista ordenada sem alterar a sua ordem: Personalizado mostra cabeçalhos definidos no frontmatter e Data insere cabeçalhos de data. Os **grupos** reordenam a lista: os grupos de pastas e propriedades são ordenados por si próprios e as notas dentro de cada grupo seguem a ordem de ordenação.',
+                desc: 'Sem agrupamento, a lista ordenada mantém-se plana. Os **cabeçalhos** anotam a lista ordenada sem alterar a sua ordem: Personalizado mostra cabeçalhos definidos no frontmatter e Data insere cabeçalhos de data. Os **grupos** reordenam a lista: os grupos de pastas, tipos de ficheiro e propriedades são ordenados por si próprios e as notas dentro de cada grupo seguem a ordem de ordenação.',
                 families: {
                     headers: 'Cabeçalhos',
                     groups: 'Grupos'
@@ -1300,7 +1423,8 @@ export const STRINGS_PT = {
                     none: 'Não agrupar',
                     custom: 'Personalizado',
                     date: 'Data',
-                    folder: 'Pasta'
+                    folder: 'Pasta',
+                    'file-type': 'Tipo de ficheiro'
                 }
             },
             alwaysShowAllTagAndPropertyPills: {
@@ -1500,6 +1624,10 @@ export const STRINGS_PT = {
                 name: 'Abrir novas notas num novo separador',
                 desc: 'Quando ativado, o comando Criar nova nota abre as notas num novo separador. Quando desativado, as notas substituem o separador atual.'
             },
+            inlineRename: {
+                name: 'Renomeação em linha',
+                desc: 'Quando desativado, renomear ficheiros, pastas, etiquetas ou chaves de propriedade abre uma caixa de diálogo.'
+            },
             autoRevealActiveNote: {
                 name: 'Revelar nota ativa automaticamente',
                 desc: 'Revelar notas automaticamente quando abertas pelo Alternador Rápido, links ou pesquisa.'
@@ -1524,10 +1652,6 @@ export const STRINGS_PT = {
             autoSelectFirstNote: {
                 name: 'Selecionar primeira nota automaticamente',
                 desc: 'Abrir automaticamente a primeira nota ao mudar de pastas, etiquetas ou propriedades.'
-            },
-            disableShortcutAutoScroll: {
-                name: 'Desativar deslocamento automático para atalhos',
-                desc: 'Não deslocar o painel de navegação ao clicar em itens nos atalhos.'
             },
             expandOnSelection: {
                 name: 'Expandir ao selecionar',
@@ -1615,8 +1739,6 @@ export const STRINGS_PT = {
             calendarLocale: {
                 name: 'Idioma',
                 desc: 'Controla a formatação das datas do calendário, a numeração das semanas e o primeiro dia da semana.',
-                weekPathMismatchWarning:
-                    'O calendário visível e os caminhos das notas semanais usam inícios de semana ou numeração de semana diferentes.',
                 options: {
                     systemDefault: 'Predefinido'
                 }
@@ -1717,11 +1839,11 @@ export const STRINGS_PT = {
                 name: 'Localização da pasta de modelos',
                 desc: 'O seletor de ficheiros de modelo mostra notas desta pasta.',
                 placeholder: 'Modelos',
-                usage: 'Usada por notas de calendário e notas de pasta. Configure os modelos em Calendário > Integração do calendário e Pastas e notas de pasta > Ficheiros de notas de pasta.'
+                usage: 'Os modelos na pasta de modelos são usados por notas de calendário, notas de pasta, modelos de pasta e Nova nota a partir de modelo. Configure os modelos de calendário em Calendário > Integração do calendário e os de notas de pasta em Pastas e notas de pasta > Ficheiros de notas de pasta.'
             },
             calendarDailyNotePattern: {
                 name: 'Notas diárias',
-                desc: 'Formatar caminho usando formato de data Moment. Coloque nomes de subpastas entre colchetes, ex. [Work]/YYYY. Clique no ícone de modelo para definir um modelo. Definir localização da pasta de modelos em Operações de ficheiros > Modelos.',
+                desc: 'Formatar caminho usando formato de data Moment. Coloque nomes de subpastas entre colchetes, ex. [Work]/YYYY. Clique no ícone de modelo para definir um modelo. Definir localização da pasta de modelos em Operações de ficheiros e modelos > Modelos.',
                 placeholder: 'YYYY/YYYYMMDD',
                 parsingError: 'O padrão deve ser formatado e analisado novamente como uma data completa (ano, mês, dia).'
             },
@@ -1729,24 +1851,65 @@ export const STRINGS_PT = {
                 momentDescPrefix: 'Formatar caminho usando ',
                 momentLinkText: 'formato de data Moment',
                 momentDescSuffix:
-                    '. Coloque nomes de subpastas entre colchetes, ex. [Work]/YYYY. Clique no ícone de modelo para definir um modelo. Definir localização da pasta de modelos em Operações de ficheiros > Modelos.',
-                templateTokenNoticeLabel: 'Importante!',
-                templateTokenNotice:
-                    'O suporte de modelos requer o plug-in Templater. Formatos integrados como {{date}} e {{title}} só funcionam quando {source} está definido como {option}.',
-                example: 'Sintaxe atual: {path}'
+                    '. Coloque nomes de subpastas entre colchetes, ex. [Work]/YYYY. Clique no ícone de modelo para definir um modelo. Definir localização da pasta de modelos em Operações de ficheiros e modelos > Modelos.',
+                example: 'Sintaxe atual: {path}',
+                weekYearWarning:
+                    '"gggg" e "GGGG" são anos de semana, pelo que datas próximas do Ano Novo podem receber o ano errado. Use "YYYY".'
             },
-            templaterSupport: {
-                installed: '✅ O plug-in Templater está instalado com suporte completo de modelos.',
-                missing: '⚠️ Instale o plug-in Templater para suporte de modelos.'
+            templateEngine: {
+                name: 'Motor de modelos',
+                desc: 'Motor que processa os ficheiros de modelo quando o Notebook Navigator cria notas. Automático usa o Templater para modelos que contêm <% quando o plugin Templater está instalado. Todos os outros modelos usam o motor integrado.',
+                options: {
+                    automatic: 'Automático',
+                    builtin: 'Notebook Navigator',
+                    templater: 'Templater'
+                },
+                templaterInstalled: 'Plugin Templater: instalado',
+                templaterNotInstalled: 'Plugin Templater: não instalado',
+                templaterAutomatic:
+                    'Os modelos que contêm comandos do Templater (<%) são processados pelo Templater. Todos os outros modelos são processados pelo motor integrado.',
+                templaterUsage:
+                    'Todos os modelos são processados pelo Templater. Os tokens integrados nos ficheiros de modelo não são substituídos.',
+                templaterMissingWarning:
+                    'Não é possível criar notas a partir de modelos. Altere {setting} para {automatic} ou {builtin} em {location}, ou instale e ative o plugin Templater.',
+                tokens: 'Tokens integrados: {{title}}, {{folder}}, {{path}}, {{date}}, {{date:FORMAT}}, {{date+1d}}, {{time}}, {{today}}, {{now}}, {{yesterday}}, {{tomorrow}}, {{monday}} a {{sunday}}, {{cursor}}. Escreva {{!date}} para manter {{date}} como texto.',
+                usage: 'Tokens de modelo como {{title}} e {{date}} são substituídos ao criar a nota. Configure o motor de modelos em Operações de ficheiros e modelos > Modelos.'
+            },
+            showFolderTemplateIcons: {
+                name: 'Mostrar ícones de modelo de pasta',
+                desc: 'Marca com um ícone no painel de navegação as pastas que têm o seu próprio modelo.'
+            },
+            templateCommands: {
+                name: 'Comandos',
+                desc: 'Cada comando cria uma nota com um nome de ficheiro gerado, a partir do próprio modelo ou do modelo de pasta. Execute-o a partir da paleta de comandos ou associe-o a um atalho ou botão.',
+                empty: 'Nenhum comando adicionado.',
+                add: 'Adicionar comando',
+                edit: 'Editar',
+                unnamed: 'Comando sem nome',
+                locationCurrent: 'Pasta atual',
+                locationFolder: 'Pasta específica'
+            },
+            folderTemplates: {
+                name: 'Modelos de pasta',
+                desc: 'Novas notas usam o modelo da sua pasta ou da pasta superior mais próxima. Defina os modelos no menu de contexto da pasta. Modelos de calendário, notas diárias e notas de pasta têm prioridade.',
+                empty: 'Nenhum modelo de pasta definido.',
+                scopeSubfolders: 'Pasta e subpastas',
+                scopeFolder: 'Apenas esta pasta'
             },
             calendarWeeklyNotePattern: {
                 name: 'Notas semanais',
                 parsingError:
-                    'O padrão deve ser formatado e analisado novamente como uma semana completa (ano da semana, número da semana).',
-                weekPathMismatchWarning:
-                    'Os caminhos das notas semanais usam o idioma das notas periódicas. Use idiomas correspondentes ou use "GGGG" com "WW" para semanas baseadas na segunda-feira.',
+                    'O padrão deve ser formatado e analisado novamente como uma semana completa (ano e número da semana, ou "YYYY", mês e dia).',
+                dailyNotePathError:
+                    'O padrão cria os mesmos caminhos que o padrão das notas diárias. Use um padrão diferente para as notas semanais.',
+                isoWeeksWarning:
+                    'As notas semanais usam semanas ISO ("W" ou "G"), pelo que o calendário começa as semanas à segunda-feira e mostra números de semana ISO. Use "gggg" com "ww" para semanas que seguem o idioma.',
+                calendarYearWarning:
+                    'As notas semanais obtêm o ano de "YYYY", pelo que uma semana 1 que começa em dezembro recebe o ano anterior. Use "GGGG" com "WW", ou "gggg" com "ww".',
                 mixedWeekTokensWarning:
-                    'Este padrão mistura tokens de semana baseados na segunda-feira ("W" ou "G") com tokens de semana baseados no idioma ("w" ou "g"). Use um conjunto de forma consistente: "GGGG" com "WW" para semanas baseadas na segunda-feira, ou "gggg" com "ww" se as notas semanais devem seguir o idioma selecionado.'
+                    'As notas semanais misturam tokens de semana ISO ("W" ou "G") com tokens de semana do idioma ("w" ou "g"). Use "GGGG" com "WW" para semanas ISO, ou "gggg" com "ww" para semanas que seguem o idioma.',
+                weekPathMismatchWarning:
+                    'O idioma do calendário e o idioma das notas periódicas começam ou numeram as semanas de forma diferente, pelo que os caminhos das notas semanais não correspondem às semanas do calendário. Defina o mesmo idioma em ambos, ou use "GGGG" com "WW" para semanas ISO.'
             },
             calendarMonthlyNotePattern: {
                 name: 'Notas mensais',
@@ -1818,7 +1981,10 @@ export const STRINGS_PT = {
                     downloadButtonText: 'Transferir',
                     copyNotice: 'Definições copiadas para a área de transferência.',
                     downloadNotice: 'Definições exportadas.',
-                    downloadError: 'Falha ao transferir definições: {message}'
+                    downloadError: 'Falha ao transferir definições: {message}',
+                    saveButtonText: 'Guardar no cofre',
+                    saveNotice: 'Definições guardadas em {path}.',
+                    saveError: 'Falha ao guardar definições: {message}'
                 }
             },
             resetAllSettings: {
@@ -1839,6 +2005,10 @@ export const STRINGS_PT = {
                     cmdCtrl: 'Clique Cmd/Ctrl',
                     optionAlt: 'Clique Option/Alt'
                 }
+            },
+            openFilesOnMultiSelect: {
+                name: 'Abrir ficheiros ao selecionar vários',
+                desc: 'Quando desativado, selecionar vários ficheiros não os abre.'
             },
             enterToOpenFiles: {
                 name: 'Pressionar Enter para abrir ficheiros',
@@ -1909,7 +2079,7 @@ export const STRINGS_PT = {
             },
             vaultProfiles: {
                 name: 'Perfil do cofre',
-                desc: 'Os perfis armazenam visibilidade de tipos de ficheiro, ficheiros ocultos, pastas ocultas, etiquetas ocultas, regras de propriedades para notas ocultas, atalhos e banner de navegação. Mude de perfis a partir do cabeçalho do painel de navegação.',
+                desc: 'Os perfis armazenam visibilidade de tipos de ficheiro, ficheiros ocultos, pastas ocultas, etiquetas ocultas, regras de propriedades para notas ocultas, atalhos e banner de navegação. Mude de perfil aqui ou a partir do seletor de perfil do cofre no painel de navegação.',
                 defaultName: 'Predefinido',
                 addButton: 'Adicionar perfil',
                 editProfilesButton: 'Editar perfis',
@@ -1929,9 +2099,9 @@ export const STRINGS_PT = {
                     duplicateName: 'Nome de perfil já existe'
                 }
             },
-            vaultTitlePlacement: {
-                name: 'Posição do título do cofre',
-                desc: 'Escolha onde o título do cofre é mostrado.',
+            vaultProfileSwitcher: {
+                name: 'Seletor de perfil do cofre',
+                desc: 'Escolha onde o seletor de perfil do cofre é mostrado.',
                 options: {
                     header: 'Mostrar no cabeçalho',
                     navigation: 'Mostrar no painel de navegação'
@@ -1961,7 +2131,7 @@ export const STRINGS_PT = {
             },
             showFileTags: {
                 name: 'Mostrar etiquetas de ficheiros',
-                desc: 'Exibir etiquetas clicáveis nos itens de ficheiros.'
+                desc: 'Exibir etiquetas nos itens de ficheiros.'
             },
             showFullTagPaths: {
                 name: 'Mostrar caminhos completos de etiquetas',
@@ -1978,6 +2148,10 @@ export const STRINGS_PT = {
             showFileTagsInCompactMode: {
                 name: 'Mostrar etiquetas de ficheiros no modo compacto',
                 desc: 'Exibir etiquetas quando data, pré-visualização e imagem estão ocultas.'
+            },
+            selectTagsOnClick: {
+                name: 'Selecionar etiquetas ao clicar',
+                desc: 'Clicar numa etiqueta seleciona-a no painel de navegação.'
             },
             showFileProperties: {
                 name: 'Mostrar propriedades de ficheiros',
@@ -2056,13 +2230,17 @@ export const STRINGS_PT = {
                 name: 'Mostrar propriedades em linhas separadas',
                 desc: 'Mostrar cada propriedade na sua própria linha.'
             },
-            linkPropertyPillsToNotes: {
-                name: 'Ligar etiquetas de propriedade a notas',
-                desc: 'Clique numa etiqueta de propriedade para abrir a nota ligada.'
+            selectPropertiesOnClick: {
+                name: 'Selecionar propriedades ao clicar',
+                desc: 'Clicar numa etiqueta de propriedade seleciona a propriedade no painel de navegação.'
             },
-            linkPropertyPillsToUrls: {
-                name: 'Ligar etiquetas de propriedade a URLs',
-                desc: 'Clique numa etiqueta de propriedade para abrir o URL ligado.'
+            openLinkedNotesOnClick: {
+                name: 'Abrir notas ligadas ao clicar',
+                desc: 'Clicar numa etiqueta de propriedade com uma ligação a uma nota abre a nota ligada.'
+            },
+            openUrlsOnClick: {
+                name: 'Abrir URLs ao clicar',
+                desc: 'Clicar numa etiqueta de propriedade com um URL abre o URL.'
             },
             dateFormat: {
                 name: 'Formato de data',
@@ -2237,78 +2415,45 @@ export const STRINGS_PT = {
                     backgroundColor: 'Cor de fundo'
                 }
             },
-            navRainbowFirstColor: {
-                name: 'Primeira cor',
-                desc: 'Primeira cor no gradiente arco-íris.'
+            navRainbowIntensity: {
+                name: 'Intensidade da cor (perfil do cofre)',
+                desc: 'Com cor de fundo, define a opacidade das cores arco-íris. Com cor do texto, define quanto da cor arco-íris é misturado à cor do texto.'
             },
-            navRainbowLastColor: {
-                name: 'Última cor',
-                desc: 'Última cor no gradiente arco-íris.'
+            navRainbowShortcuts: {
+                name: 'Atalhos',
+                desc: 'Colore os atalhos com o tema arco-íris selecionado.'
             },
-            navRainbowTransitionStyle: {
-                name: 'Estilo de transição',
-                desc: 'Interpolação utilizada entre a primeira e a última cor.',
-                options: {
-                    hue: 'Matiz',
-                    rgb: 'RGB'
-                }
+            navRainbowRecentItems: {
+                name: 'Itens recentes',
+                desc: 'Colore os itens recentes com o tema arco-íris selecionado.'
             },
-            navRainbowApplyToShortcuts: {
-                name: 'Aplicar a atalhos',
-                desc: 'Aplicar cores arco-íris aos atalhos.'
+            navRainbowFolders: {
+                name: 'Pastas',
+                desc: 'Colore as pastas com o tema arco-íris selecionado.'
             },
-            navRainbowApplyToRecentItems: {
-                name: 'Aplicar a itens recentes',
-                desc: 'Aplicar cores arco-íris aos itens recentes.'
+            navRainbowFolderScope: 'Âmbito de pastas',
+            navRainbowTags: {
+                name: 'Etiquetas',
+                desc: 'Colore as etiquetas com o tema arco-íris selecionado.'
             },
-            navRainbowApplyToFolders: {
-                name: 'Aplicar a pastas',
-                desc: 'Aplicar cores arco-íris às pastas.'
+            navRainbowTagScope: 'Âmbito de etiquetas',
+            navRainbowProperties: {
+                name: 'Propriedades',
+                desc: 'Colore as propriedades com o tema arco-íris selecionado.'
             },
-            navRainbowFolderScope: {
-                name: 'Âmbito de pastas',
-                desc: 'Selecionar quais níveis de pasta iniciam atribuições de cor.',
-                options: {
-                    root: 'Nível raiz',
-                    child: 'Nível secundário',
-                    all: 'Todos os níveis'
-                }
+            navRainbowPropertyScope: 'Âmbito de propriedades',
+            navRainbowScopeOptions: {
+                root: 'Nível raiz',
+                child: 'Nível secundário',
+                all: 'Todos os níveis'
             },
-            navRainbowApplyToTags: {
-                name: 'Aplicar a etiquetas',
-                desc: 'Aplicar cores arco-íris às etiquetas.'
-            },
-            navRainbowTagScope: {
-                name: 'Âmbito de etiquetas',
-                desc: 'Selecionar quais níveis de etiqueta iniciam atribuições de cor.',
-                options: {
-                    root: 'Nível raiz',
-                    child: 'Nível secundário',
-                    all: 'Todos os níveis'
-                }
-            },
-            navRainbowApplyToProperties: {
-                name: 'Aplicar a propriedades',
-                desc: 'Aplicar cores arco-íris às propriedades.'
-            },
-            navRainbowConsistentBrightness: {
-                name: 'Brilho consistente entre matizes', // (English: Consistent brightness across hues)
-                desc: 'Interpola o brilho entre as cores inicial e final durante as transições de matiz.' // (English: Interpolates brightness between the start and end colors during hue transitions.)
-            },
-            navRainbowSeparateThemeColors: {
-                name: 'Cores separadas para modo claro e escuro', // (English: Separate light and dark mode colors)
-                desc: 'Usar cores de arco-íris diferentes para o modo claro e o modo escuro.' // (English: Use different rainbow colors for light mode and dark mode.)
+            navRainbowNoTheme: 'Nenhum',
+            navRainbowThemes: {
+                name: 'Temas arco-íris',
+                desc: 'Criar, editar e eliminar temas arco-íris personalizados.',
+                buttonText: 'Gerir temas'
             },
             navRainbowCopyLightToDark: 'Copiar cor do modo claro para o modo escuro', // (English: Copy light mode color to dark mode)
-            navRainbowPropertyScope: {
-                name: 'Âmbito de propriedades',
-                desc: 'Selecionar quais níveis de propriedade iniciam atribuições de cor.',
-                options: {
-                    root: 'Nível raiz',
-                    child: 'Nível secundário',
-                    all: 'Todos os níveis'
-                }
-            },
             collapseItems: {
                 name: 'Recolher itens',
                 desc: 'Escolha o que o botão expandir/recolher tudo afeta.',
@@ -2360,6 +2505,14 @@ export const STRINGS_PT = {
             showTags: {
                 name: 'Mostrar etiquetas',
                 desc: 'Exibir a secção de etiquetas no navegador.'
+            },
+            tagSource: {
+                name: 'Origem das etiquetas',
+                desc: 'Com apenas frontmatter, as etiquetas no corpo da nota ficam ocultas e não são alteradas ao renomear, remover ou eliminar etiquetas.',
+                options: {
+                    all: 'Frontmatter e corpo da nota',
+                    frontmatter: 'Apenas frontmatter'
+                }
             },
             showTagIcons: {
                 name: 'Mostrar ícones de etiquetas',
@@ -2446,7 +2599,7 @@ export const STRINGS_PT = {
             },
             folderNoteType: {
                 name: 'Tipo de nota de pasta predefinido',
-                desc: 'Tipo de nota de pasta criada a partir do menu de contexto.',
+                desc: 'Tipo de nota de pasta criada a partir do menu de contexto e preferida quando uma pasta tem notas de pasta de vários tipos.',
                 options: {
                     ask: 'Perguntar ao criar',
                     markdown: 'Markdown',
@@ -2460,7 +2613,7 @@ export const STRINGS_PT = {
             },
             folderNoteTemplate: {
                 name: 'Modelo de nota de pasta',
-                desc: 'Ficheiro de modelo usado ao criar notas de pasta. Os modelos Markdown podem usar Templater. Os modelos Canvas e Base são copiados como conteúdo do ficheiro. Definir localização da pasta de modelos em Operações de ficheiros > Modelos.',
+                desc: 'Ficheiro de modelo usado ao criar notas de pasta. Os modelos Markdown podem usar Templater. Os modelos Canvas e Base são copiados como conteúdo do ficheiro. Definir localização da pasta de modelos em Operações de ficheiros e modelos > Modelos.',
                 formatWarning: 'O formato do modelo deve corresponder ao tipo de nota de pasta selecionado: .md, .canvas ou .base.'
             },
             folderNamesOpenFolderNotes: {
@@ -2573,6 +2726,11 @@ export const STRINGS_PT = {
                 desc: 'Lista de campos frontmatter separados por vírgula. O primeiro valor não vazio é usado. Usa o nome do ficheiro como alternativa.',
                 placeholder: 'title, name'
             },
+            frontmatterNameFormat: {
+                name: 'Formato do nome da nota',
+                desc: 'Nome apresentado para notas que têm um nome no frontmatter. {{name}} é o nome do frontmatter, {{filename}} o nome do ficheiro e {{date}} ou {{date:FORMAT}} a data de uma nota diária. Se o formato contiver {{date}}, as notas que não são notas diárias apresentam apenas o nome do frontmatter.',
+                placeholder: '{{name}}'
+            },
             frontmatterCreatedField: {
                 name: 'Campo de timestamp de criação',
                 desc: 'Nome do campo frontmatter para o timestamp de criação. Deixe vazio para usar apenas a data do sistema de ficheiros.',
@@ -2596,10 +2754,14 @@ export const STRINGS_PT = {
                 buttonText: '❤️ Patrocinar',
                 coffeeButton: '☕️ Compre-me um café'
             },
-            otherPlugins: {
-                name: 'Veja os meus outros plugins',
-                betterPaste: 'Limpa texto, ligações e imagens colados',
-                pixelPerfectImage: 'Redimensionamento exato de imagens e mais'
+            markdownPointBanner: {
+                atTop: {
+                    name: 'Mostrar o banner do MarkdownPoint no topo das definições',
+                    desc: 'Desative para mostrar o banner abaixo das definições.'
+                },
+                notes: '{app} para as suas notas.',
+                slides: '{app} para os seus diapositivos.',
+                platforms: 'Grátis para Linux, Mac e Windows.'
             },
             checkForNewVersionOnStart: {
                 name: 'Verificar nova versão ao iniciar',
