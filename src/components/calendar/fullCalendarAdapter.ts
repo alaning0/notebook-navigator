@@ -98,7 +98,7 @@ interface ObsidianAppWithPlugins extends App {
 /**
  * Get the Full Calendar plugin instance if it's loaded and enabled.
  */
-export function getFullCalendarPlugin(app: App): FullCalendarPlugin | null {
+function getFullCalendarPlugin(app: App): FullCalendarPlugin | null {
     const appWithPlugins = app as ObsidianAppWithPlugins;
     const plugins = appWithPlugins.plugins?.plugins;
     if (!plugins) {
@@ -216,11 +216,7 @@ function isDateInRecurrenceRange(dateIso: string, startRecur?: string, endRecur?
  * Try to resolve the file for an event if the location is available.
  * For editable events (daily notes, local calendars), FC stores the file path.
  */
-function resolveEventFile(
-    app: App,
-    cache: EventCache,
-    eventId: string
-): TFile | null {
+function resolveEventFile(app: App, cache: EventCache, eventId: string): TFile | null {
     try {
         if (!cache.isEventEditable(eventId)) {
             return null;
@@ -243,12 +239,7 @@ function resolveEventFile(
  * Expand a single event into agenda events.
  * Multi-day events are expanded into one row per day for clarity.
  */
-function expandSingleEvent(
-    event: OFCEventSingle,
-    eventId: string,
-    yearMonth: string,
-    file: TFile | null
-): CalendarAgendaEvent[] {
+function expandSingleEvent(event: OFCEventSingle, eventId: string, yearMonth: string, file: TFile | null): CalendarAgendaEvent[] {
     const results: CalendarAgendaEvent[] = [];
     const startParsed = parseIsoDate(event.date);
     if (!startParsed) {
@@ -261,17 +252,11 @@ function expandSingleEvent(
     // Generate events for each day in the range that falls within the month
     const currentDate = new Date(startParsed.year, startParsed.month - 1, startParsed.day);
     const endParsed = parseIsoDate(endDateIso);
-    const endDate = endParsed
-        ? new Date(endParsed.year, endParsed.month - 1, endParsed.day)
-        : currentDate;
+    const endDate = endParsed ? new Date(endParsed.year, endParsed.month - 1, endParsed.day) : currentDate;
 
     let dayIndex = 0;
     while (currentDate <= endDate) {
-        const currentIso = formatIsoDate(
-            currentDate.getFullYear(),
-            currentDate.getMonth() + 1,
-            currentDate.getDate()
-        );
+        const currentIso = formatIsoDate(currentDate.getFullYear(), currentDate.getMonth() + 1, currentDate.getDate());
 
         if (isDateInMonth(currentIso, yearMonth)) {
             const isMultiDay = startDateIso !== endDateIso;
@@ -317,12 +302,7 @@ function expandSingleEvent(
 /**
  * Expand a recurring event into agenda events for the visible month.
  */
-function expandRecurringEvent(
-    event: OFCEventRecurring,
-    eventId: string,
-    yearMonth: string,
-    file: TFile | null
-): CalendarAgendaEvent[] {
+function expandRecurringEvent(event: OFCEventRecurring, eventId: string, yearMonth: string, file: TFile | null): CalendarAgendaEvent[] {
     const results: CalendarAgendaEvent[] = [];
     const datesInMonth = getDatesInMonth(yearMonth);
 
@@ -355,12 +335,7 @@ function expandRecurringEvent(
  * This is a simplified expansion that handles basic weekly/daily patterns.
  * Complex rrules are shown only on their start date with a note.
  */
-function expandRRuleEvent(
-    event: OFCEventRRule,
-    eventId: string,
-    yearMonth: string,
-    file: TFile | null
-): CalendarAgendaEvent[] {
+function expandRRuleEvent(event: OFCEventRRule, eventId: string, yearMonth: string, file: TFile | null): CalendarAgendaEvent[] {
     const results: CalendarAgendaEvent[] = [];
     const skipSet = new Set(event.skipDates.map(d => d.slice(0, 10)));
 
@@ -465,10 +440,7 @@ function expandRRuleEvent(
  * Get all events from Full Calendar for a given month.
  * Returns events mapped to CalendarAgendaEvent format.
  */
-export function getFullCalendarEventsForMonth(
-    app: App,
-    yearMonth: string
-): CalendarAgendaEvent[] {
+export function getFullCalendarEventsForMonth(app: App, yearMonth: string): CalendarAgendaEvent[] {
     const plugin = getFullCalendarPlugin(app);
     if (!plugin) {
         return [];
@@ -508,17 +480,14 @@ export function getFullCalendarEventsForMonth(
  * Subscribe to Full Calendar cache updates.
  * Returns an unsubscribe function.
  */
-export function subscribeToFullCalendarUpdates(
-    app: App,
-    callback: () => void
-): (() => void) | null {
+export function subscribeToFullCalendarUpdates(app: App, callback: () => void): (() => void) | null {
     const plugin = getFullCalendarPlugin(app);
     if (!plugin) {
         return null;
     }
 
     const cache = plugin.cache;
-    const updateHandler: UpdateViewCallback = (info) => {
+    const updateHandler: UpdateViewCallback = info => {
         // Trigger refresh on any cache update
         callback();
     };
@@ -551,10 +520,7 @@ export async function ensureFullCalendarPopulated(app: App): Promise<void> {
  * Uses exponential backoff: 0ms, 100ms, 300ms, 1000ms.
  * Returns true if initialized within timeout, false otherwise.
  */
-export async function waitForFullCalendarInitialization(
-    app: App,
-    signal?: { cancelled: boolean }
-): Promise<boolean> {
+export async function waitForFullCalendarInitialization(app: App, signal?: { cancelled: boolean }): Promise<boolean> {
     const plugin = getFullCalendarPlugin(app);
     if (!plugin) {
         return false;
@@ -575,7 +541,7 @@ export async function waitForFullCalendarInitialization(
         }
 
         if (delay > 0) {
-            await new Promise<void>(resolve => setTimeout(resolve, delay));
+            await new Promise<void>(resolve => window.setTimeout(resolve, delay));
         }
 
         if (signal?.cancelled) {

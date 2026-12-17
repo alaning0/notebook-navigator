@@ -37,12 +37,7 @@ function monthKeyFromIso(dateIso: string): string {
     return dateIso.slice(0, 7);
 }
 
-export const CalendarAgenda = React.memo(function CalendarAgenda({
-    events,
-    selectedDayIso,
-    todayIso,
-    onOpenFile
-}: CalendarAgendaProps) {
+export const CalendarAgenda = React.memo(function CalendarAgenda({ events, selectedDayIso, todayIso, onOpenFile }: CalendarAgendaProps) {
     const scrollTargetRef = useRef<HTMLElement | null>(null);
 
     const groups = useMemo(() => {
@@ -104,11 +99,7 @@ export const CalendarAgenda = React.memo(function CalendarAgenda({
                         if (isToday) classNames.push('nn-calendar-agenda-day-today');
                         if (isSelected) classNames.push('nn-calendar-agenda-day-selected');
                         return (
-                            <section
-                                key={dateIso}
-                                ref={isScrollTarget ? scrollTargetRef : undefined}
-                                className={classNames.join(' ')}
-                            >
+                            <section key={dateIso} ref={isScrollTarget ? scrollTargetRef : undefined} className={classNames.join(' ')}>
                                 <h3 className="nn-calendar-agenda-day-heading">{formatDayHeading(dateIso)}</h3>
                                 <ul className="nn-calendar-agenda-items">
                                     {dayEvents.map(event => (
