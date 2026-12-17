@@ -1,6 +1,7 @@
 name: Release Obsidian plugin
 
 on:
+  workflow_dispatch:
   push:
     tags:
       - '*'
@@ -9,6 +10,7 @@ permissions: read-all
 
 jobs:
   build:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -41,12 +43,17 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          tag="${GITHUB_REF#refs/tags/}"
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            tag=$(node -p "require('./manifest.json').version")
+          else
+            tag="$GITHUB_REF_NAME"
+          fi
 
           # Generate release notes from src/releaseNotes.ts
           node scripts/mdReleaseNotes.js "$tag" > release-notes.md
 
           gh release create "$tag" \
+            --target="$GITHUB_SHA" \
             --title="$tag" \
             --notes-file release-notes.md \
             main.js manifest.json styles.css languages.json

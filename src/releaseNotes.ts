@@ -104,6 +104,16 @@ export interface ReleaseNote {
  */
 const RELEASE_NOTES: ReleaseNote[] = [
     {
+        version: '3.6.3',
+        date: '2026-12-17',
+        showOnUpdate: false,
+        info: 'Maintenance release for the calendar agenda fork. The year calendar still starts expanded.',
+        fixed: [
+            'The Full Calendar adapter now uses the window timer while waiting for the event cache.',
+            'Consolidated duplicate sidebar styles and fixed formatting and lint warnings in the agenda code.'
+        ]
+    },
+    {
         version: '3.6.2',
         date: '2026-12-13',
         showOnUpdate: true,
