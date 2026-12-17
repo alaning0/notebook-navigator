@@ -487,7 +487,7 @@ export function subscribeToFullCalendarUpdates(app: App, callback: () => void): 
     }
 
     const cache = plugin.cache;
-    const updateHandler: UpdateViewCallback = info => {
+    const updateHandler: UpdateViewCallback = () => {
         // Trigger refresh on any cache update
         callback();
     };
